@@ -152,7 +152,7 @@ function bloquePer(x) {
   const tope = Math.max(x.per, x.perh) * 1.5, p = v => Math.max(4, Math.min(96, v / tope * 100)).toFixed(1), q = Math.round(x.perq * 100);
   return `<h2>PER histórico</h2><div class="per"><p>${x.per <= x.perh ? `Hoy cotiza <b>más barata</b> que el ${q} % del tiempo en los últimos ${x.pera} años.` : `Hoy cotiza <b>más cara</b> que el ${100 - q} % del tiempo en los últimos ${x.pera} años.`}</p>
 <div class="pista"><i style="left:${p(x.per)}%"></i><b style="left:${Math.max(14, Math.min(86, p(x.per)))}%">Hoy ${veces(x.per)}</b></div>
-<div class="ext" style="position:relative;height:1.5rem"><span style="position:absolute;left:${Math.max(16, Math.min(84, p(x.perh)))}%;transform:translateX(-50%)">▲ Mediana ${veces(x.perh)}</span></div>
+<div class="ext" style="position:relative;height:1.5rem"><span style="position:absolute;left:${Math.max(16, Math.min(84, p(x.perh)))}%;transform:translateX(-50%);white-space:nowrap">▲ Mediana ${veces(x.perh)}</span></div>
 <p class="nota">${x.fte === 'trimestral' ? 'Calculado con el beneficio por acción ajustado de cada trimestre, en la fecha en que se publicó.' : 'Calculado con las cuentas anuales, así que es menos preciso.'} Activa «PER» en el gráfico para ver la curva completa.</p></div>`;
 }
 

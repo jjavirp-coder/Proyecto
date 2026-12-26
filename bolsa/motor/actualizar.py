@@ -116,6 +116,7 @@ def analizar(ticker, info, cuentas, fechas, cierres, bpa=(), fuente=None):
     coherente = bool(p_info) and abs(p_info / precio - 1) < 0.12
     if not coherente:
         per = None
+    per_yahoo = per
     if per_hoy:
         per = per_hoy
     percentil = sum(p > per for _, p in pers) / len(pers) if per and per_hist else None
@@ -163,7 +164,7 @@ def analizar(ticker, info, cuentas, fechas, cierres, bpa=(), fuente=None):
         "sec": info.get("sector"), "pais": info.get("country"), "mon": info.get("currency"),
         "p": red(precio), "d1": red(precio / cierres[-2] - 1), "a1": red(precio / ano[0] - 1),
         "max": red(maximo), "min": red(minimo), "cap": num(info.get("marketCap"), 0),
-        "per": red(per, 1), "perf": red(num(info.get("forwardPE"), .1, 1000), 1) if coherente else None,
+        "per": red(per, 1), "pery": red(per_yahoo, 1), "perf": red(num(info.get("forwardPE"), .1, 1000), 1) if coherente else None,
         "perh": red(per_hist, 1), "pera": round(anos_per), "perq": red(percentil, 2), "fte": fuente, "obj": red(objetivo), "an": int(analistas),
         "f": str(fechas[-1]), "res": resultados and time.strftime("%Y-%m-%d", time.gmtime(resultados)),
         "sp": [float(f"{x:.4g}") for x in chispa], "c": c, "m": m, "e": estado, "sc": calidad, "sm": momento,
@@ -259,15 +260,24 @@ def main():
                     bpa, fuente = mper.bpa_trimestral([(d.date(), float(v)) for d, v in r.items()]), "trimestral"
                 except Exception:
                     bpa = []
+                trimestre = num(info.get("mostRecentQuarter"), 1)
+                pub = trimestre and datetime.fromtimestamp(trimestre, timezone.utc).date() + timedelta(45)
+                mon, fin = info.get("currency"), info.get("financialCurrency")
+                if bpa and actual and mon and fin and mon != fin:
+                    # A veces el BPA viene en la moneda de las cuentas y no en la de cotización.
+                    x = cambio(fin, mon, bpa[-1][0])
+                    dista = lambda v: abs(math.log(v / actual)) if v * actual > 0 else 99
+                    if x and dista(bpa[-1][1] * x) < dista(bpa[-1][1]):
+                        bpa = [(f, round(v * k, 4)) for f, v in bpa if (k := cambio(fin, mon, f))]
                 # Si no se parece al BPA actual, algo no cuadra (moneda, ADR, splits): se descarta.
-                fresco = bpa and (hoy.date() - bpa[-1][0]).days < 220
-                if not fresco or not actual or not (bpa[-1][1] * actual > 0 and .5 <= bpa[-1][1] / actual <= 2):
+                if not bpa or not actual or not (bpa[-1][1] * actual > 0 and .6 <= bpa[-1][1] / actual <= 1.7):
+                    bpa = []
+                elif (hoy.date() - bpa[-1][0]).days >= 130 and pub and bpa[-1][0] < pub <= hoy.date():
+                    bpa.append((pub, round(actual, 4)))  # falta algún trimestre reciente
+                if not bpa or (hoy.date() - bpa[-1][0]).days > 250:
                     bpa, fuente = mper.bpa_yahoo(info, cuentas, cambio), "anual"
-                    trimestre = num(info.get("mostRecentQuarter"), 1)
-                    if bpa and actual and trimestre:
-                        pub = datetime.fromtimestamp(trimestre, timezone.utc).date() + timedelta(45)
-                        if bpa[-1][0] < pub <= hoy.date():
-                            bpa.append((pub, round(actual, 4)))
+                    if bpa and actual and pub and bpa[-1][0] < pub <= hoy.date():
+                        bpa.append((pub, round(actual, 4)))
                 e = analizar(t, info, cuentas, fechas, cierres, bpa, fuente if bpa else None)
                 (DATOS / "e" / f"{t}.json").write_text(js([[str(f), v] for f, v in bpa]))
                 time.sleep(.2)
@@ -311,6 +321,8 @@ def main():
     (DATOS / "historico.json").unlink(missing_ok=True)
     (DATOS / "empresas.json").write_text(js({"fecha": hoy.isoformat(timespec="minutes"), "indices": indices, "empresas": empresas}))
     print("guardadas:", len(empresas), {k: sum(e["e"] == k for e in empresas) for k in ("optimo", "vigilar", "esperar", "no", "sin")})
+    # Vigilancia: nuestro PER frente al que da Yahoo.
+    print("PER que se separa:", [(e["t"], e["per"], e["pery"]) for e in empresas if e["per"] and e["pery"] and not .6 <= e["per"] / e["pery"] <= 1.7])
     print("PER histórico:", {k: sum(e["fte"] == k and e["perh"] is not None for e in empresas) for k in ("trimestral", "anual")}, "años", statistics.quantiles([e["pera"] for e in empresas if e["perh"]], n=4))
 
 

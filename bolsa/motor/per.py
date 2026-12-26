@@ -10,12 +10,14 @@ def bpa_trimestral(filas):
     """filas: [(fecha de publicación, bpa)] en cualquier orden. Suma 4 trimestres (o 2 semestres)."""
     f = sorted({d: v for d, v in filas if v is not None and v == v}.items())
     res = []
+    # Solo se suman semestres si la empresa publica así; si no, un hueco daría medio beneficio.
+    ult = f[-13:]
+    saltos = sorted((b[0] - a[0]).days for a, b in zip(ult, ult[1:]))
+    semestral = bool(saltos) and saltos[len(saltos) // 2] > 150
     for i in range(len(f)):
-        for n, lo, hi in ((4, 240, 310), (2, 150, 215)):
+        for n, lo, hi in ((2, 150, 215),) if semestral else ((4, 240, 310),):
             t = f[max(0, i - n + 1): i + 1]
             if len(t) < n or not lo <= (t[-1][0] - t[0][0]).days <= hi:
-                continue
-            if n == 2 and i and (f[i][0] - f[i - 1][0]).days < 150:
                 continue
             res.append((f[i][0], round(sum(v for _, v in t), 4)))
             break

@@ -78,7 +78,7 @@
 
       // Rejilla y ejes
       x.lineWidth = 1; x.strokeStyle = col.reja; let ultimoY = 1e9;
-      for (const v of pasos(lo, hi, Math.max(3, mh / 60))) { const y = Math.round(Y(v)) + .5; if (ultimoY - y < 20) continue; ultimoY = y; x.beginPath(); x.moveTo(0, y); x.lineTo(pw, y); x.stroke(); txt(this.corto(v), W - 6, y, col.texto, 'right'); }
+      for (const v of pasos(lo, hi, Math.max(3, mh / 60))) { const y = Math.round(Y(v)) + .5; if (ultimoY - y < 20) continue; ultimoY = y; x.beginPath(); x.moveTo(0, y); x.lineTo(pw, y); x.stroke(); if (Math.abs(y - Y(d[d.length - 1].c)) > 17) txt(this.corto(v), W - 6, y, col.texto, 'right'); }
       let px0 = -99;
       for (let i = Math.max(1, i0); i <= i1; i++) {
         const A = new Date(d[i - 1].t), B = new Date(d[i].t), ny = A.getUTCFullYear() !== B.getUTCFullYear(), nm = A.getUTCMonth() !== B.getUTCMonth(), dias = (d[i1].t - d[i0].t) / 864e5;
