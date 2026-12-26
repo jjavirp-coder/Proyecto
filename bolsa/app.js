@@ -33,6 +33,8 @@ const SENAL = {
   rsi: ['RSI de 14 días', '60 o menos: no está recalentada', v => nf(v)],
   mes: ['Último mes', 'Ha dejado de caer', v => pct(v, 1)],
 };
+// Nombres por los que la gente busca y que Yahoo no usa.
+const ALIAS = { 'ITX.MC': 'inditex zara', 'FTK.DE': 'degiro flatex', GOOGL: 'google youtube', GOOG: 'google', META: 'facebook instagram whatsapp', 'MC.PA': 'lvmh louis vuitton', 'IAG.MC': 'iberia vueling', 'CIE.MC': 'cie automotive', 'MTS.MC': 'arcelor', 'RMS.PA': 'hermes', 'VOW3.DE': 'vw', 'BRK-B': 'buffett', 'NOVO-B.CO': 'ozempic', 'ABI.BR': 'budweiser', 'NTGY.MC': 'gas natural', 'RED.MC': 'red electrica ree' };
 let D = [], HIST = null, porT = new Map();
 
 let memoria = [];
@@ -165,7 +167,7 @@ const ve = t => { Q.value = ''; Q.blur(); cierra(); location.hash = url(t); };
 function busca() {
   const q = llano(Q.value.trim()); sel = -1;
   if (!q) return cierra();
-  const p = x => { const t = llano(x.t), n = llano(x.nom); return t === q ? 0 : t.startsWith(q) ? 1 : n.startsWith(q) ? 2 : n.includes(' ' + q) ? 3 : n.includes(q) && q.length > 2 ? 4 : 9; };
+  const p = x => { const t = llano(x.t), n = llano(x.nom + ' ' + (ALIAS[x.t] || '')); return t === q ? 0 : t.startsWith(q) ? 1 : n.startsWith(q) ? 2 : n.includes(' ' + q) ? 3 : n.includes(q) && q.length > 2 ? 4 : 9; };
   res = D.map(x => [p(x), x]).filter(a => a[0] < 9).sort((a, b) => a[0] - b[0]).slice(0, 8).map(a => a[1]);
   S.innerHTML = res.length ? res.map((x, i) => `<li role="option" id="s${i}" data-i="${i}" aria-selected="false"><span class="tk">${esc(x.t)}</span><span class="nm">${esc(x.nom)}</span>${st(x.e)}</li>`).join('') : '<li>No está entre las empresas analizadas</li>';
   S.hidden = false; Q.setAttribute('aria-expanded', 'true');
