@@ -26,7 +26,7 @@ const SENAL = {
   fcf: ['Caja libre sobre ventas', '10 % o más', v => pct(v)],
   deuda: ['Deuda neta / EBITDA', '2,5 veces o menos; negativo es caja neta', veces],
   perh: ['PER frente a su propia mediana', 'Por debajo de 1× cotiza más barata de lo habitual en ella', v => nf(v, 2) + '×'],
-  peg: ['PEG: precio frente a crecimiento', '2 o menos', v => nf(v, 2)],
+  peg: ['PEG: PER entre crecimiento del beneficio', '2 o menos', v => nf(v, 2)],
   pot: ['Potencial según analistas', '10 % o más, con 5 analistas como mínimo', v => pct(v, 1)],
   caida: ['Caída desde su máximo anual', 'Entre el 8 % y el 35 %: rebajada, no hundida', v => pct(v)],
   m200: ['Distancia a la media de 200 días', 'Entre −15 % y +8 %', v => pct(v, 1)],
@@ -55,8 +55,8 @@ function mapa() {
   const W = 720, H = 480, L = 44, B = 40, x = v => L + v / 100 * (W - L - 14), y = v => 14 + (1 - v / 100) * (H - B - 14);
   const xs = D.filter(d => d.c != null && d.m != null).sort((a, b) => (a.e === 'optimo') - (b.e === 'optimo'));
   return `<svg class="mapa" viewBox="0 0 ${W} ${H}" role="group" aria-label="Mapa de calidad y momento de ${xs.length} empresas">
-<rect x="${x(65)}" y="${y(100)}" width="${x(100) - x(65)}" height="${y(65) - y(100)}" fill="var(--zona)"/>
-<path d="M${x(65)} ${y(0)}V${y(100)}M${x(0)} ${y(65)}H${x(100)}" stroke="var(--linea)" fill="none"/>
+<rect x="${x(75)}" y="${y(100)}" width="${x(100) - x(75)}" height="${y(75) - y(100)}" fill="var(--zona)"/>
+<path d="M${x(75)} ${y(0)}V${y(100)}M${x(0)} ${y(75)}H${x(100)}" stroke="var(--linea)" fill="none"/>
 ${xs.map(d => `<a href="${url(d.t)}" ${d.e === 'optimo' ? '' : 'tabindex="-1"'} aria-label="${esc(d.nom)}, ${notas(d)}"><circle class="${d.e}" cx="${x(d.c).toFixed(1)}" cy="${y(d.m).toFixed(1)}" r="${d.e === 'optimo' ? 8 : 5}" fill="currentColor" fill-opacity="${d.e === 'no' ? .3 : .75}"/><title>${esc(d.t)} · ${notas(d)}</title></a>`).join('')}
 <text x="${x(100)}" y="${H - 12}" text-anchor="end" style="font-size:18px">Mejor negocio →</text>
 <text transform="translate(26 ${y(100)}) rotate(-90)" text-anchor="end" style="font-size:18px">Mejor precio →</text></svg>
@@ -142,10 +142,11 @@ function favoritas() {
 
 function metodo() {
   const l = ks => `<ul>${ks.map(k => `<li><b>${SENAL[k][0]}.</b> ${SENAL[k][1]}.</li>`).join('')}</ul>`, K = Object.keys(SENAL);
-  V.innerHTML = `<div class="txt"><h1>Cómo se decide</h1><p class="lead">Cada empresa lleva dos notas de 0 a 100. Es «Momento óptimo» solo si llega a 65 en las dos.</p>
+  V.innerHTML = `<div class="txt"><h1>Cómo se decide</h1><p class="lead">Cada empresa lleva dos notas de 0 a 100. Es «Momento óptimo» solo si llega a 75 en las dos, cumple alguna señal de valoración (PER propio o PEG) y no ha caído más de un 5 % en el último mes.</p>
 <h2>Calidad del negocio</h2>${l(K.slice(0, 8))}<h2>Momento del precio</h2>${l(K.slice(8))}
 <h2>Qué debes saber</h2><p>Cada señal suma de forma gradual y todas pesan lo mismo. Si falta un dato o es absurdo, no cuenta ni a favor ni en contra; con menos de cinco señales no hay nota. En bancos y aseguradoras no se miran la deuda ni la caja libre.</p>
 <p>Los umbrales son una elección razonable, no una fórmula probada: no se ha comprobado con datos pasados que estas señales ganen al mercado. Una acción en «Momento óptimo» puede bajar.</p>
+<p>Cuidado con las cíclicas, como memorias, mineras o petroleras: suelen parecer más baratas justo cuando sus beneficios están en el pico.</p>
 <p>Los datos se actualizan de lunes a viernes tras el cierre de Nueva York. No son cotizaciones en directo.</p></div>`;
 }
 

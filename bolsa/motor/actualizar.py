@@ -10,7 +10,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
 DATOS = RAIZ.parent / "datos"
-CORTE_CALIDAD, CORTE_MOMENTO, CORTE_VIGILAR = 65, 65, 45
+CORTE_CALIDAD, CORTE_MOMENTO, CORTE_VIGILAR = 75, 75, 55
 
 
 def num(v, lo=-math.inf, hi=math.inf):
@@ -131,7 +131,8 @@ def analizar(ticker, info, cuentas, fechas, cierres):
     analistas = num(info.get("numberOfAnalystOpinions"), 0) or 0
     objetivo = num(info.get("targetMedianPrice"), 0.0001) if analistas >= 5 and coherente else None
     potencial = num(objetivo / precio - 1, -0.9, 2) if objetivo else None
-    peg = num(info.get("trailingPegRatio"), 0.05, 20) if coherente else None
+    # Yahoo ya no da el PEG: se calcula con el crecimiento anual del BPA.
+    peg = num(per / (bpa3 * 100), 0.02, 50) if per and bpa3 and bpa3 > 0.01 else None
     mes = precio / cierres[-22] - 1 if len(cierres) > 22 else None
     r = rsi(cierres[-400:])
 
@@ -151,7 +152,10 @@ def analizar(ticker, info, cuentas, fechas, cierres):
     elif c < CORTE_CALIDAD:
         estado = "no"
     else:
-        estado = "optimo" if m >= CORTE_MOMENTO else "vigilar" if m >= CORTE_VIGILAR else "esperar"
+        # Además de la nota: precio razonable demostrado y que no siga cayendo con fuerza.
+        barata = any(s["ok"] for s in momento if s["k"] in ("perh", "peg"))
+        frenada = mes is not None and mes > -0.05
+        estado = "optimo" if m >= CORTE_MOMENTO and barata and frenada else "vigilar" if m >= CORTE_VIGILAR else "esperar"
     red = lambda v, d=4: None if v is None else round(v, d)
     return {
         "t": ticker, "nom": info.get("longName") or info.get("shortName") or ticker,
