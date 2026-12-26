@@ -82,6 +82,10 @@ def analizar(ticker, info, cuentas, fechas, cierres, bpa=(), fuente=None):
     precio = cierres[-1]
     ventas3, bpa3 = crecimientos(info, cuentas, bpa)
     pers = mper.serie_per(bpa, fechas[-2520:], cierres[-2520:])
+    if pers and pers[-1][0] == fechas[-1]:
+        per_hoy = pers[-1][1]
+    else:
+        per_hoy = None
     anos_per = (pers[-1][0] - pers[0][0]).days / 365.25 if pers else 0
     per_hist = statistics.median(p for _, p in pers) if anos_per >= 2.5 else None
     ventas3, bpa3 = num(ventas3, -0.9, 3), num(bpa3, -0.9, 3)
@@ -112,6 +116,8 @@ def analizar(ticker, info, cuentas, fechas, cierres, bpa=(), fuente=None):
     coherente = bool(p_info) and abs(p_info / precio - 1) < 0.12
     if not coherente:
         per = None
+    if per_hoy:
+        per = per_hoy
     percentil = sum(p > per for _, p in pers) / len(pers) if per and per_hist else None
     ano = cierres[-252:]
     maximo, minimo = max(ano), min(ano)
@@ -192,10 +198,12 @@ def main():
     series, splits = {}, {}
 
     def baja(lista, **k):
-        return yf.download(lista, auto_adjust=False, group_by="ticker", threads=4, progress=False, **k)
+        return yf.download(lista, auto_adjust=False, group_by="ticker", threads=4 if len(lista) > 20 else False, progress=False, **k)
 
-    for i in range(0, len(tickers), 60):
-        lote = tickers[i:i + 60]
+    lotes = [tickers[i:i + 60] for i in range(0, len(tickers), 60)] + [None]
+    for lote in lotes:
+        if lote is None:  # segunda vuelta, de una en una, para las que fallaron
+            lote = [t for t in tickers if t not in series]
         df = baja(lote, start="2005-12-26", actions=True)
         for t in lote:
             if t not in df.columns.get_level_values(0):
@@ -232,12 +240,6 @@ def main():
         x, y = usd(de), usd(a)
         return 1.0 if de == a else x / y if x and y else None
 
-    try:
-        ciks = mper.codigos()
-    except Exception as ex:
-        ciks = {}
-        print("SEC no disponible:", type(ex).__name__, ex)
-
     def una(t):
         fechas, cierres = series[t]
         if (hoy.date() - fechas[-1]).days > 7:
@@ -249,15 +251,18 @@ def main():
                 if not info or not info.get("quoteType"):
                     raise ValueError("ficha vacía")
                 cuentas = y.income_stmt
-                bpa, fuente = [], None
                 actual = num(info.get("trailingEps"))
-                if t in ciks and "." not in t:
-                    bpa, fuente = mper.bpa_sec(ciks[t], splits.get(t, [])), "SEC"
-                    # Si no se parece al BPA actual, algo no cuadra (clases de acciones, ADR, splits).
-                    if bpa and actual and not (bpa[-1][1] * actual > 0 and .5 <= bpa[-1][1] / actual <= 2):
-                        bpa = []
-                if not bpa:
-                    bpa, fuente = mper.bpa_yahoo(info, cuentas, cambio), "Yahoo"
+                if actual and info.get("currency") == "GBp":
+                    actual *= 100  # Yahoo da el BPA en libras y el precio en peniques
+                try:
+                    r = y.get_earnings_dates(limit=100)["Reported EPS"].dropna()
+                    bpa, fuente = mper.bpa_trimestral([(d.date(), float(v)) for d, v in r.items()]), "trimestral"
+                except Exception:
+                    bpa = []
+                # Si no se parece al BPA actual, algo no cuadra (moneda, ADR, splits): se descarta.
+                fresco = bpa and (hoy.date() - bpa[-1][0]).days < 220
+                if not fresco or not actual or not (bpa[-1][1] * actual > 0 and .5 <= bpa[-1][1] / actual <= 2):
+                    bpa, fuente = mper.bpa_yahoo(info, cuentas, cambio), "anual"
                     trimestre = num(info.get("mostRecentQuarter"), 1)
                     if bpa and actual and trimestre:
                         pub = datetime.fromtimestamp(trimestre, timezone.utc).date() + timedelta(45)
@@ -306,7 +311,7 @@ def main():
     (DATOS / "historico.json").unlink(missing_ok=True)
     (DATOS / "empresas.json").write_text(js({"fecha": hoy.isoformat(timespec="minutes"), "indices": indices, "empresas": empresas}))
     print("guardadas:", len(empresas), {k: sum(e["e"] == k for e in empresas) for k in ("optimo", "vigilar", "esperar", "no", "sin")})
-    print("PER histórico:", {k: sum(e["fte"] == k and e["perh"] is not None for e in empresas) for k in ("SEC", "Yahoo")})
+    print("PER histórico:", {k: sum(e["fte"] == k and e["perh"] is not None for e in empresas) for k in ("trimestral", "anual")}, "años", statistics.quantiles([e["pera"] for e in empresas if e["perh"]], n=4))
 
 
 def js(o):
