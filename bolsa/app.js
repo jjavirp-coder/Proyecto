@@ -10,7 +10,7 @@ const llano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCas
 
 const ESTADO = {
   optimo: ['Momento óptimo', 'Buen negocio y el precio acompaña, según los criterios de la web.'],
-  vigilar: ['A vigilar', 'Buen negocio, pero el precio solo cumple a medias.'],
+  vigilar: ['A vigilar', 'Buen negocio, pero el precio aún no pasa todos los filtros: mira abajo cuáles fallan.'],
   esperar: ['Mejor esperar', 'Buen negocio, pero ahora parece caro, muy subido o en plena caída.'],
   no: ['No llega en calidad', 'Sus cuentas no alcanzan el mínimo, así que no se recomienda aunque parezca barata.'],
   sin: ['Faltan datos', 'No hay suficientes datos fiables para ponerle nota.'],
@@ -60,8 +60,8 @@ function mapa() {
 <rect x="${x(75)}" y="${y(100)}" width="${x(100) - x(75)}" height="${y(75) - y(100)}" fill="var(--zona)"/>
 <path d="M${x(75)} ${y(0)}V${y(100)}M${x(0)} ${y(75)}H${x(100)}" stroke="var(--linea)" fill="none"/>
 ${xs.map(d => `<a href="${url(d.t)}" ${d.e === 'optimo' ? '' : 'tabindex="-1"'} aria-label="${esc(d.nom)}, ${notas(d)}"><circle class="${d.e}" cx="${x(d.c).toFixed(1)}" cy="${y(d.m).toFixed(1)}" r="${d.e === 'optimo' ? 8 : 5}" fill="currentColor" fill-opacity="${d.e === 'no' ? .3 : .75}"/><title>${esc(d.t)} · ${notas(d)}</title></a>`).join('')}
-<text x="${x(100)}" y="${H - 12}" text-anchor="end" style="font-size:18px">Mejor negocio →</text>
-<text transform="translate(26 ${y(100)}) rotate(-90)" text-anchor="end" style="font-size:18px">Mejor precio →</text></svg>
+<text x="${x(100)}" y="${H - 12}" text-anchor="end">Mejor negocio →</text>
+<text transform="translate(26 ${y(100)}) rotate(-90)" text-anchor="end">Mejor precio →</text></svg>
 <div class="leyenda">${['optimo', 'vigilar', 'esperar', 'no'].map(e => `<span class="${e}"><i></i>${ESTADO[e][0]}</span>`).join('')}</div>`;
 }
 
@@ -85,13 +85,13 @@ function senales(tit, nota, ss) {
 }
 
 function grafico(h, mon) {
-  const [ini, c] = h, W = 720, H = 260, mn = Math.min(...c), mx = Math.max(...c), r = mx - mn || 1;
-  const x = i => 6 + i / (c.length - 1) * (W - 12), y = v => 34 + (1 - (v - mn) / r) * (H - 74);
+  const [ini, c] = h, W = 720, H = 280, mn = Math.min(...c), mx = Math.max(...c), r = mx - mn || 1;
+  const x = i => 6 + i / (c.length - 1) * (W - 12), y = v => 44 + (1 - (v - mn) / r) * (H - 94);
   const pts = c.map((v, i) => x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('L');
   return `<svg class="mapa" viewBox="0 0 ${W} ${H}" role="img" aria-label="Precio semanal: mínimo ${esc(dinero(mn, mon))}, máximo ${esc(dinero(mx, mon))}">
 <path d="M${pts}" fill="none" stroke="var(--optimo)" stroke-width="3" stroke-linejoin="round"/><circle cx="${x(c.length - 1)}" cy="${y(c.at(-1))}" r="5" fill="var(--optimo)"/>
-<text x="10" y="22" style="font-size:18px">Máx. ${esc(dinero(mx, mon))} · Mín. ${esc(dinero(mn, mon))}</text>
-<text x="10" y="${H - 10}" style="font-size:18px">${new Date(ini).toLocaleDateString('es-ES', { month: 'short', year: 'numeric' })}</text><text x="${W - 10}" y="${H - 10}" text-anchor="end" style="font-size:18px">Último cierre</text></svg>`;
+<text x="10" y="22">Máx. ${esc(dinero(mx, mon))} · Mín. ${esc(dinero(mn, mon))}</text>
+<text x="10" y="${H - 10}">${new Date(ini).toLocaleDateString('es-ES', { month: 'short', year: 'numeric' })}</text><text x="${W - 10}" y="${H - 10}" text-anchor="end">Último cierre</text></svg>`;
 }
 
 function ficha(t) {
@@ -102,7 +102,7 @@ function ficha(t) {
   const pares = unicas(D.filter(d => d.sec && d.sec === x.sec && d.nom !== x.nom && d.c != null && d.m != null).sort(orden)).slice(0, 4);
   V.innerHTML = `<div class="ficha-c"><div><h1>${esc(x.nom)}</h1><p class="nota">${esc([x.t, SECTOR[x.sec] || x.sec].filter(Boolean).join(' · '))}</p></div>
 <button class="btn" id="fav" aria-pressed="${fav}">${fav ? '★ En favoritas' : '☆ Añadir a favoritas'}</button></div>
-<p class="precio">${esc(dinero(x.p, x.mon))} <span style="font-size:1rem">${pct(x.d1, 1)} en el día · ${pct(x.a1, 1)} en un año</span></p>
+<p class="precio">${esc(dinero(x.p, x.mon))} <span class="var">${pct(x.d1, 1)} en el día · ${pct(x.a1, 1)} en un año</span></p>
 <p class="nota">Cierre del ${new Date(x.f).toLocaleDateString('es-ES')}</p>
 <div class="vered ${x.e}"><strong>${ESTADO[x.e][0]}</strong><p>${ESTADO[x.e][1]}</p></div>
 <div id="graf"></div>

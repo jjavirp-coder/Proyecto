@@ -39,7 +39,9 @@ main{padding-block:1.6rem 2rem;min-height:60vh}
 .fila .pq{grid-column:1/-1}
 .tk{font-size:1.1rem}
 .mapa{display:block;width:100%;height:auto;background:var(--papel);border:1px solid var(--linea);border-radius:14px}
-.mapa text{fill:var(--suave);font-size:13px}
+.mapa text{fill:var(--suave);font-size:16px}
+@media(max-width:40rem){.mapa text{font-size:25px}}
+.var{display:block;font-size:1rem}
 .mapa a:hover circle,.mapa a:focus-visible circle{stroke:var(--tinta);stroke-width:3}
 .leyenda{display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin-top:.6rem;font-size:.92rem}
 .leyenda i{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:currentColor;margin-right:.35rem}
