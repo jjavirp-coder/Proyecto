@@ -150,11 +150,20 @@ function montaGrafico(x) {
 
 function bloquePer(x) {
   if (!x.perh || !x.per) return `<h2>PER histórico</h2><p class="nota">${x.per ? `PER actual: ${veces(x.per)}. ` : ''}No hay suficientes años de beneficios fiables para comparar.</p>`;
-  const tope = Math.max(x.per, x.perh) * 1.5, p = v => Math.max(4, Math.min(96, v / tope * 100)).toFixed(1), q = Math.round(x.perq * 100);
-  return `<h2>PER histórico</h2><div class="per"><p>${x.per <= x.perh ? `Hoy cotiza <b>más barata</b> que el ${q} % del tiempo en los últimos ${x.pera} años.` : `Hoy cotiza <b>más cara</b> que el ${100 - q} % del tiempo en los últimos ${x.pera} años.`}</p>
-<div class="pista"><i style="left:${p(x.per)}%"></i><b style="left:${Math.max(14, Math.min(86, p(x.per)))}%">Hoy ${veces(x.per)}</b></div>
-<div class="ext" style="position:relative;height:1.5rem"><span style="position:absolute;left:${Math.max(16, Math.min(84, p(x.perh)))}%;transform:translateX(-50%);white-space:nowrap">▲ Mediana ${veces(x.perh)}</span></div>
-<p class="nota">${x.fte === 'trimestral' ? 'Calculado con el beneficio por acción ajustado de cada trimestre, en la fecha en que se publicó.' : 'Calculado con las cuentas anuales, así que es menos preciso.'} Activa «PER» en el gráfico para ver la curva completa.</p></div>`;
+  const q = Math.round(x.perq * 100), pos = Math.max(1, Math.min(99, 100 - q)), r = x.perr, mes = f => new Date(f).toLocaleDateString('es-ES', { month: 'short', year: 'numeric' });
+  return `<h2>PER histórico</h2><div class="per"><p>${x.per <= x.perh ? `Hoy cotiza <b>más barata</b> que el ${q} % del tiempo` : `Hoy cotiza <b>más cara</b> que el ${100 - q} % del tiempo`}${r ? `, de ${mes(r[2][0])} a ${mes(r[3][0])}` : ` en los últimos ${x.pera} años`}.</p>
+<div class="pista"><i style="left:${pos}%"></i><b style="left:${Math.max(14, Math.min(86, pos))}%">Hoy ${veces(x.per)}</b></div>
+<div class="tres"><span>Mínimo<b>${r ? veces(r[0][1]) : '–'}</b>${r ? mes(r[0][0]) : ''}</span><span>Mediana<b>${veces(x.perh)}</b>la mitad del tiempo</span><span>Máximo<b>${r ? veces(r[1][1]) : '–'}</b>${r ? mes(r[1][0]) : ''}</span></div>
+<div id="anos"></div>
+<p class="nota">La barra va del momento más barato al más caro. ${x.fte === 'trimestral' ? 'Se usa el beneficio por acción ajustado de cada trimestre, en la fecha en que se publicó.' : 'Se usan las cuentas anuales, así que es menos preciso.'}${r?.[4] ? ' No cuentan los días con PER de 150× o más, cuando el beneficio era casi nulo.' : ''}</p></div>`;
+}
+function pintaAnos(x) {
+  if (!x.perh || !x.per) return;
+  fetch(`datos/a/${encodeURIComponent(x.t)}.json`).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(a => {
+    const c = $('#anos'); if (!c || location.hash !== url(x.t) || !a.length) return;
+    const lo = Math.min(...a.map(v => v[1])), hi = Math.max(...a.map(v => v[3])), p = v => (v - lo) / (hi - lo || 1) * 100;
+    c.innerHTML = `<table><caption>PER de cada año</caption><thead><tr><th scope="col">Año</th><th scope="col">Mín.</th><th scope="col">Media</th><th scope="col">Máx.</th><th scope="col"><span class="oculto">Rango</span></th></tr></thead><tbody>${a.reverse().map(([y, m, d, M]) => `<tr><th scope="row">${y}</th><td>${nf(m, 1)}</td><td><b>${nf(d, 1)}</b></td><td>${nf(M, 1)}</td><td><span class="ran" aria-hidden="true"><i style="left:${p(m)}%;right:${100 - p(M)}%"></i><u style="left:${p(d)}%"></u></span></td></tr>`).join('')}</tbody></table>`;
+  }).catch(() => {});
 }
 
 function ficha(t) {
@@ -177,7 +186,7 @@ ${pares.length ? `<h2>Las que más cumplen en su sector</h2>${reja(pares)}` : ''
     guarda('fav', on ? [...f, x.t] : f.filter(k => k !== x.t));
     e.target.setAttribute('aria-pressed', on); e.target.textContent = on ? '★ En favoritas' : '☆ Añadir a favoritas';
   };
-  montaGrafico(x);
+  montaGrafico(x); pintaAnos(x);
 }
 
 function todas(par) {

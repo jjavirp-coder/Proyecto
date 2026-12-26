@@ -6,6 +6,14 @@
 from datetime import timedelta
 
 
+def por_anos(pers):
+    """[[año, mínimo, media, máximo]] con los días en que hay PER."""
+    a = {}
+    for f, p in pers:
+        a.setdefault(f.year, []).append(p)
+    return [[y, round(min(v), 1), round(sum(v) / len(v), 1), round(max(v), 1)] for y, v in sorted(a.items())]
+
+
 def bpa_trimestral(filas):
     """filas: [(fecha de publicación, bpa)] en cualquier orden. Suma 4 trimestres (o 2 semestres)."""
     f = sorted({d: v for d, v in filas if v is not None and v == v}.items())
@@ -55,14 +63,14 @@ def bpa_yahoo(info, cuentas, cambio):
     return res
 
 
-def serie_per(bpa, fechas, cierres):
-    """PER de cada día con dato; solo beneficios positivos y PER por debajo de 150."""
+def serie_per(bpa, fechas, cierres, tope=150):
+    """PER de cada día con dato; solo beneficios positivos y PER por debajo del tope."""
     sale, j = [], -1
     for f, c in zip(fechas, cierres):
         while j + 1 < len(bpa) and bpa[j + 1][0] <= f:
             j += 1
         if j >= 0 and bpa[j][1] > 0 and (f - bpa[j][0]).days < 420:
             p = c / bpa[j][1]
-            if p < 150:
+            if p < tope:
                 sale.append((f, p))
     return sale

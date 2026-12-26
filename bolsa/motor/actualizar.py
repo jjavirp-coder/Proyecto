@@ -81,7 +81,8 @@ def crecimientos(info, cuentas, bpa):
 def analizar(ticker, info, cuentas, fechas, cierres, bpa=(), fuente=None):
     precio = cierres[-1]
     ventas3, bpa3 = crecimientos(info, cuentas, bpa)
-    pers = mper.serie_per(bpa, fechas[-2520:], cierres[-2520:])
+    todos = mper.serie_per(bpa, fechas[-2520:], cierres[-2520:], math.inf)
+    pers = [x for x in todos if x[1] < 150]
     if pers and pers[-1][0] == fechas[-1]:
         per_hoy = pers[-1][1]
     else:
@@ -168,7 +169,8 @@ def analizar(ticker, info, cuentas, fechas, cierres, bpa=(), fuente=None):
         "p": red(precio), "d1": red(precio / cierres[-2] - 1), "a1": red(precio / ano[0] - 1),
         "max": red(maximo), "min": red(minimo), "cap": num(info.get("marketCap"), 0),
         "per": red(per, 1), "pery": red(per_yahoo, 1), "perf": red(num(info.get("forwardPE"), .1, 1000), 1) if coherente else None,
-        "perh": red(per_hist, 1), "per5": red(media5, 1), "pera": round(anos_per), "perq": red(percentil, 2), "fte": fuente, "obj": red(objetivo), "an": int(analistas),
+        "perh": red(per_hist, 1), "per5": red(media5, 1), "pera": round(anos_per),
+        "perr": [[str(f), round(p, 1)] for f, p in (min(pers, key=lambda x: x[1]), max(pers, key=lambda x: x[1]), pers[0], pers[-1])] + [len(todos) > len(pers)] if per_hist else None, "perq": red(percentil, 2), "fte": fuente, "obj": red(objetivo), "an": int(analistas),
         "f": str(fechas[-1]), "res": resultados and time.strftime("%Y-%m-%d", time.gmtime(resultados)),
         "sp": [float(f"{x:.4g}") for x in chispa], "c": c, "m": m, "e": estado, "sc": calidad, "sm": momento,
     }
@@ -196,7 +198,7 @@ def main():
     if len(sys.argv) > 1:
         tickers = tickers[: int(sys.argv[1])]
     hoy = datetime.now(timezone.utc)
-    for sub in "dsme":
+    for sub in "dsmea":
         (DATOS / sub).mkdir(parents=True, exist_ok=True)
     desde = pd.Timestamp(hoy.year - 2, 1, 1)
     series, splits = {}, {}
@@ -282,6 +284,7 @@ def main():
                     if bpa and actual and pub and bpa[-1][0] < pub <= hoy.date():
                         bpa.append((pub, round(actual, 4)))
                 e = analizar(t, info, cuentas, fechas, cierres, bpa, fuente if bpa else None)
+                (DATOS / "a" / f"{t}.json").write_text(js(mper.por_anos(mper.serie_per(bpa, fechas[-2520:], cierres[-2520:]))))
                 (DATOS / "e" / f"{t}.json").write_text(js([[str(f), v] for f, v in bpa]))
                 time.sleep(.2)
                 return t, e, None
@@ -317,7 +320,7 @@ def main():
 
     # Fuera los ficheros de empresas que ya no están.
     vivos = {e["t"] for e in empresas}
-    for sub in "dsme":
+    for sub in "dsmea":
         for f in (DATOS / sub).iterdir():
             if f.stem not in vivos:
                 f.unlink()
