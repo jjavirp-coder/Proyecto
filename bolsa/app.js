@@ -26,10 +26,11 @@ const SENAL = {
   fcf: ['Caja libre sobre ventas', '10 % o más', v => pct(v)],
   deuda: ['Deuda neta / EBITDA', '2,5 veces o menos; negativo es caja neta', veces],
   perh: ['PER frente a su mediana histórica', '1× o menos: cotiza más barata de lo habitual en ella', v => nf(v, 2) + '×'],
+  per5: ['PER por debajo de su media de 5 años', 'Menos de 1×: por debajo de su media', v => nf(v, 2) + '×'],
   peg: ['PEG: PER entre crecimiento del beneficio', '2 o menos', v => nf(v, 2)],
   pot: ['Potencial según analistas', '10 % o más, con 5 analistas como mínimo', v => pct(v, 1)],
-  caida: ['Caída desde su máximo anual', 'Entre el 8 % y el 35 %: rebajada, no hundida', v => pct(v)],
-  m200: ['Distancia a la media de 200 días', 'Entre −15 % y +8 %', v => pct(v, 1)],
+  caida: ['Caída desde su máximo anual', 'Entre el 5 % y el 50 %: rebajada, no hundida', v => pct(v)],
+  m200: ['Distancia a la media de 200 días', 'Entre −30 % y +10 %', v => pct(v, 1)],
   rsi: ['RSI de 14 días', '60 o menos: no está recalentada', v => nf(v)],
   mes: ['Último mes', 'Ha dejado de caer', v => pct(v, 1)],
 };
@@ -169,7 +170,7 @@ function ficha(t) {
 <p style="margin-top:.9rem"><button class="btn" id="fav" aria-pressed="${fav}">${fav ? '★ En favoritas' : '☆ Añadir a favoritas'}</button></p>
 ${bloquePer(x)}
 <div class="dos">${senales('Negocio', x.c, x.sc)}${senales('Precio', x.m, x.sm)}</div>
-<h2>Datos clave</h2><dl>${[['Capitalización', grande(x.cap, x.mon)], ['PER', veces(x.per)], ['PER previsto', veces(x.perf)], ['Precio objetivo', dinero(x.obj, x.mon)], ['Analistas', x.an || '–'], ['Máximo anual', dinero(x.max, x.mon)], ['Mínimo anual', dinero(x.min, x.mon)]].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
+<h2>Datos clave</h2><dl>${[['Capitalización', grande(x.cap, x.mon)], ['PER', veces(x.per)], ['PER medio de 5 años', veces(x.per5)], ['PER previsto', veces(x.perf)], ['Precio objetivo', dinero(x.obj, x.mon)], ['Analistas', x.an || '–'], ['Máximo anual', dinero(x.max, x.mon)], ['Mínimo anual', dinero(x.min, x.mon)]].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
 ${pares.length ? `<h2>Las que más cumplen en su sector</h2>${reja(pares)}` : ''}`;
   $('#fav').onclick = e => {
     const f = favs(), on = !f.includes(x.t);
@@ -182,8 +183,9 @@ ${pares.length ? `<h2>Las que más cumplen en su sector</h2>${reja(pares)}` : ''
 function todas(par) {
   const secs = [...new Set(D.map(x => x.sec).filter(Boolean))].sort((a, b) => (SECTOR[a] || a).localeCompare(SECTOR[b] || b));
   V.innerHTML = `<h1>Todas las empresas</h1><div class="filtros">
-<label>Mínimo de factores: <b id="fv"></b><input type="range" id="fm" min="0" max="15" value="${par.get('e') ? 7 : 0}"></label>
+<label>Mínimo de factores: <b id="fv"></b><input type="range" id="fm" min="0" max="16" value="${par.get('e') ? 7 : 0}"></label>
 <label>Estado<select id="fe"><option value="">Todos</option>${Object.keys(ESTADO).map(e => `<option value="${e}">${ESTADO[e][0]}</option>`).join('')}</select></label>
+<label>PER<select id="fp"><option value="">Cualquiera</option><option value="1">Por debajo de su media</option></select></label>
 <label>Sector<select id="fs"><option value="">Todos</option>${secs.map(s => `<option value="${esc(s)}">${esc(SECTOR[s] || s)}</option>`).join('')}</select></label>
 <label>Ordenar por<select id="fo"><option value="">Factores cumplidos</option><option value="perq">Más baratas frente a su PER histórico</option><option value="a1">Subida en un año</option><option value="caida">Caída en un año</option></select></label></div>
 <p class="nota" id="n" aria-live="polite" style="margin-bottom:.8rem"></p><div id="r"></div>`;
@@ -191,7 +193,7 @@ function todas(par) {
   let tope = 30;
   const pinta = () => {
     const e = $('#fe').value, s = $('#fs').value, o = $('#fo').value, mn = +$('#fm').value; $('#fv').textContent = mn;
-    let xs = D.filter(x => (!e || x.e === e) && (!s || x.sec === s) && si(x) >= mn);
+    let xs = D.filter(x => (!e || x.e === e) && (!s || x.sec === s) && si(x) >= mn && (!$('#fp').value || x.sm.some(k => k.k === 'per5' && k.ok)));
     if (o) xs = xs.sort((a, b) => o === 'caida' ? a.a1 - b.a1 : (b[o] ?? -9) - (a[o] ?? -9));
     $('#n').textContent = xs.length === 1 ? '1 empresa' : `${xs.length} empresas`;
     $('#r').innerHTML = (xs.length ? reja(xs.slice(0, tope)) : '<p>Ninguna cumple esos filtros.</p>') + (xs.length > tope ? '<p style="margin-top:1rem"><button class="btn" id="mas">Ver más</button></p>' : '');
@@ -208,11 +210,11 @@ function favoritas() {
 
 function metodo() {
   const l = ks => `<ul>${ks.map(k => `<li><b>${SENAL[k][0]}.</b> ${SENAL[k][1]}.</li>`).join('')}</ul>`, K = Object.keys(SENAL);
-  V.innerHTML = `<div class="txt"><h1>Cómo se decide</h1><p class="lead">Hay 15 factores. Cada uno se cumple o no.</p>
-<h2>Cuándo es «Momento óptimo»</h2><ul><li>Cumple 7 factores o más en total.</li><li>Cumple al menos el 70 % de los factores de negocio y el 55 % de los de precio.</li><li>Está barata por PER histórico o por PEG.</li><li>No ha caído más de un 5 % en el último mes.</li></ul>
+  V.innerHTML = `<div class="txt"><h1>Cómo se decide</h1><p class="lead">Hay 16 factores. Cada uno se cumple o no.</p>
+<h2>Cuándo es «Momento óptimo»</h2><ul><li>Cumple 7 factores o más en total.</li><li>Cumple al menos el 70 % de los factores de negocio y el 55 % de los de precio.</li><li>Está barata por PER (frente a su mediana o a su media de 5 años) o por PEG.</li><li>No ha caído más de un 5 % en el último mes.</li></ul>
 <h2>Negocio</h2>${l(K.slice(0, 8))}<h2>Precio</h2>${l(K.slice(8))}
 <h2>El PER histórico</h2><p>Se divide el precio de cada día entre el beneficio por acción de los doce meses anteriores que ya se conocía ese día. Se compara el PER de hoy con la mediana de hasta diez años.</p>
-<h2>Qué debes saber</h2><p>Si falta un dato, ese factor no entra en el total: por eso unas empresas salen sobre 15 y otras sobre 12. En bancos y aseguradoras no se miran la deuda ni la caja libre.</p>
+<h2>Qué debes saber</h2><p>Si falta un dato, ese factor no entra en el total: por eso unas empresas salen sobre 16 y otras sobre 13. En bancos y aseguradoras no se miran la deuda ni la caja libre.</p>
 <p>Los umbrales son una elección razonable, no una fórmula probada: no se ha comprobado que ganen al mercado. Una acción en «Momento óptimo» puede bajar.</p>
 <p>Cuidado con las cíclicas, como memorias, mineras o petroleras: suelen parecer más baratas justo cuando sus beneficios están en el pico.</p>
 <p>Los datos se actualizan de lunes a viernes tras el cierre de Nueva York. No son cotizaciones en directo.</p></div>`;

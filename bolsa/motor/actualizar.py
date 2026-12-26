@@ -1,6 +1,6 @@
 """Descarga datos de Yahoo Finance, puntúa cada empresa y escribe bolsa/datos/*.json.
 
-15 factores: 8 del NEGOCIO y 7 del PRECIO. Cada uno se cumple o no.
+16 factores: 8 del NEGOCIO y 8 del PRECIO. Cada uno se cumple o no.
 Un dato que falta o es absurdo no entra en el total: nunca cuenta como fallo.
 """
 import json, math, statistics, sys, time
@@ -119,6 +119,8 @@ def analizar(ticker, info, cuentas, fechas, cierres, bpa=(), fuente=None):
     per_yahoo = per
     if per_hoy:
         per = per_hoy
+    ult5 = [p for f, p in pers if (fechas[-1] - f).days <= 1827]
+    media5 = sum(ult5) / len(ult5) if per_hist else None
     percentil = sum(p > per for _, p in pers) / len(pers) if per and per_hist else None
     ano = cierres[-252:]
     maximo, minimo = max(ano), min(ano)
@@ -135,11 +137,12 @@ def analizar(ticker, info, cuentas, fechas, cierres, bpa=(), fuente=None):
 
     momento = [
         senal("perh", per / per_hist if per and per_hist else None, lambda v: v <= 1, lambda v: rampa(v, 1.4, .8)),
+        senal("per5", per / media5 if per and media5 else None, lambda v: v < 1, lambda v: rampa(v, 1.4, .8)),
         senal("peg", peg, lambda v: v <= 2, lambda v: rampa(v, 3.5, 1.2)),
         senal("pot", potencial, lambda v: v >= .10, lambda v: rampa(v, 0, .25)),
         # Rebaja sana: ni en máximos ni hundida.
-        senal("caida", caida, lambda v: .08 <= v <= .35, lambda v: rampa(v, 0, .15) if v <= .35 else rampa(v, .6, .35)),
-        senal("m200", d200, lambda v: -.15 <= v <= .08, lambda v: rampa(v, .3, .05) if v >= -.15 else rampa(v, -.4, -.15)),
+        senal("caida", caida, lambda v: .05 <= v <= .50, lambda v: rampa(v, 0, .10) if v <= .50 else rampa(v, .75, .50)),
+        senal("m200", d200, lambda v: -.30 <= v <= .10, lambda v: rampa(v, .3, .05) if v >= -.30 else rampa(v, -.55, -.30)),
         senal("rsi", r, lambda v: v <= 60, lambda v: rampa(v, 78, 50)),
         senal("mes", mes, lambda v: v >= 0, lambda v: rampa(v, -.10, .02)),
     ]
@@ -150,7 +153,7 @@ def analizar(ticker, info, cuentas, fechas, cierres, bpa=(), fuente=None):
         estado = "no"
     else:
         # Además de sumar factores: precio razonable demostrado y que no siga cayendo con fuerza.
-        barata = any(s["ok"] for s in momento if s["k"] in ("perh", "peg"))
+        barata = any(s["ok"] for s in momento if s["k"] in ("perh", "per5", "peg"))
         frenada = mes is not None and mes > -0.05
         if c[0] + m[0] >= MIN_FACTORES and m[0] >= .55 * m[1] and barata and frenada:
             estado = "optimo"
@@ -165,7 +168,7 @@ def analizar(ticker, info, cuentas, fechas, cierres, bpa=(), fuente=None):
         "p": red(precio), "d1": red(precio / cierres[-2] - 1), "a1": red(precio / ano[0] - 1),
         "max": red(maximo), "min": red(minimo), "cap": num(info.get("marketCap"), 0),
         "per": red(per, 1), "pery": red(per_yahoo, 1), "perf": red(num(info.get("forwardPE"), .1, 1000), 1) if coherente else None,
-        "perh": red(per_hist, 1), "pera": round(anos_per), "perq": red(percentil, 2), "fte": fuente, "obj": red(objetivo), "an": int(analistas),
+        "perh": red(per_hist, 1), "per5": red(media5, 1), "pera": round(anos_per), "perq": red(percentil, 2), "fte": fuente, "obj": red(objetivo), "an": int(analistas),
         "f": str(fechas[-1]), "res": resultados and time.strftime("%Y-%m-%d", time.gmtime(resultados)),
         "sp": [float(f"{x:.4g}") for x in chispa], "c": c, "m": m, "e": estado, "sc": calidad, "sm": momento,
     }
