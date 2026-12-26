@@ -211,7 +211,7 @@ function favoritas() {
 function metodo() {
   const l = ks => `<ul>${ks.map(k => `<li><b>${SENAL[k][0]}.</b> ${SENAL[k][1]}.</li>`).join('')}</ul>`, K = Object.keys(SENAL);
   V.innerHTML = `<div class="txt"><h1>Cómo se decide</h1><p class="lead">Hay 16 factores. Cada uno se cumple o no.</p>
-<h2>Cuándo es «Momento óptimo»</h2><ul><li>Cumple 7 factores o más en total.</li><li>Cumple al menos el 70 % de los factores de negocio y el 55 % de los de precio.</li><li>Está barata por PER (frente a su mediana o a su media de 5 años) o por PEG.</li><li>No ha caído más de un 5 % en el último mes.</li></ul>
+<h2>Cuándo es «Momento óptimo»</h2><ul><li>Cumple 7 factores o más en total.</li><li>Cumple al menos el 70 % de los factores de negocio y el 55 % de los de precio.</li><li>Está barata por PER (frente a su mediana o a su media de 5 años) o por PEG.</li><li>No ha caído más de un 10 % en el último mes.</li></ul>
 <h2>Negocio</h2>${l(K.slice(0, 8))}<h2>Precio</h2>${l(K.slice(8))}
 <h2>El PER histórico</h2><p>Se divide el precio de cada día entre el beneficio por acción de los doce meses anteriores que ya se conocía ese día. Se compara el PER de hoy con la mediana de hasta diez años.</p>
 <h2>Qué debes saber</h2><p>Si falta un dato, ese factor no entra en el total: por eso unas empresas salen sobre 16 y otras sobre 13. En bancos y aseguradoras no se miran la deuda ni la caja libre.</p>

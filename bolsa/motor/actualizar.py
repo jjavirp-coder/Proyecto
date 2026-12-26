@@ -154,7 +154,7 @@ def analizar(ticker, info, cuentas, fechas, cierres, bpa=(), fuente=None):
     else:
         # Además de sumar factores: precio razonable demostrado y que no siga cayendo con fuerza.
         barata = any(s["ok"] for s in momento if s["k"] in ("perh", "per5", "peg"))
-        frenada = mes is not None and mes > -0.05
+        frenada = mes is not None and mes > -0.10
         if c[0] + m[0] >= MIN_FACTORES and m[0] >= .55 * m[1] and barata and frenada:
             estado = "optimo"
         else:
