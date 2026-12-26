@@ -19,6 +19,11 @@ jobs:
           python-version: "3.12"
       - run: pip install -r bolsa/motor/requirements.txt
       - run: python bolsa/motor/actualizar.py
+        env:
+          MASSIVE_KEY: ${{ secrets.MASSIVE_KEY }}
+          FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }}
+          TWELVEDATA_KEY: ${{ secrets.TWELVEDATA_KEY }}
+          ALPHAVANTAGE_KEY: ${{ secrets.ALPHAVANTAGE_KEY }}
       - name: Guardar
         run: |
           git config user.name "github-actions[bot]"

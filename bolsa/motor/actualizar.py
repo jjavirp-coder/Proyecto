@@ -1,16 +1,20 @@
 """Descarga datos de Yahoo Finance, puntúa cada empresa y escribe bolsa/datos/*.json.
 
-Dos notas de 0 a 100: CALIDAD (el negocio) y MOMENTO (el precio de hoy).
-Un dato que falta o es absurdo no puntúa: nunca cuenta como cero.
+15 factores: 8 del NEGOCIO y 7 del PRECIO. Cada uno se cumple o no.
+Un dato que falta o es absurdo no entra en el total: nunca cuenta como fallo.
 """
-import json, math, sys, time
+import json, math, statistics, sys, time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+import contraste, per as mper
 
 RAIZ = Path(__file__).resolve().parent
 DATOS = RAIZ.parent / "datos"
-CORTE_CALIDAD, CORTE_MOMENTO, CORTE_VIGILAR = 75, 75, 55
+MIN_FACTORES = 7  # cumplidos en total para poder recomendar
+INDICES = {"^GSPC": "S&P 500", "^IXIC": "Nasdaq", "^IBEX": "IBEX 35", "^STOXX50E": "Euro Stoxx 50", "BTC-USD": "Bitcoin", "EURUSD=X": "Euro/dólar"}
+DIVISAS = ["EUR", "GBP", "CHF", "DKK", "SEK", "TWD", "CNY", "JPY", "BRL", "INR", "CAD", "HKD", "KRW", "NOK", "AUD"]
 
 
 def num(v, lo=-math.inf, hi=math.inf):
@@ -32,9 +36,10 @@ def senal(clave, v, ok, nota):
     return {"k": clave, "v": round(v, 4), "ok": bool(ok(v)), "n": round(nota(v), 3)}
 
 
-def nota_total(senales, minimo):
-    ns = [s["n"] for s in senales if s["n"] is not None]
-    return round(100 * sum(ns) / len(ns)) if len(ns) >= minimo else None
+def cuenta(senales):
+    """[cumplidos, evaluados, media gradual para desempatar]"""
+    ev = [s for s in senales if s["ok"] is not None]
+    return [sum(s["ok"] for s in ev), len(ev), round(100 * sum(s["n"] for s in ev) / len(ev)) if ev else 0]
 
 
 def rsi(cierres, n=14):
@@ -57,44 +62,28 @@ def cagr(serie):
     return (serie[-1][1] / serie[0][1]) ** (1 / anos) - 1 if anos > 1.9 else None
 
 
-def historicos(info, cuentas, fechas, cierres):
-    """Crecimiento anual de ventas y BPA, y PER mediano de sus propios años fiscales."""
-    ventas, bpa, pers = [], [], []
+def crecimientos(info, cuentas, bpa):
     if cuentas is None or cuentas.empty:
-        return None, None, None
-    acciones = num(info.get("impliedSharesOutstanding"), 1) or num(info.get("sharesOutstanding"), 1)
-    misma_moneda = info.get("currency") and info.get("currency") == info.get("financialCurrency")
-
-    def fila(nombre, col):
-        return num(cuentas.at[nombre, col]) if nombre in cuentas.index else None
-
-    for col in sorted(cuentas.columns):
-        v, e, b = fila("Total Revenue", col), fila("Diluted EPS", col), fila("Net Income", col)
-        ano = col.year + col.month / 12
-        if v and v > 0:
-            ventas.append((ano, v))
-        # Si el BPA no casa con beneficio/acciones actuales suele ser un split sin ajustar.
-        if e is None or not b or not acciones:
-            continue
-        if not 0.6 <= e / (b / acciones) <= 1.7:
-            continue
-        bpa.append((ano, e))
-        if misma_moneda and e > 0:
-            fin = col.to_pydatetime().date()
-            tramo = [c for f, c in zip(fechas, cierres) if 0 <= (fin - f).days < 365]
-            if len(tramo) > 150:
-                p = sum(tramo) / len(tramo) / e
-                if 0 < p < 120:
-                    pers.append(p)
-    pers.sort()
-    n = len(pers)
-    mediana = None if n < 3 else (pers[n // 2] if n % 2 else (pers[n // 2 - 1] + pers[n // 2]) / 2)
-    return cagr(ventas), cagr(bpa), mediana
+        return None, None
+    v = []
+    if "Total Revenue" in cuentas.index:
+        v = [(c.year + c.month / 12, num(cuentas.at["Total Revenue", c], 1)) for c in sorted(cuentas.columns)]
+    # BPA de hace unos 3 años frente al último, con los datos ya ajustados por splits.
+    e = None
+    if bpa:
+        fin, val = bpa[-1]
+        viejos = [x for x in bpa if 1000 <= (fin - x[0]).days <= 1200] or [x for x in bpa if 700 <= (fin - x[0]).days < 1000]
+        if viejos and viejos[0][1] > 0 and val > 0:
+            e = (val / viejos[0][1]) ** (365.25 / (fin - viejos[0][0]).days) - 1
+    return cagr([x for x in v if x[1]]), e
 
 
-def analizar(ticker, info, cuentas, fechas, cierres):
+def analizar(ticker, info, cuentas, fechas, cierres, bpa=(), fuente=None):
     precio = cierres[-1]
-    ventas3, bpa3, per_hist = historicos(info, cuentas, fechas, cierres)
+    ventas3, bpa3 = crecimientos(info, cuentas, bpa)
+    pers = mper.serie_per(bpa, fechas[-2520:], cierres[-2520:])
+    anos_per = (pers[-1][0] - pers[0][0]).days / 365.25 if pers else 0
+    per_hist = statistics.median(p for _, p in pers) if anos_per >= 2.5 else None
     ventas3, bpa3 = num(ventas3, -0.9, 3), num(bpa3, -0.9, 3)
     financiera = info.get("sector") == "Financial Services"
 
@@ -123,6 +112,7 @@ def analizar(ticker, info, cuentas, fechas, cierres):
     coherente = bool(p_info) and abs(p_info / precio - 1) < 0.12
     if not coherente:
         per = None
+    percentil = sum(p > per for _, p in pers) / len(pers) if per and per_hist else None
     ano = cierres[-252:]
     maximo, minimo = max(ano), min(ano)
     caida = 1 - precio / maximo
@@ -146,16 +136,21 @@ def analizar(ticker, info, cuentas, fechas, cierres):
         senal("rsi", r, lambda v: v <= 60, lambda v: rampa(v, 78, 50)),
         senal("mes", mes, lambda v: v >= 0, lambda v: rampa(v, -.10, .02)),
     ]
-    c, m = nota_total(calidad, 5), nota_total(momento, 5)
-    if c is None or m is None:
+    c, m = cuenta(calidad), cuenta(momento)
+    if c[1] < 5 or m[1] < 5:
         estado = "sin"
-    elif c < CORTE_CALIDAD:
+    elif c[0] < .7 * c[1]:
         estado = "no"
     else:
-        # Además de la nota: precio razonable demostrado y que no siga cayendo con fuerza.
+        # Además de sumar factores: precio razonable demostrado y que no siga cayendo con fuerza.
         barata = any(s["ok"] for s in momento if s["k"] in ("perh", "peg"))
         frenada = mes is not None and mes > -0.05
-        estado = "optimo" if m >= CORTE_MOMENTO and barata and frenada else "vigilar" if m >= CORTE_VIGILAR else "esperar"
+        if c[0] + m[0] >= MIN_FACTORES and m[0] >= .55 * m[1] and barata and frenada:
+            estado = "optimo"
+        else:
+            estado = "vigilar" if m[0] >= .4 * m[1] else "esperar"
+    resultados = num(info.get("earningsTimestampStart") or info.get("earningsTimestamp"), 1)
+    chispa = cierres[-252::9]
     red = lambda v, d=4: None if v is None else round(v, d)
     return {
         "t": ticker, "nom": info.get("longName") or info.get("shortName") or ticker,
@@ -163,30 +158,85 @@ def analizar(ticker, info, cuentas, fechas, cierres):
         "p": red(precio), "d1": red(precio / cierres[-2] - 1), "a1": red(precio / ano[0] - 1),
         "max": red(maximo), "min": red(minimo), "cap": num(info.get("marketCap"), 0),
         "per": red(per, 1), "perf": red(num(info.get("forwardPE"), .1, 1000), 1) if coherente else None,
-        "perh": red(per_hist, 1), "obj": red(objetivo), "an": int(analistas),
-        "f": str(fechas[-1]), "c": c, "m": m, "e": estado, "sc": calidad, "sm": momento,
+        "perh": red(per_hist, 1), "pera": round(anos_per), "perq": red(percentil, 2), "fte": fuente, "obj": red(objetivo), "an": int(analistas),
+        "f": str(fechas[-1]), "res": resultados and time.strftime("%Y-%m-%d", time.gmtime(resultados)),
+        "sp": [float(f"{x:.4g}") for x in chispa], "c": c, "m": m, "e": estado, "sc": calidad, "sm": momento,
     }
 
 
+def filas(df, regla=None):
+    """Velas en texto: aaaammdd,apertura,máximo,mínimo,cierre,volumen"""
+    if regla:
+        ini = df.index.to_series()
+        g = df.groupby(ini.dt.to_period(regla))
+        df = g.agg({"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"})
+        df.index = ini.groupby(ini.dt.to_period(regla)).first()
+    sal = []
+    for d, o, h, l, c, v in zip(df.index, df["Open"], df["High"], df["Low"], df["Close"], df["Volume"]):
+        o, h, l = (x if x == x and x > 0 else c for x in (o, h, l))
+        h, l = max(o, h, l, c), min(o, h, l, c)
+        sal.append(f"{d:%Y%m%d},{o:.5g},{h:.5g},{l:.5g},{c:.5g},{float(v if v == v else 0):.3g}".replace("e+0", "e").replace("e+", "e"))
+    return "\n".join(sal) + "\n"
+
+
 def main():
+    import pandas as pd
     import yfinance as yf
     tickers = [x.strip() for x in (RAIZ / "empresas.txt").read_text().splitlines() if x.strip() and x[0] != "#"]
     if len(sys.argv) > 1:
         tickers = tickers[: int(sys.argv[1])]
-    series = {}
-    for i in range(0, len(tickers), 100):
-        lote = tickers[i:i + 100]
-        df = yf.download(lote, period="5y", auto_adjust=False, group_by="ticker", threads=4, progress=False)
+    hoy = datetime.now(timezone.utc)
+    for sub in "dsme":
+        (DATOS / sub).mkdir(parents=True, exist_ok=True)
+    desde = pd.Timestamp(hoy.year - 2, 1, 1)
+    series, splits = {}, {}
+
+    def baja(lista, **k):
+        return yf.download(lista, auto_adjust=False, group_by="ticker", threads=4, progress=False, **k)
+
+    for i in range(0, len(tickers), 60):
+        lote = tickers[i:i + 60]
+        df = baja(lote, start="2005-12-26", actions=True)
         for t in lote:
-            try:
-                s = df[t]["Close"].dropna()
-            except KeyError:
+            if t not in df.columns.get_level_values(0):
                 continue
-            if len(s) > 60:
-                series[t] = ([d.date() for d in s.index], [float(x) for x in s])
+            x = df[t].dropna(subset=["Close"])
+            if len(x) <= 60:
+                continue
+            series[t] = ([d.date() for d in x.index], [float(v) for v in x["Close"]])
+            if "Stock Splits" in x:
+                splits[t] = [(d.date(), float(v)) for d, v in x["Stock Splits"].items() if v and v == v and v > 0]
+            (DATOS / "d" / f"{t}.txt").write_text(filas(x[x.index >= desde]))
+            (DATOS / "s" / f"{t}.txt").write_text(filas(x, "W"))
+            (DATOS / "m" / f"{t}.txt").write_text(filas(x, "M"))
         time.sleep(2)
     print("con precios:", len(series), "de", len(tickers))
-    hoy = datetime.now(timezone.utc)
+
+    fx = {}
+    df = baja([f"{d}USD=X" for d in DIVISAS], period="10y")
+    for d in DIVISAS:
+        if f"{d}USD=X" in df.columns.get_level_values(0):
+            fx[d] = df[f"{d}USD=X"]["Close"].dropna()
+
+    def cambio(de, a, f):
+        def usd(m):
+            if m == "USD":
+                return 1.0
+            if m == "GBp":
+                return usd("GBP") and usd("GBP") / 100
+            s = fx.get(m)
+            if s is None:
+                return None
+            s = s[:pd.Timestamp(f)].tail(250)  # media del año fiscal
+            return float(s.mean()) if len(s) else None
+        x, y = usd(de), usd(a)
+        return 1.0 if de == a else x / y if x and y else None
+
+    try:
+        ciks = mper.codigos()
+    except Exception as ex:
+        ciks = {}
+        print("SEC no disponible:", type(ex).__name__, ex)
 
     def una(t):
         fechas, cierres = series[t]
@@ -198,8 +248,25 @@ def main():
                 info = y.info
                 if not info or not info.get("quoteType"):
                     raise ValueError("ficha vacía")
-                time.sleep(.3)
-                return t, analizar(t, info, y.income_stmt, fechas, cierres), None
+                cuentas = y.income_stmt
+                bpa, fuente = [], None
+                actual = num(info.get("trailingEps"))
+                if t in ciks and "." not in t:
+                    bpa, fuente = mper.bpa_sec(ciks[t], splits.get(t, [])), "SEC"
+                    # Si no se parece al BPA actual, algo no cuadra (clases de acciones, ADR, splits).
+                    if bpa and actual and not (bpa[-1][1] * actual > 0 and .5 <= bpa[-1][1] / actual <= 2):
+                        bpa = []
+                if not bpa:
+                    bpa, fuente = mper.bpa_yahoo(info, cuentas, cambio), "Yahoo"
+                    trimestre = num(info.get("mostRecentQuarter"), 1)
+                    if bpa and actual and trimestre:
+                        pub = datetime.fromtimestamp(trimestre, timezone.utc).date() + timedelta(45)
+                        if bpa[-1][0] < pub <= hoy.date():
+                            bpa.append((pub, round(actual, 4)))
+                e = analizar(t, info, cuentas, fechas, cierres, bpa, fuente if bpa else None)
+                (DATOS / "e" / f"{t}.json").write_text(js([[str(f), v] for f, v in bpa]))
+                time.sleep(.2)
+                return t, e, None
             except Exception as ex:
                 error = f"{type(ex).__name__}: {ex}"[:120]
                 time.sleep(5 * (intento + 1))
@@ -214,19 +281,36 @@ def main():
     print("sin precios:", [t for t in tickers if t not in series])
     if len(empresas) < .6 * len(tickers):
         sys.exit(f"Solo {len(empresas)} de {len(tickers)}: se conservan los datos anteriores")
-    empresas.sort(key=lambda e: -(e["cap"] or 0) if e["mon"] == "USD" else 0)
-    DATOS.mkdir(exist_ok=True)
-    js = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
-    (DATOS / "empresas.json").write_text(js({"fecha": hoy.isoformat(timespec="minutes"), "empresas": empresas}))
-    # Un cierre por semana, dos años: suficiente para el gráfico y ligero en el móvil.
-    hist = {}
+    total = lambda e: (e["c"][0] + e["m"][0], (e["c"][0] + e["m"][0]) / max(1, e["c"][1] + e["m"][1]), e["c"][2] + e["m"][2])
+    empresas.sort(key=total, reverse=True)
+    orden = [e["t"] for e in empresas if e["e"] == "optimo"] + [e["t"] for e in empresas if e["e"] != "optimo"]
+    malas = contraste.dudosas(series, orden)
     for e in empresas:
-        f, c = series[e["t"]]
-        f, c = f[-505:], c[-505:]
-        idx = list(range(len(c) - 1, -1, -5))[::-1]
-        hist[e["t"]] = [str(f[idx[0]]), [float(f"{c[i]:.5g}") for i in idx]]
-    (DATOS / "historico.json").write_text(js(hist))
+        if e["t"] in malas:
+            e["e"], e["dud"] = "sin", 1
+
+    indices = []
+    df = baja(list(INDICES), period="1y")
+    for t, nom in INDICES.items():
+        if t in df.columns.get_level_values(0):
+            c = [float(v) for v in df[t]["Close"].dropna()]
+            if len(c) > 30:
+                indices.append({"nom": nom, "p": round(c[-1], 4), "d1": round(c[-1] / c[-2] - 1, 4), "sp": [float(f"{x:.5g}") for x in c[-60::2]]})
+
+    # Fuera los ficheros de empresas que ya no están.
+    vivos = {e["t"] for e in empresas}
+    for sub in "dsme":
+        for f in (DATOS / sub).iterdir():
+            if f.stem not in vivos:
+                f.unlink()
+    (DATOS / "historico.json").unlink(missing_ok=True)
+    (DATOS / "empresas.json").write_text(js({"fecha": hoy.isoformat(timespec="minutes"), "indices": indices, "empresas": empresas}))
     print("guardadas:", len(empresas), {k: sum(e["e"] == k for e in empresas) for k in ("optimo", "vigilar", "esperar", "no", "sin")})
+    print("PER histórico:", {k: sum(e["fte"] == k and e["perh"] is not None for e in empresas) for k in ("SEC", "Yahoo")})
+
+
+def js(o):
+    return json.dumps(o, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
 
 if __name__ == "__main__":
