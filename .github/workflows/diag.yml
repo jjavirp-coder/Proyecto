@@ -1,0 +1,9 @@
+on: {push: {branches: [diag]}}
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          U="CuevasRadar jjavirp-coder@users.noreply.github.com"
+          for u in https://www.sec.gov/files/company_tickers.json https://data.sec.gov/api/xbrl/companyconcept/CIK0001045810/us-gaap/EarningsPerShareDiluted.json; do
+            echo "== $u"; curl -sS -m 30 -A "$U" -H "Accept-Encoding: gzip" --compressed -o r -w "%{http_code}\n" "$u"; sed 's/<[^>]*>//g' r | tr -s ' \n' ' ' | head -c 700; echo; sleep 1; done
