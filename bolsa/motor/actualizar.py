@@ -12,7 +12,7 @@ import contraste, per as mper
 
 RAIZ = Path(__file__).resolve().parent
 DATOS = RAIZ.parent / "datos"
-MIN_FACTORES = 7  # cumplidos en total para poder recomendar
+MIN_CUMPLIDOS = .85  # parte de los factores evaluados que hay que cumplir para recomendar
 INDICES = {"^GSPC": "S&P 500", "^IXIC": "Nasdaq", "^IBEX": "IBEX 35", "^STOXX50E": "Euro Stoxx 50", "BTC-USD": "Bitcoin", "EURUSD=X": "Euro/dólar"}
 DIVISAS = ["EUR", "GBP", "CHF", "DKK", "SEK", "TWD", "CNY", "JPY", "BRL", "INR", "CAD", "HKD", "KRW", "NOK", "AUD"]
 
@@ -156,7 +156,7 @@ def analizar(ticker, info, cuentas, fechas, cierres, bpa=(), fuente=None):
         # Además de sumar factores: precio razonable demostrado y que no siga cayendo con fuerza.
         barata = any(s["ok"] for s in momento if s["k"] in ("perh", "per5", "peg"))
         frenada = mes is not None and mes > -0.10
-        if c[0] + m[0] >= MIN_FACTORES and m[0] >= .55 * m[1] and barata and frenada:
+        if c[0] + m[0] >= MIN_CUMPLIDOS * (c[1] + m[1]) and m[0] >= .55 * m[1] and barata and frenada:
             estado = "optimo"
         else:
             estado = "vigilar" if m[0] >= .4 * m[1] else "esperar"

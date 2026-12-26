@@ -10,7 +10,7 @@ const llano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCas
 
 const ESTADO = {
   optimo: ['Momento óptimo', 'Buen negocio y el precio acompaña, según los factores de la web.'],
-  vigilar: ['A vigilar', 'Buen negocio, pero el precio aún no pasa todos los filtros: mira abajo cuáles fallan.'],
+  vigilar: ['A vigilar', 'Buen negocio, pero aún no pasa todos los filtros: mira abajo qué factores fallan.'],
   esperar: ['Mejor esperar', 'Buen negocio, pero ahora parece caro, muy subido o en plena caída.'],
   no: ['Negocio flojo', 'Sus cuentas cumplen menos del 70 % de los factores, así que no se recomienda aunque parezca barata.'],
   sin: ['Faltan datos', 'No hay suficientes datos fiables para valorarla.'],
@@ -192,7 +192,7 @@ ${pares.length ? `<h2>Las que más cumplen en su sector</h2>${reja(pares)}` : ''
 function todas(par) {
   const secs = [...new Set(D.map(x => x.sec).filter(Boolean))].sort((a, b) => (SECTOR[a] || a).localeCompare(SECTOR[b] || b));
   V.innerHTML = `<h1>Todas las empresas</h1><div class="filtros">
-<label>Mínimo de factores: <b id="fv"></b><input type="range" id="fm" min="0" max="16" value="${par.get('e') ? 7 : 0}"></label>
+<label>Mínimo de factores: <b id="fv"></b><input type="range" id="fm" min="0" max="16" value="0"></label>
 <label>Estado<select id="fe"><option value="">Todos</option>${Object.keys(ESTADO).map(e => `<option value="${e}">${ESTADO[e][0]}</option>`).join('')}</select></label>
 <label>PER<select id="fp"><option value="">Cualquiera</option><option value="1">Por debajo de su media</option></select></label>
 <label>Sector<select id="fs"><option value="">Todos</option>${secs.map(s => `<option value="${esc(s)}">${esc(SECTOR[s] || s)}</option>`).join('')}</select></label>
@@ -220,7 +220,7 @@ function favoritas() {
 function metodo() {
   const l = ks => `<ul>${ks.map(k => `<li><b>${SENAL[k][0]}.</b> ${SENAL[k][1]}.</li>`).join('')}</ul>`, K = Object.keys(SENAL);
   V.innerHTML = `<div class="txt"><h1>Cómo se decide</h1><p class="lead">Hay 16 factores. Cada uno se cumple o no.</p>
-<h2>Cuándo es «Momento óptimo»</h2><ul><li>Cumple 7 factores o más en total.</li><li>Cumple al menos el 70 % de los factores de negocio y el 55 % de los de precio.</li><li>Está barata por PER (frente a su mediana o a su media de 5 años) o por PEG.</li><li>No ha caído más de un 10 % en el último mes.</li></ul>
+<h2>Cuándo es «Momento óptimo»</h2><ul><li>Cumple al menos el 85 % de los factores que se le pueden medir: 14 de 16, o 12 de 13.</li><li>Cumple al menos el 70 % de los factores de negocio y el 55 % de los de precio.</li><li>Está barata por PER (frente a su mediana o a su media de 5 años) o por PEG.</li><li>No ha caído más de un 10 % en el último mes.</li></ul>
 <h2>Negocio</h2>${l(K.slice(0, 8))}<h2>Precio</h2>${l(K.slice(8))}
 <h2>El PER histórico</h2><p>Se divide el precio de cada día entre el beneficio por acción de los doce meses anteriores que ya se conocía ese día. Se compara el PER de hoy con la mediana de hasta diez años.</p>
 <h2>Qué debes saber</h2><p>Si falta un dato, ese factor no entra en el total: por eso unas empresas salen sobre 16 y otras sobre 13. En bancos y aseguradoras no se miran la deuda ni la caja libre.</p>
