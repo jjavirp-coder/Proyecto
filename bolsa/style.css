@@ -94,9 +94,11 @@ main{padding-block:1.4rem 2rem;min-height:65vh}
 .sen i{font-style:normal;font-weight:700;color:var(--e)}
 .sen b{text-align:right;font-weight:600}
 .per{background:var(--papel);border:1px solid var(--linea);border-radius:18px;padding:1.1rem}
-.per .pista{position:relative;height:12px;border-radius:9px;margin:2.4rem 0 .6rem;background:linear-gradient(90deg,var(--verde),var(--ambar),var(--rojo))}
+.per .pista{position:relative;height:12px;border-radius:9px;margin:2.4rem 0 .6rem;background:linear-gradient(90deg,var(--verde),var(--ambar) var(--m,50%),var(--rojo))}
+.per .pista u{position:absolute;left:var(--m);top:16px;border:6px solid transparent;border-top:0;border-bottom:9px solid var(--suave);transform:translateX(-50%)}
 .per .pista i{position:absolute;top:-6px;width:4px;height:24px;border-radius:3px;background:#fff;transform:translateX(-50%);box-shadow:0 0 14px #fff}
 .per .pista b{position:absolute;top:-2.1rem;transform:translateX(-50%);white-space:nowrap;font-size:.92rem}
+.per .pista{margin-bottom:1.9rem}
 .tres{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;font-size:.86rem;color:var(--suave);margin:.9rem 0 1.2rem}
 .tres span:nth-child(2){text-align:center}.tres span:last-child{text-align:right}
 .tres b{display:block;font-size:1.15rem;color:var(--tinta)}

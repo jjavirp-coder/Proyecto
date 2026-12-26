@@ -150,12 +150,12 @@ function montaGrafico(x) {
 
 function bloquePer(x) {
   if (!x.perh || !x.per) return `<h2>PER histórico</h2><p class="nota">${x.per ? `PER actual: ${veces(x.per)}. ` : ''}No hay suficientes años de beneficios fiables para comparar.</p>`;
-  const q = Math.round(x.perq * 100), pos = Math.max(1, Math.min(99, 100 - q)), r = x.perr, mes = f => new Date(f).toLocaleDateString('es-ES', { month: 'short', year: 'numeric' });
+  const q = Math.round(x.perq * 100), r = x.perr, lo = r ? r[0][1] : 0, hi = r ? r[1][1] : 2 * Math.max(x.per, x.perh), en = v => Math.max(0, Math.min(100, (v - lo) / (hi - lo || 1) * 100)).toFixed(1), pos = en(x.per), med = en(x.perh), mes = f => new Date(f).toLocaleDateString('es-ES', { month: 'short', year: 'numeric' });
   return `<h2>PER histórico</h2><div class="per"><p>${x.per <= x.perh ? `Hoy cotiza <b>más barata</b> que el ${q} % del tiempo` : `Hoy cotiza <b>más cara</b> que el ${100 - q} % del tiempo`}${r ? `, de ${mes(r[2][0])} a ${mes(r[3][0])}` : ` en los últimos ${x.pera} años`}.</p>
-<div class="pista"><i style="left:${pos}%"></i><b style="left:${Math.max(14, Math.min(86, pos))}%">Hoy ${veces(x.per)}</b></div>
-<div class="tres"><span>Mínimo<b>${r ? veces(r[0][1]) : '–'}</b>${r ? mes(r[0][0]) : ''}</span><span>Mediana<b>${veces(x.perh)}</b>la mitad del tiempo</span><span>Máximo<b>${r ? veces(r[1][1]) : '–'}</b>${r ? mes(r[1][0]) : ''}</span></div>
+<div class="pista" style="--m:${med}%"><u></u><i style="left:${pos}%"></i><b style="left:${Math.max(14, Math.min(86, pos))}%">Hoy ${veces(x.per)}</b></div>
+<div class="tres"><span>Mínimo<b>${r ? veces(r[0][1]) : '–'}</b>${r ? mes(r[0][0]) : ''}</span><span>▲ Mediana<b>${veces(x.perh)}</b>valor central</span><span>Máximo<b>${r ? veces(r[1][1]) : '–'}</b>${r ? mes(r[1][0]) : ''}</span></div>
 <div id="anos"></div>
-<p class="nota">La barra va del momento más barato al más caro. ${x.fte === 'trimestral' ? 'Se usa el beneficio por acción ajustado de cada trimestre, en la fecha en que se publicó.' : 'Se usan las cuentas anuales, así que es menos preciso.'}${r?.[4] ? ' No cuentan los días con PER de 150× o más, cuando el beneficio era casi nulo.' : ''}</p></div>`;
+<p class="nota">La barra va del PER mínimo al máximo, en proporción. ${x.fte === 'trimestral' ? 'Se usa el beneficio por acción ajustado de cada trimestre, en la fecha en que se publicó.' : 'Se usan las cuentas anuales, así que es menos preciso.'}${r?.[4] ? ' No cuentan los días con PER de 150× o más, cuando el beneficio era casi nulo.' : ''}</p></div>`;
 }
 function pintaAnos(x) {
   if (!x.perh || !x.per) return;
