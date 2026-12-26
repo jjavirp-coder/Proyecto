@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CuevasRadar: calidad y momento de cada acción</title>
+<meta name="description" content="Busca una acción y mira de un vistazo si el negocio es bueno y si el precio acompaña.">
+<meta name="theme-color" content="#12322b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312322b'/%3E%3Cpath d='M16 6v20M6 16h20' stroke='%23ffffff66' stroke-width='2'/%3E%3Ccircle cx='22' cy='10' r='4' fill='%23f2c14e'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="cab">
+  <div class="ancho">
+    <nav aria-label="Principal">
+      <a class="marca" href="#/">CuevasRadar</a>
+      <a href="#/lista">Todas</a>
+      <a href="#/favoritas">Favoritas</a>
+      <a href="#/metodo">Método</a>
+    </nav>
+    <form class="busca" role="search" autocomplete="off">
+      <label class="oculto" for="q">Buscar acción</label>
+      <input id="q" type="search" placeholder="Ticker o empresa: NVDA, Inditex…" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocapitalize="off" spellcheck="false">
+      <ul id="sug" role="listbox" aria-label="Resultados" hidden></ul>
+    </form>
+  </div>
+</header>
+<main id="vista" class="ancho" tabindex="-1"><p class="nota">Cargando datos…</p></main>
+<footer class="ancho">
+  <p id="fecha"></p>
+  <p>Notas automáticas con datos de Yahoo Finance, que pueden tener errores o retraso. Es información educativa, no asesoramiento financiero: contrasta siempre antes de invertir.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

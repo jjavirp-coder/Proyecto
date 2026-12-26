@@ -54,7 +54,7 @@ def cagr(serie):
     if len(serie) < 3 or serie[0][1] <= 0 or serie[-1][1] <= 0:
         return None
     anos = serie[-1][0] - serie[0][0]
-    return (serie[-1][1] / serie[0][1]) ** (1 / anos) - 1 if anos >= 2 else None
+    return (serie[-1][1] / serie[0][1]) ** (1 / anos) - 1 if anos > 1.9 else None
 
 
 def historicos(info, cuentas, fechas, cierres):
