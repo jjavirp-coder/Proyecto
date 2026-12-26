@@ -139,7 +139,7 @@ def analizar(ticker, info, cuentas, fechas, cierres, bpa=(), fuente=None):
     momento = [
         senal("perh", per / per_hist if per and per_hist else None, lambda v: v <= 1, lambda v: rampa(v, 1.4, .8)),
         senal("per5", per / media5 if per and media5 else None, lambda v: v < 1, lambda v: rampa(v, 1.4, .8)),
-        senal("peg", peg, lambda v: v <= 2, lambda v: rampa(v, 3.5, 1.2)),
+        senal("peg", peg, lambda v: v <= 1.5, lambda v: rampa(v, 3, 1)),
         senal("pot", potencial, lambda v: v >= .10, lambda v: rampa(v, 0, .25)),
         # Rebaja sana: ni en máximos ni hundida.
         senal("caida", caida, lambda v: .05 <= v <= .50, lambda v: rampa(v, 0, .10) if v <= .50 else rampa(v, .75, .50)),

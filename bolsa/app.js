@@ -27,7 +27,7 @@ const SENAL = {
   deuda: ['Deuda neta / EBITDA', '2,5 veces o menos; negativo es caja neta', veces],
   perh: ['PER frente a su mediana histórica', '1× o menos: cotiza más barata de lo habitual en ella', v => nf(v, 2) + '×'],
   per5: ['PER por debajo de su media de 5 años', 'Menos de 1×: por debajo de su media', v => nf(v, 2) + '×'],
-  peg: ['PEG: PER entre crecimiento del beneficio', '2 o menos', v => nf(v, 2)],
+  peg: ['PEG: PER entre crecimiento del beneficio', '1,5 o menos', v => nf(v, 2)],
   pot: ['Potencial según analistas', '10 % o más, con 5 analistas como mínimo', v => pct(v, 1)],
   caida: ['Caída desde su máximo anual', 'Entre el 5 % y el 50 %: rebajada, no hundida', v => pct(v)],
   m200: ['Distancia a la media de 200 días', 'Entre −30 % y +10 %', v => pct(v, 1)],
