@@ -188,14 +188,13 @@ function cuenta(par) {
 ${u && !u.emailVerified ? `<div class="aviso"><p>Confirma tu correo para recibir avisos: te hemos mandado un enlace.</p>${Cuenta.nota ? `<p role="status"><b>${esc(Cuenta.nota)}</b></p>` : ''}<p><button class="btn" id="ya">Ya lo he confirmado</button> <button class="btn" id="otra">Enviar otra vez</button></p></div>` : ''}
 ${Cuenta.fallo ? `<p class="aviso" role="alert">${esc(Cuenta.fallo)}</p>` : ''}
 <h2>Mi cartera</h2><div id="res">${ops.length ? '<p class="nota">Calculando…</p>' : '<p>Aún no has apuntado nada. Añade tu primera compra y verás aquí cuánto ganas o pierdes.</p>'}</div>
-<details id="alta" ${nueva || !ops.length ? 'open' : ''}><summary class="btn">Añadir compra o venta</summary><form id="fop" autocomplete="off">
-<fieldset><legend class="oculto">Tipo</legend><label><input type="radio" name="k" value="c" checked><span>Compra</span></label><label><input type="radio" name="k" value="v"><span>Venta</span></label></fieldset>
+<details id="alta" ${nueva || !ops.length ? 'open' : ''}><summary class="btn">Añadir o importar</summary><form id="fop" autocomplete="off">
+<fieldset><legend class="oculto">Tipo</legend><label><input type="radio" name="k" value="c" checked><span>Compra</span></label><label><input type="radio" name="k" value="v"><span>Venta</span></label><label><input type="radio" name="k" value="d"><span>DEGIRO</span></label></fieldset>
 <label class="ancha">Empresa<input name="t" list="lt" required placeholder="Escribe el nombre o el ticker" autocapitalize="off" value="${nueva ? esc(`${nueva.nom} (${nueva.t})`) : ''}"></label><datalist id="lt">${D.map(x => `<option value="${esc(`${x.nom} (${x.t})`)}">`).join('')}</datalist>
 <label><span class="et"><span id="qp">Precio medio de compra</span><span id="mon"></span></span><input name="p" inputmode="decimal" required placeholder="125,50"></label>
 <label><span class="et">Número de acciones</span><input name="n" inputmode="decimal" required placeholder="10"></label>
 <details class="ancha"><summary class="enl">Añadir la fecha (opcional)</summary><input name="f" type="date" min="2006-01-01" max="${hoyISO()}" aria-label="Fecha"><p class="nota">Con la fecha, la gráfica empieza ese día y usa el cambio de moneda de entonces. Sin ella, empieza hoy.</p></details><p class="aviso ancha" id="mal" role="alert" hidden></p>
-<button class="btn p ancha">Guardar</button></form></details>
-${Degiro.html}
+<button class="btn p ancha">Guardar</button></form>${Degiro.html}</details>
 ${ops.length ? `<details><summary class="btn">Ver operaciones (${ops.length})</summary><ul class="ops">${orden(ops).reverse().map(o => `<li><span>${o.k === 'c' ? 'Compra' : 'Venta'} de <b>${esc(o.t)}</b><small>${o.sf ? 'Apuntada el ' : ''}${new Date(o.f).toLocaleDateString('es-ES')} · ${nf(o.n, Number.isInteger(o.n) ? 0 : 4)} × ${esc(dinero(o.p, porT.get(o.t)?.mon))}</small></span><button class="btn" data-id="${esc(o.id)}" aria-label="Borrar ${o.k === 'c' ? 'compra' : 'venta'} de ${esc(o.t)}">Borrar</button></li>`).join('')}</ul></details>` : ''}
 <h2>Mis favoritas</h2>${xs.length ? `<ul class="seg">${xs.map(x => `<li class="${alcanza(x, per[x.t]) ? 'ya' : ''}"><div><a href="${url(x.t)}"><b>${esc(x.nom)}</b><small>${esc(x.t)} · ${esc(dinero(x.p, x.mon))} · PER ${veces(x.per)}${x.perh ? `, su mediana ${veces(x.perh)}` : ''}</small></a><button class="btn" data-quita="${esc(x.t)}" aria-label="Quitar de favoritas ${esc(x.nom)}">Quitar</button></div>${campoPer(x)}</li>`).join('')}</ul>` : '<p>Aún no tienes ninguna. Busca una empresa y pulsa «☆ Favorita».</p>'}
 <div class="avi"><h3>Avisos por correo</h3>${u ? `<fieldset><legend class="oculto">De qué empresas quieres avisos</legend>${[['fav', 'Favoritas'], ['todas', 'Todas'], ['', 'Ninguno']].map(([v, t]) => `<label><input type="radio" name="avi" value="${v}" ${v === avisos ? 'checked' : ''}><span>${t}</span></label>`).join('')}</fieldset><p id="tavi" role="status"></p><p class="nota">Como mucho un correo por noche a ${esc(u.email)}, tras el cierre de Nueva York.</p>` : E === 'fuera' ? '<p>Entra en tu cuenta para recibir un correo cuando una favorita entre en «Momento óptimo» o baje al PER que le pongas.</p>' : '<p>De momento, los avisos de PER salen en esta página.</p>'}</div>
@@ -278,7 +277,7 @@ function formulario(ops) {
     if (x && f) try { const p = ultimo(await cierresDe(x.t), f); if (k === vez) { cierre = p; if (p && !c.p.value) c.p.value = String(p).replace('.', ','); } } catch {}
   };
   c.t.onchange = () => { const x = cual(); if (x) c.t.value = `${x.nom} (${x.t})`; pon(); };
-  c.f.onchange = pon; F.querySelectorAll('[name=k]').forEach(r => r.onchange = pon);
+  c.f.onchange = pon; F.querySelectorAll('[name=k]').forEach(r => r.onchange = () => { const d = r.value === 'd'; F.classList.toggle('dg', d); $('#imp').hidden = !d; if (!d) pon(); });
   F.onsubmit = e => {
     e.preventDefault();
     const x = cual(), n = numero(c.n.value), p = numero(c.p.value), sf = !c.f.value, f = c.f.value || hoyISO(), k = c.k.value, di = s => { mal.textContent = s; mal.hidden = false; };
