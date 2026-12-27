@@ -121,7 +121,7 @@ const Degiro = (() => {
   }
 
   // ---------- Pantalla ----------
-  const html = `<div id="imp" class="imp" hidden><h3>Importar de DEGIRO</h3><ol><li>En DEGIRO entra en <b>Buzón → Transacciones</b>.</li><li>Pon como fecha de inicio la de tu <b>primera compra</b>.</li><li>Pulsa exportar y elige <b>CSV</b>.</li><li>Súbelo aquí. Antes de guardar verás un resumen.</li></ol>
+  const html = `<div id="imp" class="imp" hidden><h3>Importar de DEGIRO</h3><ol><li>En DEGIRO entra en <b>Buzón → Transacciones</b>.</li><li>Como fecha de inicio pon una muy antigua, por ejemplo <b>01/01/2015</b>, y como final la de hoy. Así entra todo.</li><li>Pulsa exportar y elige <b>CSV</b>.</li><li>Súbelo aquí. Antes de guardar verás un resumen.</li></ol>
 <label class="btn p" for="fdg">Elegir el archivo CSV</label><input type="file" id="fdg" class="oculto" accept=".csv,text/csv,text/plain,text/comma-separated-values,application/vnd.ms-excel"><p class="nota">El archivo se lee en tu dispositivo y no se envía. Solo se guardan las compras y ventas.</p><div id="rdg" role="status"></div></div>`;
   const cuantas = (n, a, b) => `${n} ${n === 1 ? a : b}`;
   function monta() {
