@@ -1,0 +1,17 @@
+name: Estado de usuarios y visitas
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  estado:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install google-auth requests
+      - run: python bolsa/motor/avisos.py --estado # solo cuenta, no manda correos
+        env:
+          FIREBASE_CUENTA: ${{ secrets.FIREBASE_CUENTA }}

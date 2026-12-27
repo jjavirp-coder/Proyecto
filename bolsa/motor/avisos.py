@@ -169,6 +169,12 @@ def conecta(de, clave, servidor):
 
 def main():
     prueba = "--prueba" in sys.argv
+    if "--estado" in sys.argv:  # solo cuenta, no manda nada. El registro es público: ni correos ni códigos.
+        n = Nube(json.loads(os.environ["FIREBASE_CUENTA"]))
+        us, vs = n.lista("usuarios", ["verificado", "avisos"]), n.lista("visitas", ["d", "n", "r"])
+        print("usuarios registrados:", len(us), "| confirmados:", sum(d.get("verificado") is True for d in us.values()), "| con avisos:", sum(bool(d.get("avisos")) for d in us.values()))
+        print("visitas:", int(sum(d.get("n") or 0 for d in vs.values())), "| visitantes distintos:", sum(d.get("r") is False for d in vs.values()))
+        return
     cuenta, de, clave = (os.environ.get(k, "").strip() for k in ("FIREBASE_CUENTA", "CORREO_USUARIO", "CORREO_CLAVE"))
     falta = [n for n, v in (("CORREO_USUARIO", de), ("CORREO_CLAVE", clave)) if not v]
     if falta:
