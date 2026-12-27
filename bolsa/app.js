@@ -100,6 +100,7 @@ function inicio() {
   const op = unicas(D.filter(x => x.e === 'optimo')), vi = unicas(D.filter(x => x.e === 'vigilar')).slice(0, 6);
   V.innerHTML = `<div class="cinta">${IND.map(i => `<div>${esc(i.nom)}<b>${nf(i.p, i.p < 10 ? 4 : 0)} <span class="${signo(i.d1)}" style="font-size:.85rem">${pct(i.d1, 1)}</span></b>${chispa(i.sp, 128, 26)}</div>`).join('')}</div>
 <div class="hero"><div><h1>Buenas empresas en <em>buen momento</em></h1>
+<p class="lema">Si estas empresas quiebran, solo nos quedan las cuevas.</p>
 <p class="lead">${op.length ? `El radar mira ${D.length} empresas. Hoy ${op.length === 1 ? 'hay 1' : `hay ${op.length}`} con negocio sólido y precio razonable.` : `Hoy ninguna de las ${D.length} empresas pasa el filtro.`} Cuanto más cerca del centro, más factores cumplen.</p>
 <a class="btn p" href="#/lista?e=optimo">Ver las recomendadas</a></div>${radar()}</div>
 ${op.length ? `<h2>Las que más factores cumplen</h2>${reja(op.slice(0, 12))}` : ''}${vi.length ? `<h2>Para tener vigiladas</h2>${reja(vi)}` : ''}`;

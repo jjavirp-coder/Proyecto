@@ -32,6 +32,7 @@ input[type=search]:focus{outline:0;border-color:var(--cian);box-shadow:0 0 0 3px
 #sug li[aria-selected=true],#sug li:hover{background:var(--papel2)}
 #sug .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--suave)}
 main{padding-block:1.4rem 2rem;min-height:65vh}
+.lema{max-width:30ch;margin:.8rem 0 0;color:var(--cian);font-size:1.2rem;font-weight:600;line-height:1.35;text-wrap:balance}
 .lead{max-width:44ch;margin:.9rem 0 1.4rem;color:var(--suave);font-size:1.05rem}
 .nota{color:var(--suave);font-size:.92rem;max-width:68ch}
 .optimo{--e:var(--verde)}.vigilar{--e:var(--ambar)}.esperar{--e:var(--rojo)}.no,.sin{--e:#98a2d6}
