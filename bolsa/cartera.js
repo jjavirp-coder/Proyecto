@@ -176,10 +176,10 @@ function cuenta(par) {
   V.innerHTML = `<h1>${u?.displayName ? `Hola, ${esc(u.displayName)}` : 'Mi cuenta'}</h1>
 <div class="sesion">${u ? `<p class="nota">${esc(u.email)}. Tus datos se guardan en tu cuenta y los ves en cualquier dispositivo.</p><button class="btn" id="sale">Salir</button>`
     : E === 'fuera' ? `<p class="nota">Con una cuenta ves tu cartera en todos tus dispositivos y recibes los avisos por correo.</p>
-<div class="gog"><button class="btn p" id="google">Continuar con Google</button><p class="aviso" id="gmal" role="alert" hidden></p></div>
+<div class="gog"><button class="btn" id="google"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="22" height="22" alt="">Continuar con Google</button><p class="aviso" id="gmal" role="alert" hidden></p></div>
 <p class="osep">o con tu correo</p><form id="fses">
 <label id="lnom" hidden>Usuario<input name="u" autocomplete="nickname" minlength="2" maxlength="30" disabled required></label><label>Correo<input name="c" type="email" autocomplete="email" required></label><label>Contraseña<input name="k" type="password" autocomplete="current-password" minlength="8" required></label>
-<p class="aviso" role="alert" hidden></p><button class="btn" id="envia">Entrar</button> <button type="button" class="btn" id="modo">Crear cuenta nueva</button><p><button type="button" class="enl" id="olvido">He olvidado la contraseña</button></p></form>`
+<p class="aviso" role="alert" hidden></p><button class="btn p" id="envia">Entrar</button> <button type="button" class="btn" id="modo">Crear cuenta nueva</button><p><button type="button" class="enl" id="olvido">He olvidado la contraseña</button></p></form>`
     : E === 'cargando' ? '<p class="nota">Comprobando tu sesión…</p>' : `<p class="nota">${E === 'error' ? 'No se ha podido conectar con las cuentas. Recarga la página.' : 'Tu cartera y tu lista de seguimiento se guardan solo en este navegador.'}</p>`}</div>
 ${u && !u.emailVerified ? `<div class="aviso"><p>Confirma tu correo para recibir avisos: te hemos mandado un enlace.</p>${Cuenta.nota ? `<p role="status"><b>${esc(Cuenta.nota)}</b></p>` : ''}<p><button class="btn" id="ya">Ya lo he confirmado</button> <button class="btn" id="otra">Enviar otra vez</button></p></div>` : ''}
 ${Cuenta.fallo ? `<p class="aviso" role="alert">${esc(Cuenta.fallo)}</p>` : ''}
