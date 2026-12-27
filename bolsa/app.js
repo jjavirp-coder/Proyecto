@@ -281,7 +281,7 @@ function ruta(ev) {
   document.title = 'CuevasRadar: buenas empresas en buen momento';
   document.querySelectorAll('nav a').forEach(a => a.hash === '#/' + r || (!r && a.hash === '#/') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (r.startsWith('t/')) ficha(decodeURIComponent(r.slice(2)));
-  else ({ lista: () => todas(new URLSearchParams(q)), cuenta: () => cuenta(new URLSearchParams(q)), favoritas: () => cuenta(new URLSearchParams()), metodo }[r] || inicio)();
+  else ({ lista: () => todas(new URLSearchParams(q)), cuenta: () => cuenta(new URLSearchParams(q)), favoritas: () => cuenta(new URLSearchParams()), admin, metodo }[r] || inicio)();
   if (ev) { scrollTo(0, 0); V.focus({ preventScroll: true }); }
 }
 

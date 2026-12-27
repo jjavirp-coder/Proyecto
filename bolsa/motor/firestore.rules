@@ -5,6 +5,9 @@ service cloud.firestore {
     // «enviados» (qué avisos de PER ya se mandaron) no tiene regla: solo entra la cuenta de servicio.
     match /usuarios/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
+      // El administrador ve la lista de usuarios. En la consola de Firebase va el correo real; aquí no, porque el repositorio es público.
+      allow read: if request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email == 'CORREO_DEL_ADMINISTRADOR';
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['email', 'verificado', 'fav', 'per', 'ops', 'avisos'])
         && request.resource.data.email == request.auth.token.email

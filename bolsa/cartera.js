@@ -2,11 +2,14 @@
 // Cuenta, cartera y avisos. Sin sesión todo queda en el navegador; con sesión, en Firestore.
 const Cuenta = (() => {
   const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
-  let u = null, fb = null, corta = null, estado = window.FIREBASE ? 'cargando' : 'apagada', fallo = '', nota = '';
+  let u = null, fb = null, corta = null, estado = window.FIREBASE ? 'cargando' : 'apagada', fallo = '', nota = '', jefe = false;
+  // Huella del correo del administrador. Solo decide si se enseña el enlace: quien da el permiso de verdad son las reglas de Firestore.
+  const JEFE = 'a4777224d4bcf6beeb00032fee6b73957af403cffcdbc5a014495c5ce7524eb5';
+  const esJefe = async c => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode((c || '').toLowerCase())))].map(b => b.toString(16).padStart(2, '0')).join('') === JEFE;
   const datos = () => ({ fav: lee('fav', []), per: lee('per', {}), ops: lee('ops', []), avisos: lee('avisos', '') });
   const local = d => { guarda('fav', d.fav || []); guarda('per', d.per || {}); guarda('ops', d.ops || []); guarda('avisos', d.avisos || ''); };
   const huella = d => JSON.stringify([d.fav || [], Object.entries(d.per || {}).sort(), (d.ops || []).map(o => o.id), d.avisos || '']);
-  const pinta = () => { if (/^#\/(cuenta|favoritas)/.test(location.hash)) ruta(); };
+  const pinta = () => { if (/^#\/(cuenta|favoritas|admin)/.test(location.hash)) ruta(); };
   const doc = () => fb.doc(fb.db, 'usuarios', u.uid);
   const sube = () => fb.setDoc(doc(), { email: u.email, verificado: u.emailVerified, ...datos() }).then(() => { fallo = ''; }).catch(e => { console.error(e); fallo = 'No se ha podido guardar en tu cuenta. Comprueba la conexión y vuelve a intentarlo.'; pinta(); });
   const ERR = {
@@ -27,7 +30,7 @@ const Cuenta = (() => {
       fb = { ...b, ...c, auth: b.getAuth(app), db: c.getFirestore(app) };
       fb.auth.languageCode = 'es';
       b.onAuthStateChanged(fb.auth, async x => {
-        corta?.(); corta = null; u = x; estado = x ? 'dentro' : 'fuera'; fallo = '';
+        corta?.(); corta = null; jefe = !!x && await esJefe(x.email).catch(() => false); u = x; estado = x ? 'dentro' : 'fuera'; fallo = '';
         if (x) {
           try {
             const s = await fb.getDoc(doc()), d = s.exists() ? s.data() : null, m = datos();
@@ -56,6 +59,7 @@ const Cuenta = (() => {
     try { await fb.reload(u); if (u.emailVerified) { await fb.getIdToken(u, true); await sube(); nota = ''; } else nota = 'Todavía no consta. Abre el enlace del correo y vuelve a pulsar.'; } catch (e) { nota = dice(e); }
     pinta();
   };
+  const usuarios = async () => (await fb.getDocs(fb.collection(fb.db, 'usuarios'))).docs.map(d => d.data());
   const olvida = () => { local({}); guarda('uid', ''); nota = ''; };
   const sale = async () => { corta?.(); corta = null; await fb.signOut(fb.auth); olvida(); pinta(); };
   const borra = async k => {
@@ -63,7 +67,7 @@ const Cuenta = (() => {
     try { corta?.(); corta = null; await fb.deleteDoc(doc()); olvida(); await fb.deleteUser(u); } catch (e) { return dice(e); }
     pinta();
   };
-  return { arranca, google, conClave, entra, crea, recupera, reenvia, comprueba, sale, borra, datos, get u() { return u; }, get estado() { return estado; }, get fallo() { return fallo; }, get nota() { return nota; },
+  return { arranca, google, conClave, entra, crea, recupera, reenvia, comprueba, sale, borra, datos, usuarios, get jefe() { return jefe; }, get u() { return u; }, get estado() { return estado; }, get fallo() { return fallo; }, get nota() { return nota; },
     pon(k, v) { guarda(k, v); if (u) return sube(); } };
 })();
 
@@ -174,7 +178,7 @@ function cuenta(par) {
   const xs = fav.map(t => porT.get(t)).filter(Boolean).sort((a, b) => alcanza(b, per[b.t]) - alcanza(a, per[a.t])), nueva = porT.get((par.get('t') || '').toUpperCase());
   document.title = 'Mi cuenta · CuevasRadar';
   V.innerHTML = `<h1>${u?.displayName ? `Hola, ${esc(u.displayName)}` : 'Mi cuenta'}</h1>
-<div class="sesion">${u ? `<p class="nota">${esc(u.email)}. Tus datos se guardan en tu cuenta y los ves en cualquier dispositivo.</p><button class="btn" id="sale">Salir</button>`
+<div class="sesion">${u ? `<p class="nota">${esc(u.email)}. Tus datos se guardan en tu cuenta y los ves en cualquier dispositivo.</p>${Cuenta.jefe ? '<a class="btn" href="#/admin">Administrar</a> ' : ''}<button class="btn" id="sale">Salir</button>`
     : E === 'fuera' ? `<p class="nota">Con una cuenta ves tu cartera en todos tus dispositivos y recibes los avisos por correo.</p>
 <div class="gog"><button class="btn" id="google"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="22" height="22" alt="">Continuar con Google</button><p class="aviso" id="gmal" role="alert" hidden></p></div>
 <p class="osep">o con tu correo</p><form id="fses">
@@ -225,6 +229,28 @@ ${u ? `<details style="margin-top:2.4rem"><summary class="btn">Borrar mi cuenta<
   });
   formulario(ops);
   if (ops.length) calcula(ops).then(r => { if (n === turno && $('#res')) resumen(r, ops); }).catch(e => { console.error(e); if (n === turno && $('#res')) $('#res').innerHTML = '<p class="aviso">No se han podido cargar los precios. Recarga la página.</p>'; });
+}
+
+// ---------- Página «Administrar» (solo el administrador) ----------
+function admin() {
+  document.title = 'Administrar · CuevasRadar';
+  const E = Cuenta.estado, n = ++turno;
+  if (!Cuenta.jefe) { V.innerHTML = `<h1>Administrar</h1><p class="nota">${E === 'cargando' ? 'Comprobando tu sesión…' : 'Esta página es solo para el administrador.'}</p>${E === 'cargando' ? '' : '<p style="margin-top:1rem"><a class="btn" href="#/cuenta">Ir a Mi cuenta</a></p>'}`; return; }
+  const cuantas = f => D.filter(f).length, sin = D.filter(x => x.e === 'sin'), fac = x => [...x.sc, ...x.sm], caja = xs => `<dl>${xs.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+  const AV = { '': 'No', fav: 'Las que sigue', todas: 'Todas' };
+  V.innerHTML = `<h1>Administrar</h1><h2>Usuarios</h2><div id="usu"><p class="nota">Cargando…</p></div>
+<h2>Datos de bolsa</h2><p class="nota">${esc($('#fecha').textContent)}</p>${caja([['Empresas', D.length], ['Momento óptimo', cuantas(x => x.e === 'optimo')], ['Con todos los datos', cuantas(x => fac(x).every(s => s.v != null))], ['Sin puntuar', sin.length]])}
+<details style="margin-top:1rem"><summary class="btn">Ver las que no se puntúan</summary><ul class="ops">${sin.map(x => `<li><a href="${url(x.t)}"><b>${esc(x.t)}</b> ${esc(x.nom)}</a></li>`).join('') || '<li>Ninguna</li>'}</ul></details>
+<h2>Accesos</h2><p class="acc"><a class="btn" href="https://console.firebase.google.com/project/${window.FIREBASE.projectId}/authentication/users" target="_blank" rel="noopener">Cuentas en Firebase</a> <a class="btn" href="https://console.firebase.google.com/project/${window.FIREBASE.projectId}/firestore" target="_blank" rel="noopener">Datos en Firebase</a> <a class="btn" href="https://github.com/jjavirp-coder/Proyecto/actions" target="_blank" rel="noopener">Actualizaciones y correos</a></p>`;
+  Cuenta.usuarios().then(us => {
+    if (n !== turno || !$('#usu')) return;
+    us.sort((a, b) => a.email.localeCompare(b.email));
+    const per = d => Object.keys(d.per || {}).length;
+    $('#usu').innerHTML = `${caja([['Registrados', us.length], ['Correo confirmado', us.filter(d => d.verificado).length], ['Piden avisos', us.filter(d => d.avisos || per(d)).length], ['Con cartera', us.filter(d => d.ops?.length).length]])}
+${us.length > 6 ? '<label class="fil">Buscar por correo<input type="search" id="fu" autocomplete="off"></label>' : ''}<ul class="usu">${us.map(d => `<li data-c="${esc(d.email.toLowerCase())}"><b>${esc(d.email)}</b><span class="${d.verificado ? 'sube' : 'pend'}">${d.verificado ? 'Confirmado' : 'Sin confirmar'}</span>
+<small>Avisos de momento óptimo: ${AV[d.avisos || ''] || 'No'} · Avisos de PER: ${per(d)}<br>Sigue ${d.fav?.length || 0} · Operaciones apuntadas: ${d.ops?.length || 0}</small></li>`).join('')}</ul>`;
+    if ($('#fu')) $('#fu').oninput = e => { const q = e.target.value.trim().toLowerCase(); V.querySelectorAll('.usu li').forEach(li => { li.hidden = !li.dataset.c.includes(q); }); };
+  }).catch(e => { console.error(e); if (n === turno && $('#usu')) $('#usu').innerHTML = `<p class="aviso">${e.code === 'permission-denied' ? 'Firebase no te deja ver los usuarios. Publica las reglas nuevas en Firestore, sal de tu cuenta y vuelve a entrar.' : 'No se han podido cargar los usuarios. Recarga la página.'}</p>`; });
 }
 
 function resumen(r, ops) {
