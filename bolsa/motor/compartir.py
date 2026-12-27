@@ -7,7 +7,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 WEB = "https://jjavirp-coder.github.io/Proyecto/bolsa/"
-ESTADO = {"optimo": "Momento óptimo", "vigilar": "A vigilar", "esperar": "Mejor esperar", "no": "Negocio flojo", "sin": "Faltan datos"}
+ESTADO = {"optimo": "Óptima", "vigilar": "Intermedia", "esperar": "Falla en precio", "no": "Negocio flojo", "sin": "Faltan datos"}
 
 
 def es(v, d):

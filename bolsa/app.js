@@ -9,10 +9,10 @@ const grande = (v, m) => v == null ? '–' : (v >= 1e12 ? nf(v / 1e12, 2) + ' bi
 const llano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 const ESTADO = {
-  optimo: ['Momento óptimo', 'Buen negocio y el precio acompaña, según los factores de la web.'],
-  vigilar: ['A vigilar', 'Buen negocio, pero aún no pasa todos los filtros: mira abajo qué factores fallan.'],
-  esperar: ['Mejor esperar', 'Buen negocio, pero ahora parece caro, muy subido o en plena caída.'],
-  no: ['Negocio flojo', 'Sus cuentas cumplen menos del 70 % de los factores, así que no se recomienda aunque parezca barata.'],
+  optimo: ['Óptima', 'Cumple al menos el 85 % de los factores que se le pueden medir.'],
+  vigilar: ['Intermedia', 'Pasa el filtro de negocio, pero no todos los de precio: abajo ves cuáles fallan.'],
+  esperar: ['Falla en precio', 'Pasa el filtro de negocio, pero cumple menos del 40 % de los factores de precio.'],
+  no: ['Negocio flojo', 'Sus cuentas cumplen menos del 70 % de los factores.'],
   sin: ['Faltan datos', 'No hay suficientes datos fiables para valorarla.'],
 };
 const SECTOR = { Technology: 'Tecnología', Healthcare: 'Salud', 'Financial Services': 'Finanzas', 'Consumer Cyclical': 'Consumo cíclico', 'Consumer Defensive': 'Consumo básico', Industrials: 'Industria', Energy: 'Energía', Utilities: 'Eléctricas, gas y agua', 'Real Estate': 'Inmobiliario', 'Basic Materials': 'Materiales', 'Communication Services': 'Comunicación' };
@@ -54,7 +54,7 @@ const url = t => '#/t/' + encodeURIComponent(t);
 const st = e => `<span class="st ${e}">${ESTADO[e][0]}</span>`;
 const si = x => x.c[0] + x.m[0], de = x => x.c[1] + x.m[1];
 const signo = v => v == null ? '' : v >= 0 ? 'sube' : 'baja';
-// GOOG y GOOGL son la misma empresa: solo se recomienda una.
+// GOOG y GOOGL son la misma empresa: solo se enseña una.
 const unicas = xs => { const v = new Set(); return xs.filter(x => { const k = llano(x.nom); return !v.has(k) && v.add(k); }); };
 
 // Un tramo por factor: encendido si se cumple, apagado si no.
@@ -101,11 +101,11 @@ ${pts.map(([x, a, b]) => `<a class="${x.e}" href="${url(x.t)}" ${x.e === 'optimo
 function inicio() {
   const op = unicas(D.filter(x => x.e === 'optimo')), vi = unicas(D.filter(x => x.e === 'vigilar')).slice(0, 6);
   V.innerHTML = `<div class="cinta">${IND.map(i => `<div>${esc(i.nom)}<b>${nf(i.p, i.p < 10 ? 4 : 0)} <span class="${signo(i.d1)}" style="font-size:.85rem">${pct(i.d1, 1)}</span></b>${chispa(i.sp, 128, 26)}</div>`).join('')}</div>
-<div class="hero"><div><h1>Buenas empresas en <em>buen momento</em></h1>
+<div class="hero"><div><h1>Las acciones, <em>por sus números</em></h1>
 <p class="lema">Si estas empresas quiebran, solo nos quedan las cuevas.</p>
-<p class="lead">${op.length ? `El radar mira ${D.length} empresas. Hoy ${op.length === 1 ? 'hay 1' : `hay ${op.length}`} con negocio sólido y precio razonable.` : `Hoy ninguna de las ${D.length} empresas pasa el filtro.`} Cuanto más cerca del centro, más factores cumplen.</p>
-<a class="btn p" href="#/lista?e=optimo">Ver las recomendadas</a></div>${radar()}</div>
-${op.length ? `<h2>Las que más factores cumplen</h2>${reja(op.slice(0, 12))}` : ''}${vi.length ? `<h2>Para tener vigiladas</h2>${reja(vi)}` : ''}`;
+<p class="lead">${op.length ? `El radar mira ${D.length} empresas. Hoy ${op.length === 1 ? 'hay 1' : `hay ${op.length}`} que cumplen casi todos los factores.` : `Hoy ninguna de las ${D.length} empresas pasa el filtro.`} Cuanto más cerca del centro, más factores cumplen.</p>
+<a class="btn p" href="#/lista?e=optimo">Ver todas las óptimas</a></div>${radar()}</div>
+${op.length ? `<h2>Las que más factores cumplen</h2>${reja(op.slice(0, 12))}` : ''}${vi.length ? `<h2>Pasan en negocio y se quedan a medias en precio</h2>${reja(vi)}` : ''}`;
 }
 
 function senales(tit, n, ss) {
@@ -265,24 +265,24 @@ function todas(par) {
 
 function metodo() {
   const l = ks => `<ul>${ks.map(k => `<li><b>${SENAL[k][0]}.</b> ${SENAL[k][1]}.</li>`).join('')}</ul>`, K = Object.keys(SENAL);
-  V.innerHTML = `<div class="txt"><h1>Cómo se decide</h1><p class="lead">Hay 17 factores. Cada uno se cumple o no.</p>
-<h2>Cuándo es «Momento óptimo»</h2><ul><li>Cumple al menos el 85 % de los factores que se le pueden medir: 15 de 17, o 12 de 14.</li><li>Cumple al menos el 70 % de los factores de negocio y el 55 % de los de precio.</li><li>Está barata por PER (frente a su mediana o a su media de 5 años) o por PEG.</li><li>No ha caído más de un 10 % en el último mes.</li></ul>
+  V.innerHTML = `<div class="txt"><h1>Cómo funciona</h1><p class="lead">Hay 17 factores. Cada uno se cumple o no.</p>
+<h2>Cuándo sale «Óptima»</h2><ul><li>Cumple al menos el 85 % de los factores que se le pueden medir: 15 de 17, o 12 de 14.</li><li>Cumple al menos el 70 % de los factores de negocio y el 55 % de los de precio.</li><li>Está barata por PER (frente a su mediana o a su media de 5 años) o por PEG.</li><li>No ha caído más de un 10 % en el último mes.</li></ul>
 <h2>Negocio</h2>${l(K.slice(0, 9))}<h2>Precio</h2>${l(K.slice(9))}
 <h2>El PER histórico</h2><p>Se divide el precio de cada día entre el beneficio por acción de los doce meses anteriores que ya se conocía ese día. Se compara el PER de hoy con la mediana de hasta diez años.</p>
 <h2>Qué debes saber</h2><p>Si falta un dato, ese factor no entra en el total: por eso unas empresas salen sobre 17 y otras sobre 14. En bancos y aseguradoras no se miran la deuda ni la caja libre.</p>
-<p>Los umbrales son una elección razonable, no una fórmula probada: no se ha comprobado que ganen al mercado. Una acción en «Momento óptimo» puede bajar.</p>
+<p>Los umbrales son una elección razonable, no una fórmula probada: no se ha comprobado que ganen al mercado. Una acción «Óptima» puede bajar.</p>\n<p><b>No es una recomendación.</b> «Óptima» solo quiere decir que hoy cumple casi todos los factores de esta página. La web no conoce tu situación y no te dice que compres, vendas o mantengas nada. Quien la hace puede tener acciones de las empresas que aparecen.</p>
 <p>Cuidado con las cíclicas, como memorias, mineras o petroleras: suelen parecer más baratas justo cuando sus beneficios están en el pico.</p>
 <p>Los datos se actualizan de lunes a viernes tras el cierre de Nueva York. No son cotizaciones en directo.</p>
-<h2>Visitas y privacidad</h2><p>Se cuentan las visitas con un código al azar que se guarda en tu dispositivo. No se guarda tu IP ni tu nombre, no se comparte con anunciantes y solo sirve para saber cuánta gente usa la web.</p><p style="margin-top:.8rem"><button class="btn" id="novis"></button></p></div>`;
-  const b = $('#novis'), pon = () => { b.textContent = lee('novis', false) ? 'Volver a contar mis visitas' : 'No contar mis visitas'; };
-  b.onclick = () => { const no = !lee('novis', false); guarda('novis', no); if (no) guarda('vis', {}); pon(); }; pon();
+<h2>Privacidad y cookies</h2><ul><li><b>Necesarias.</b> Tu sesión, tu cartera, tus favoritas y tus preferencias se guardan en tu dispositivo para que la web funcione. No necesitan permiso.</li><li><b>Estadística, solo si aceptas.</b> Un código al azar que caduca a los trece meses y sirve para saber cuánta gente vuelve. No lleva tu nombre ni tu IP, no se cruza con tu cuenta ni se comparte con anunciantes. Si no aceptas, solo se suma una visita, sin guardar nada en tu dispositivo.</li><li><b>Tu cuenta.</b> Si te registras, tu correo, tu cartera y tus favoritas se guardan en Firebase, de Google, para enseñártelos y mandarte los avisos que pidas. Puedes borrarlo todo desde «Mi cuenta».</li></ul><p id="ecook" role="status"></p><p class="acc" style="margin-top:.8rem"><button class="btn" data-c="no">Rechazar estadística</button><button class="btn" data-c="si">Aceptar estadística</button></p></div>`;
+  const pon = () => { const c = lee('cookies', ''); $('#ecook').textContent = c === 'si' ? 'Ahora mismo: aceptada.' : c === 'no' ? 'Ahora mismo: rechazada.' : 'Ahora mismo: sin elegir.'; };
+  V.querySelectorAll('.acc [data-c]').forEach(b => b.onclick = () => { eligeCookies(b.dataset.c); pon(); }); pon();
 }
 
 function ruta(ev) {
   const h = actual(), [r, q] = h.slice(2).split('?'), tk = r.startsWith('t/') && decodeURIComponent(r.slice(2)).toUpperCase();
   history.replaceState(history.state, '', tk && porT.has(tk) ? enlace(tk) : RAIZ + (h === '#/' ? '' : h));
   G?.destruye(); G = null;
-  document.title = 'CuevasRadar: buenas empresas en buen momento';
+  document.title = 'CuevasRadar: radar de acciones por factores';
   document.querySelectorAll('nav a').forEach(a => a.hash === '#/' + r || (!r && a.hash === '#/') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (r.startsWith('t/')) ficha(decodeURIComponent(r.slice(2)));
   else ({ lista: () => todas(new URLSearchParams(q)), cuenta: () => cuenta(new URLSearchParams(q)), favoritas: () => cuenta(new URLSearchParams()), admin, metodo }[r] || inicio)();

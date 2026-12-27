@@ -1,11 +1,12 @@
 """Manda por correo los avisos que ha pedido cada persona: «fav», sus favoritas; «todas», cualquier empresa;
-vacío, ninguno. Avisa de entradas en «Momento óptimo» y, en las favoritas, de PER por debajo del límite que haya puesto.
+vacío, ninguno. Avisa de las que pasan a «Óptima» y, en las favoritas, de PER por debajo del límite que haya puesto.
 
 Secretos: FIREBASE_CUENTA (JSON de la cuenta de servicio), CORREO_USUARIO, CORREO_CLAVE
 (en Gmail, una contraseña de aplicación) y, si no es Gmail, CORREO_SERVIDOR (por ejemplo smtp.hostinger.com).
-Sin FIREBASE_CUENTA no hay usuarios: solo se avisa a CORREO_USUARIO de los momentos óptimos. Los registros son públicos: aquí no se imprime ningún correo.
+Sin FIREBASE_CUENTA no hay usuarios: solo se avisa a CORREO_USUARIO de las que pasan a óptima. Los registros son públicos: aquí no se imprime ningún correo.
 """
 import html, json, os, smtplib, ssl, sys, time
+from datetime import date, timedelta
 from email.message import EmailMessage
 from pathlib import Path
 
@@ -45,6 +46,19 @@ class Nube:
     def guarda_enviados(self, uid, per):
         r = self.s.patch(self.url + "enviados/" + uid, json={"fields": {"per": {"mapValue": {"fields": {t: {"doubleValue": v} for t, v in per.items()}}}}}, timeout=30)
         r.raise_for_status()
+
+    def olvida_visitas(self):
+        """Las visitas se guardan veinticinco meses como mucho."""
+        tope = (date.today() - timedelta(days=760)).isoformat()
+        try:
+            r = self.s.post(self.url.rstrip("/") + ":runQuery", timeout=30, json={"structuredQuery": {"from": [{"collectionId": "visitas"}], "limit": 300,
+                            "where": {"fieldFilter": {"field": {"fieldPath": "d"}, "op": "LESS_THAN", "value": {"stringValue": tope}}}}})
+            r.raise_for_status()
+            for x in r.json():
+                if "document" in x:
+                    self.s.delete("https://firestore.googleapis.com/v1/" + x["document"]["name"], timeout=30)
+        except Exception as ex:  # no debe impedir los avisos
+            print("No se han podido borrar visitas antiguas:", type(ex).__name__)
 
 
 def por_per(limites, enviados, empresas):
@@ -87,7 +101,7 @@ def tarjeta(x, precio):
         datos.append(dato("Tu aviso", es(x["lim"], 1)))
     if x.get("perh"):
         datos.append(dato("Su mediana", es(x["perh"], 1)))
-    chapa = "Llega a tu PER" if x.get("lim") else "Momento óptimo"
+    chapa = "Llega a tu PER" if x.get("lim") else "Óptima"
     return f'''<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px"><tr><td style="{NEON};border-radius:18px;padding:1px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0f1230" style="background-color:#0f1230;background-image:linear-gradient(150deg,#171b42,#0f1230 60%);border-radius:17px"><tr><td style="padding:20px;{LETRA};color:#f1f3ff">
 <span style="font-size:12px;font-weight:700;color:#1ff0b5">&#9679; {chapa}</span>
@@ -110,8 +124,8 @@ def vistoso(titulo, optimas, pers, pre, pie, baja, enlace):
 <table role="presentation" cellpadding="0" cellspacing="0"><tr><td><img src="{WEB}icono.png" width="44" height="44" alt="" style="display:block;border-radius:12px"></td><td style="padding-left:12px;{LETRA};font-size:19px;font-weight:600;color:#f1f3ff">Cuevas<b style="color:#29e0ff">Radar</b></td></tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px"><tr><td bgcolor="#3b1d8f" style="background-color:#3b1d8f;background-image:linear-gradient(120deg,#0b5a80,#4a24a8 55%,#9c1f70);border-radius:22px;padding:30px 24px;{LETRA};color:#ffffff">
 <div style="font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.5px;color:#ffffff">{html.escape(titulo)}</div>
-<div style="margin-top:12px;font-size:15px;line-height:1.5;color:#e9e6ff">{"Ya está en el PER que marcaste." if len(pers) == 1 else "Ya están en el PER que marcaste." if pers else "Buen negocio y precio razonable, según los factores de la web."}</div></td></tr></table>
-{bloque("Han bajado al PER que pusiste", pers)}{bloque("Hoy entran en momento óptimo", optimas)}
+<div style="margin-top:12px;font-size:15px;line-height:1.5;color:#e9e6ff">{"Ya está en el PER que marcaste." if len(pers) == 1 else "Ya están en el PER que marcaste." if pers else "Cumplen casi todos los factores de la web."}</div></td></tr></table>
+{bloque("Han bajado al PER que pusiste", pers)}{bloque("Hoy pasan a óptima", optimas)}
 <div style="margin-top:12px;padding-top:18px;border-top:1px solid #272d63;{LETRA};font-size:13px;line-height:1.55;color:#a9b1dc">{pie}<br><br>{baja} <a href="{WEB}#/cuenta" style="color:#29e0ff">{enlace}</a>.</div>
 </td></tr></table></td></tr></table></body></html>'''
 
@@ -124,17 +138,17 @@ def mensaje(de, para, optimas, pers=(), solo=False):
     elif pers:
         asunto = f"{len(pers)} acciones llegan a tu PER"
     else:
-        asunto = f"{optimas[0]['nom']} entra en momento óptimo" if len(optimas) == 1 else f"{len(optimas)} empresas entran en momento óptimo"
+        asunto = f"{optimas[0]['nom']} pasa a óptima" if len(optimas) == 1 else f"{len(optimas)} empresas pasan a óptima"
     m["Subject"] = asunto + (" y hay más avisos" if pers and optimas else "")
     pre = lambda x: f"{es(x['p'], 1)} peniques" if x["mon"] == "GBp" else f"{es(x['p'])} {x['mon']}"
     med = lambda x: f" (su mediana {es(x['perh'], 1)})" if x.get("perh") else ""
     fac = lambda x: f"{pre(x)}, cumple {x['c'][0] + x['m'][0]} de {x['c'][1] + x['m'][1]} factores" + (f", PER {es(x['per'], 1)}{med(x)}" if x.get("per") else "")
     lim = lambda x: f"{pre(x)}, PER {es(x['per'], 1)}{med(x)}. Pediste aviso a {es(x['lim'], 1)}"
-    pie = "Es un cálculo automático, no una recomendación personal de inversión. Un PER bajo o un momento óptimo no impiden que siga bajando."
+    pie = "Es un cálculo automático y no una recomendación: no indica que debas comprar, vender ni mantener. Una acción con PER bajo o que sale óptima puede seguir bajando."
     baja = "Para cambiar o quitar estos avisos, entra en Mi cuenta:"
     if solo:
         baja = "Para dejar de recibirlos, borra CORREO_CLAVE en los secretos de GitHub. La web:"
-    grupos = [(t, xs, f) for t, xs, f in (("Han bajado al PER que pusiste:", pers, lim), ("Hoy entran en momento óptimo:", optimas, fac)) if xs]
+    grupos = [(t, xs, f) for t, xs, f in (("Han bajado al PER que pusiste:", pers, lim), ("Hoy pasan a óptima:", optimas, fac)) if xs]
     m.set_content("\n\n".join(t + "\n" + "\n".join(f"- {x['nom']} ({x['t']}): {f(x)}\n  {WEB}#/t/{x['t']}" for x in xs) for t, xs, f in grupos) + f"\n\n{pie}\n{baja} {WEB}#/cuenta\n")
     m.add_alternative(vistoso(asunto, optimas, pers, pre, pie, baja if solo else "Para cambiar o quitar estos avisos, entra en", "CuevasRadar" if solo else "Mi cuenta"), subtype="html")
     return m
@@ -184,6 +198,8 @@ def main():
     empresas, personas, enviados, nube = {x["t"]: x for x in todas}, {}, {}, None
     if cuenta:
         nube = Nube(json.loads(cuenta))
+        if not prueba:
+            nube.olvida_visitas()
         personas = nube.lista("usuarios", ["email", "verificado", "avisos", "fav", "per"])
         enviados = nube.lista("enviados", ["per"])
     envios, mal, bien = [], 0, 0  # (uid, correo, óptimas, por PER, estado nuevo)

@@ -23,16 +23,26 @@ const Cuenta = (() => {
   };
   const dice = e => { console.warn(e.code || e); return ERR[e.code] || 'Algo ha fallado. Prueba otra vez.'; };
 
-  // Visitas: un código al azar por dispositivo, sin IP ni nombre. Un documento por dispositivo y día. No cuenta el administrador ni quien lo desactive en «Método».
-  let contada = false;
+  // Visitas. Sin permiso se suma la visita y no se guarda nada en el dispositivo. Con permiso, un código al azar distingue a quien vuelve.
+  // No cuenta el administrador. Un documento por dispositivo y día; los que empiezan por ceros son visitas sin permiso.
+  let contada = false, espera = null;
+  const azar = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const apunta = (d, v, n, r) => fb.setDoc(fb.doc(fb.db, 'visitas', `${d}_${v}`), { d, v, n, r });
+  const valeContar = () => fb && !lee('novis', false) && !navigator.webdriver && !navigator.globalPrivacyControl && /github\.io$/.test(location.hostname);
+  function anonima() { clearTimeout(espera); if (contada || !valeContar()) return; contada = true; apunta(hoyISO(), '00000000' + azar(4), 1, true).catch(e => console.warn('visita', e.code)); }
   async function visita() {
-    if (contada) return; contada = true;
     if (jefe) guarda('novis', true);
-    if (lee('novis', false) || navigator.webdriver || navigator.globalPrivacyControl || !/github\.io$/.test(location.hostname)) return;
-    const d = hoyISO(), t = Date.now(), a = lee('vis', {});
+    const si = lee('cookies', ''); if (si !== 'si') { quita('vis'); pideCookies(); }
+    if (contada || !valeContar()) return;
+    // Aún sin respuesta: se le da un rato para contestar antes de contarla como anónima.
+    if (!si) { clearTimeout(espera); espera = setTimeout(anonima, 2e4); document.addEventListener('visibilitychange', () => { if (document.hidden) anonima(); }, { once: true }); return; }
+    if (si === 'no') return anonima();
+    clearTimeout(espera); contada = true;
+    const d = hoyISO(), t = Date.now(); let a = lee('vis', {});
+    if (a.ini && masDias(a.ini, 390) < d) a = {}; // el código caduca a los trece meses
     if (a.d === d && t - a.u < 18e5) return guarda('vis', { ...a, u: t }); // la misma visita: menos de media hora
-    const v = a.v || [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join(''), n = Math.min(200, a.d === d ? a.n + 1 : 1), ini = a.ini || d;
-    try { await fb.setDoc(fb.doc(fb.db, 'visitas', `${d}_${v}`), { d, v, n, r: d !== ini }); guarda('vis', { v, ini, d, n, u: t }); } catch (e) { console.warn('visita', e.code); }
+    const v = a.v || azar(8), n = Math.min(200, a.d === d ? a.n + 1 : 1), ini = a.ini || d;
+    try { await apunta(d, v, n, d !== ini); guarda('vis', { v, ini, d, n, u: t }); } catch (e) { console.warn('visita', e.code); }
   }
   // r === false solo el primer día de cada dispositivo: contarlos da los visitantes distintos de siempre.
   const visitas = async desde => {
@@ -41,6 +51,7 @@ const Cuenta = (() => {
   };
 
   async function arranca() {
+    pideCookies();
     if (!window.FIREBASE) return;
     try {
       const [a, b, c] = await Promise.all(['app', 'auth', 'firestore'].map(m => import(`${SDK}${m}.js`)));
@@ -85,7 +96,7 @@ const Cuenta = (() => {
     try { corta?.(); corta = null; await fb.deleteDoc(doc()); olvida(); await fb.deleteUser(u); } catch (e) { return dice(e); }
     pinta();
   };
-  return { arranca, visitas, google, conClave, entra, crea, recupera, reenvia, comprueba, sale, borra, datos, usuarios, get jefe() { return jefe; }, get u() { return u; }, get estado() { return estado; }, get fallo() { return fallo; }, get nota() { return nota; },
+  return { arranca, visita, visitas, google, conClave, entra, crea, recupera, reenvia, comprueba, sale, borra, datos, usuarios, get jefe() { return jefe; }, get u() { return u; }, get estado() { return estado; }, get fallo() { return fallo; }, get nota() { return nota; },
     pon(k, v) { guarda(k, v); if (!u) return; if (leido) return sube(); guarda('uid', ''); /* al volver a entrar se junta con lo de la cuenta */ } };
 })();
 
@@ -216,12 +227,12 @@ ${Cuenta.fallo ? `<p class="aviso" role="alert">${esc(Cuenta.fallo)}</p>` : ''}
 <button class="btn p ancha">Guardar</button></form>${Degiro.html}</details>
 ${ops.length ? `<details><summary class="btn">Ver operaciones (${ops.length})</summary><ul class="ops">${orden(ops).reverse().map(o => `<li><span>${o.k === 'c' ? 'Compra' : 'Venta'} de <b>${esc(o.t)}</b><small>${o.sf ? 'Apuntada el ' : ''}${new Date(o.f).toLocaleDateString('es-ES')} · ${nf(o.n, Number.isInteger(o.n) ? 0 : 4)} × ${esc(dinero(o.p, porT.get(o.t)?.mon))}</small></span><button class="btn" data-id="${esc(o.id)}" aria-label="Borrar ${o.k === 'c' ? 'compra' : 'venta'} de ${esc(o.t)}">Borrar</button></li>`).join('')}</ul></details>` : ''}
 <h2>Mis favoritas</h2>${xs.length ? `<ul class="seg">${xs.map(x => `<li class="${alcanza(x, per[x.t]) ? 'ya' : ''}"><div><a href="${url(x.t)}"><b>${esc(x.nom)}</b><span class="est ${x.e}">${st(x.e)}</span><small>${esc(x.t)} · ${esc(dinero(x.p, x.mon))} · PER ${veces(x.per)}${x.perh ? `, su mediana ${veces(x.perh)}` : ''}</small></a><button class="btn" data-quita="${esc(x.t)}" aria-label="Quitar de favoritas ${esc(x.nom)}">Quitar</button></div>${campoPer(x)}</li>`).join('')}</ul>` : '<p>Aún no tienes ninguna. Busca una empresa y pulsa «☆ Favorita».</p>'}
-<div class="avi"><h3>Avisos por correo</h3>${u ? `<fieldset><legend class="oculto">De qué empresas quieres avisos</legend>${[['fav', 'Favoritas'], ['todas', 'Todas'], ['', 'Ninguno']].map(([v, t]) => `<label><input type="radio" name="avi" value="${v}" ${v === avisos ? 'checked' : ''}><span>${t}</span></label>`).join('')}</fieldset><p id="tavi" role="status"></p><p class="nota">Como mucho un correo por noche a ${esc(u.email)}, tras el cierre de Nueva York.</p>` : E === 'fuera' ? '<p>Entra en tu cuenta para recibir un correo cuando una favorita entre en «Momento óptimo» o baje al PER que le pongas.</p>' : '<p>De momento, los avisos de PER salen en esta página.</p>'}</div>
+<div class="avi"><h3>Avisos por correo</h3>${u ? `<fieldset><legend class="oculto">De qué empresas quieres avisos</legend>${[['fav', 'Favoritas'], ['todas', 'Todas'], ['', 'Ninguno']].map(([v, t]) => `<label><input type="radio" name="avi" value="${v}" ${v === avisos ? 'checked' : ''}><span>${t}</span></label>`).join('')}</fieldset><p id="tavi" role="status"></p><p class="nota">Como mucho un correo por noche a ${esc(u.email)}, tras el cierre de Nueva York.</p>` : E === 'fuera' ? '<p>Entra en tu cuenta para recibir un correo cuando una favorita pase a «Óptima» o baje al PER que le pongas.</p>' : '<p>De momento, los avisos de PER salen en esta página.</p>'}</div>
 ${u ? `<details style="margin-top:2.4rem"><summary class="btn">Borrar mi cuenta</summary><form id="fbor"><p>Se borran tu cartera, tu lista y tus avisos. No se puede deshacer.</p>${Cuenta.conClave() ? '<label>Tu contraseña<input name="k" type="password" autocomplete="current-password" required></label>' : '<p class="nota">Google te pedirá que confirmes que eres tú.</p>'}<p class="aviso" role="alert" hidden></p><button class="btn">Borrar para siempre</button></form></details><p class="nota">Se guardan tu usuario, tu correo, tu lista y tus operaciones en Firebase, de Google. El administrador de la web puede acceder a ellos para mantener el servicio, pero no ve tu contraseña.</p>` : ''}`;
   const di = (f, t) => { const a = f.querySelector('[role=alert]'); a.textContent = t || ''; a.hidden = !t; };
   if (u) {
     $('#sale').onclick = Cuenta.sale; 
-    const T = { fav: 'Te escribimos cuando una de tus favoritas entre en «Momento óptimo» o baje al PER que le hayas puesto.', todas: 'Te escribimos cuando cualquier empresa de la web entre en «Momento óptimo», y cuando una favorita baje al PER que le hayas puesto.', '': 'No recibirás ningún correo.' };
+    const T = { fav: 'Te escribimos cuando una de tus favoritas pase a «Óptima» o baje al PER que le hayas puesto.', todas: 'Te escribimos cuando cualquier empresa de la web pase a «Óptima», y cuando una favorita baje al PER que le hayas puesto.', '': 'No recibirás ningún correo.' };
     $('#tavi').textContent = T[avisos] || T[''];
     V.querySelectorAll('[name=avi]').forEach(r => r.onchange = () => { $('#tavi').textContent = T[r.value]; Cuenta.pon('avisos', r.value); });
     if ($('#ya')) { $('#ya').onclick = Cuenta.comprueba; $('#otra').onclick = Cuenta.reenvia; }
@@ -253,19 +264,29 @@ ${u ? `<details style="margin-top:2.4rem"><summary class="btn">Borrar mi cuenta<
   if (ops.length) calcula(ops).then(r => { if (n === turno && $('#res')) resumen(r, ops); }).catch(e => { console.error(e); if (n === turno && $('#res')) $('#res').innerHTML = '<p class="aviso">No se han podido cargar los precios. Recarga la página.</p>'; });
 }
 
+// ---------- Aviso de cookies ----------
+const quita = k => { delete memoria[k]; try { localStorage.removeItem('bolsa-' + k); } catch {} };
+function pideCookies() {
+  const c = $('#cook'), falta = !lee('cookies', '') && !lee('novis', false);
+  if (!falta || c) { if (!falta) c?.remove(); return; }
+  document.body.insertAdjacentHTML('beforeend', `<section id="cook" role="region" aria-label="Aviso de cookies"><p><b>¿Nos dejas contar tus visitas?</b> Guardaríamos en tu dispositivo un código anónimo para saber cuánta gente vuelve. Sin publicidad. <a href="#/metodo">Más información</a></p><div><button type="button" class="btn" data-c="no">Rechazar</button><button type="button" class="btn" data-c="si">Aceptar</button></div></section>`);
+  $('#cook').onclick = e => { const v = e.target.dataset.c; if (v) eligeCookies(v); };
+}
+function eligeCookies(v) { guarda('cookies', v); if (v === 'no') quita('vis'); $('#cook')?.remove(); Cuenta.visita(); }
+
 // ---------- Estadística de visitas ----------
 async function verVisitas(n, cuantos) {
   const vivo = () => n === turno && $('#vis'), hoy = hoyISO(), dias = Array.from({ length: cuantos }, (_, i) => masDias(hoy, i - cuantos + 1));
   try {
     const { total, distintos, docs } = await Cuenta.visitas(dias[0]); if (!vivo()) return;
     const por = Object.fromEntries(dias.map(d => [d, { d, v: 0, nuevos: 0, vuelven: 0 }])), quien = {};
-    docs.forEach(x => { const p = por[x.d]; if (!p) return; p.v += x.n; x.r ? p.vuelven++ : p.nuevos++; const q = quien[x.v] ||= { n: 0, r: false }; q.n += x.n; q.r ||= x.r; });
+    docs.forEach(x => { const p = por[x.d]; if (!p) return; p.v += x.n; if (x.v.startsWith('00000000')) return; x.r ? p.vuelven++ : p.nuevos++; const q = quien[x.v] ||= { n: 0, r: false }; q.n += x.n; q.r ||= x.r; });
     const xs = dias.map(d => por[d]), h = por[hoy], qs = Object.values(quien), rep = qs.filter(q => q.r || q.n > 1).length, caja = l => `<dl>${l.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
     $('#vis').innerHTML = `${caja([['Visitas totales', nf(total, 0)], ['Visitantes distintos', nf(distintos, 0)], ['Visitas hoy', h.v], ['Distintos hoy', h.nuevos + h.vuelven]])}
 <div class="ran2" role="group" aria-label="Periodo">${[7, 30, 90].map(k => `<button type="button" class="btn" data-k="${k}" aria-pressed="${k === cuantos}">${k} días</button>`).join('')}</div>
-<p>En ${cuantos} días: <b>${nf(xs.reduce((s, p) => s + p.v, 0), 0)}</b> visitas de <b>${nf(qs.length, 0)}</b> visitantes distintos. Han repetido <b>${nf(rep, 0)}</b>${qs.length ? ` (${pct(rep / qs.length, 0).replace('+', '')})` : ''}.</p>
+<p>En ${cuantos} días: <b>${nf(xs.reduce((s, p) => s + p.v, 0), 0)}</b> visitas. Entre quienes aceptan cookies, <b>${nf(qs.length, 0)}</b> visitantes distintos. Han repetido <b>${nf(rep, 0)}</b>${qs.length ? ` (${pct(rep / qs.length, 0).replace('+', '')})` : ''}.</p>
 <div class="gvis"><h3>Visitas al día</h3><div id="gv1"></div></div><div class="gvis"><h3>Visitantes distintos al día</h3><div id="gv2"></div></div>
-<p class="nota">Cada visitante es un dispositivo con un código anónimo: GitHub no deja ver las IP. Si alguien entra con el móvil y el ordenador, cuenta como dos. Volver antes de media hora no suma otra visita. Las tuyas no se cuentan.</p>`;
+<p class="nota">Las visitas se cuentan todas. Los distintos y los que repiten, solo entre quienes aceptan el aviso de cookies. Cada visitante es un dispositivo: el móvil y el ordenador cuentan como dos. Volver antes de media hora no suma otra visita. Las tuyas no se cuentan.</p>`;
     barras($('#gv1'), xs, [['v', 'Visitas', '#29e0ff']]); barras($('#gv2'), xs, [['nuevos', 'Nuevos', '#29e0ff'], ['vuelven', 'Repiten', '#ff4fb8']]);
     $('#vis').querySelectorAll('[data-k]').forEach(b => b.onclick = () => verVisitas(n, +b.dataset.k));
   } catch (e) { console.error(e); if (vivo()) $('#vis').innerHTML = `<p class="aviso">${e.code === 'permission-denied' ? 'Firebase aún no deja guardar ni ver las visitas. Publica las reglas nuevas en Firestore, espera un minuto y recarga.' : 'No se han podido cargar las visitas. Recarga la página.'}</p>`; }
@@ -289,7 +310,7 @@ function admin() {
   const AV = { '': 'ninguno', fav: 'solo favoritas', todas: 'todas' };
   V.innerHTML = `<h1>Administrar</h1><h2>Usuarios</h2><div id="usu"><p class="nota">Cargando…</p></div>
 <h2>Visitas</h2><div id="vis"><p class="nota">Cargando…</p></div>
-<h2>Datos de bolsa</h2><p class="nota">${esc($('#fecha').textContent)}</p>${caja([['Empresas', D.length], ['Momento óptimo', cuantas(x => x.e === 'optimo')], ['Con todos los datos', cuantas(x => fac(x).every(s => s.v != null))], ['Sin puntuar', sin.length]])}
+<h2>Datos de bolsa</h2><p class="nota">${esc($('#fecha').textContent)}</p>${caja([['Empresas', D.length], ['Óptimas', cuantas(x => x.e === 'optimo')], ['Con todos los datos', cuantas(x => fac(x).every(s => s.v != null))], ['Sin puntuar', sin.length]])}
 <details style="margin-top:1rem"><summary class="btn">Ver las que no se puntúan</summary><ul class="ops">${sin.map(x => `<li><a href="${url(x.t)}"><b>${esc(x.t)}</b> ${esc(x.nom)}</a></li>`).join('') || '<li>Ninguna</li>'}</ul></details>
 <h2>Accesos</h2><p class="acc"><a class="btn" href="https://console.firebase.google.com/project/${window.FIREBASE.projectId}/authentication/users" target="_blank" rel="noopener">Cuentas en Firebase</a> <a class="btn" href="https://console.firebase.google.com/project/${window.FIREBASE.projectId}/firestore" target="_blank" rel="noopener">Datos en Firebase</a> <a class="btn" href="https://github.com/jjavirp-coder/Proyecto/actions" target="_blank" rel="noopener">Actualizaciones y correos</a></p>`;
   verVisitas(n, 30);
@@ -341,7 +362,7 @@ function resumen(r, ops) {
   const hoy = r.filas.filter(q => q.n > 1e-4), idas = r.filas.filter(q => !(q.n > 1e-4)), real = idas.reduce((s, q) => s + q.real, 0);
   $('#res').innerHTML = T ? `<dl class="cuatro"><div><dt>Valor hoy</dt><dd>${euro(T.v)}</dd></div><div><dt>Ganancia total</dt><dd class="${signo(T.g)}">${euro(T.g, 1)}</dd></div><div><dt>Rentabilidad</dt><dd class="${signo(T.g)}">${pct(T.r, 1)}</dd></div><div><dt>Comprado</dt><dd>${euro(r.comprado)}</dd></div></dl>
 <div class="gcar"></div><ul class="pos">${hoy.map(q => { const x = porT.get(q.t); return `<li><button type="button" class="fila" data-t="${esc(q.t)}" aria-expanded="false"><span><b>${esc(x.nom)}</b><span class="est ${x.e}">${st(x.e)}</span><small>${nf(q.n, Number.isInteger(q.n) ? 0 : 4)} acciones<br>Compra media ${esc(dinero(q.medio, x.mon))} · hoy ${esc(dinero(x.p, x.mon))}${q.real ? `<br>Ganado en ventas ${euro(q.real, 1)}` : ''}</small></span><span class="der">${euro(q.v)}<small class="${signo(q.g)}">${euro(q.g, 1)} (${pct(q.r, 1)})</small></span><span class="lapiz" aria-hidden="true">✎</span><span class="oculto">Editar</span></button></li>`; }).join('')}</ul>
-${idas.length ? `<p class="nota">La ganancia total incluye ${euro(real, 1)} de ${idas.length === 1 ? 'una empresa que ya vendiste' : `${idas.length} empresas que ya vendiste`}.</p>` : ''}<p class="nota">En euros${ops.some(o => o.sf && porT.get(o.t)?.mon !== 'EUR') ? '. En las compras sin fecha se usa el cambio de moneda del día en que las apuntaste' : ', al cambio de cada día'}. La rentabilidad es lo ganado, incluidas las ventas, entre todo lo comprado. No cuenta dividendos ni comisiones.</p><p class="nota">«Momento óptimo», «A vigilar» o «Mejor esperar» dicen si es buen momento para comprar, no si debes vender.</p>` : '';
+${idas.length ? `<p class="nota">La ganancia total incluye ${euro(real, 1)} de ${idas.length === 1 ? 'una empresa que ya vendiste' : `${idas.length} empresas que ya vendiste`}.</p>` : ''}<p class="nota">En euros${ops.some(o => o.sf && porT.get(o.t)?.mon !== 'EUR') ? '. En las compras sin fecha se usa el cambio de moneda del día en que las apuntaste' : ', al cambio de cada día'}. La rentabilidad es lo ganado, incluidas las ventas, entre todo lo comprado. No cuenta dividendos ni comisiones.</p><p class="nota">El estado de cada empresa resume qué factores cumple hoy. No indica que debas comprar, vender ni mantener.</p>` : '';
   if (fuera.length) $('#res').insertAdjacentHTML('beforeend', `<p class="aviso">Sin precio en la web, no entran en el cálculo: ${esc(fuera.join(', '))}.</p>`);
   if (!T) return;
   $('#res').querySelectorAll('.fila').forEach(b => b.onclick = () => edita(b, hoy.find(q => q.t === b.dataset.t)));
