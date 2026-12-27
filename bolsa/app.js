@@ -25,6 +25,7 @@ const SENAL = {
   roe: ['Rentabilidad del capital (ROE)', '15 % o más', v => pct(v)],
   fcf: ['Caja libre sobre ventas', '10 % o más', v => pct(v)],
   deuda: ['Deuda neta / EBITDA', '2,5 veces o menos; negativo es caja neta', veces],
+  vsec: ['Ventas de su sector', 'La mediana de su sector crece un 8 % o más frente a hace un año', v => pct(v, 1)],
   perh: ['PER frente a su mediana histórica', '1× o menos: cotiza más barata de lo habitual en ella', v => nf(v, 2) + '×'],
   per5: ['PER por debajo de su media de 5 años', 'Menos de 1×: por debajo de su media', v => nf(v, 2) + '×'],
   peg: ['PEG: PER entre crecimiento del beneficio', '1,5 o menos', v => nf(v, 2)],
@@ -202,17 +203,17 @@ ${pares.length ? `<h2>Las que más cumplen en su sector</h2>${reja(pares)}` : ''
 function todas(par) {
   const secs = [...new Set(D.map(x => x.sec).filter(Boolean))].sort((a, b) => (SECTOR[a] || a).localeCompare(SECTOR[b] || b));
   V.innerHTML = `<h1>Todas las empresas</h1><div class="filtros">
-<label>Mínimo de factores: <b id="fv"></b><input type="range" id="fm" min="0" max="16" value="0"></label>
+<label>Mínimo de factores: <b id="fv"></b><input type="range" id="fm" min="0" max="17" value="0"></label>
 <label>Estado<select id="fe"><option value="">Todos</option>${Object.keys(ESTADO).map(e => `<option value="${e}">${ESTADO[e][0]}</option>`).join('')}</select></label>
-<label>PER<select id="fp"><option value="">Cualquiera</option><option value="1">Por debajo de su media</option></select></label>
+<label>PER<select id="fp"><option value="">Cualquiera</option><option value="1">Por debajo de su media</option><option value="2">Por debajo y su sector vende más</option></select></label>
 <label>Sector<select id="fs"><option value="">Todos</option>${secs.map(s => `<option value="${esc(s)}">${esc(SECTOR[s] || s)}</option>`).join('')}</select></label>
 <label>Ordenar por<select id="fo"><option value="">Factores cumplidos</option><option value="perq">Más baratas frente a su PER histórico</option><option value="a1">Subida en un año</option><option value="caida">Caída en un año</option></select></label></div>
 <p class="nota" id="n" aria-live="polite" style="margin-bottom:.8rem"></p><div id="r"></div>`;
   $('#fe').value = ESTADO[par.get('e')] ? par.get('e') : '';
   let tope = 30;
   const pinta = () => {
-    const e = $('#fe').value, s = $('#fs').value, o = $('#fo').value, mn = +$('#fm').value; $('#fv').textContent = mn;
-    let xs = D.filter(x => (!e || x.e === e) && (!s || x.sec === s) && si(x) >= mn && (!$('#fp').value || x.sm.some(k => k.k === 'per5' && k.ok)));
+    const e = $('#fe').value, s = $('#fs').value, o = $('#fo').value, p = $('#fp').value, mn = +$('#fm').value; $('#fv').textContent = mn;
+    let xs = D.filter(x => (!e || x.e === e) && (!s || x.sec === s) && si(x) >= mn && (!p || x.sm.some(k => k.k === 'per5' && k.ok)) && (p !== '2' || x.sc.some(k => k.k === 'vsec' && k.ok)));
     if (o) xs = xs.sort((a, b) => o === 'caida' ? a.a1 - b.a1 : (b[o] ?? -9) - (a[o] ?? -9));
     $('#n').textContent = xs.length === 1 ? '1 empresa' : `${xs.length} empresas`;
     $('#r').innerHTML = (xs.length ? reja(xs.slice(0, tope)) : '<p>Ninguna cumple esos filtros.</p>') + (xs.length > tope ? '<p style="margin-top:1rem"><button class="btn" id="mas">Ver más</button></p>' : '');
@@ -224,11 +225,11 @@ function todas(par) {
 
 function metodo() {
   const l = ks => `<ul>${ks.map(k => `<li><b>${SENAL[k][0]}.</b> ${SENAL[k][1]}.</li>`).join('')}</ul>`, K = Object.keys(SENAL);
-  V.innerHTML = `<div class="txt"><h1>Cómo se decide</h1><p class="lead">Hay 16 factores. Cada uno se cumple o no.</p>
-<h2>Cuándo es «Momento óptimo»</h2><ul><li>Cumple al menos el 85 % de los factores que se le pueden medir: 14 de 16, o 12 de 13.</li><li>Cumple al menos el 70 % de los factores de negocio y el 55 % de los de precio.</li><li>Está barata por PER (frente a su mediana o a su media de 5 años) o por PEG.</li><li>No ha caído más de un 10 % en el último mes.</li></ul>
-<h2>Negocio</h2>${l(K.slice(0, 8))}<h2>Precio</h2>${l(K.slice(8))}
+  V.innerHTML = `<div class="txt"><h1>Cómo se decide</h1><p class="lead">Hay 17 factores. Cada uno se cumple o no.</p>
+<h2>Cuándo es «Momento óptimo»</h2><ul><li>Cumple al menos el 85 % de los factores que se le pueden medir: 15 de 17, o 12 de 14.</li><li>Cumple al menos el 70 % de los factores de negocio y el 55 % de los de precio.</li><li>Está barata por PER (frente a su mediana o a su media de 5 años) o por PEG.</li><li>No ha caído más de un 10 % en el último mes.</li></ul>
+<h2>Negocio</h2>${l(K.slice(0, 9))}<h2>Precio</h2>${l(K.slice(9))}
 <h2>El PER histórico</h2><p>Se divide el precio de cada día entre el beneficio por acción de los doce meses anteriores que ya se conocía ese día. Se compara el PER de hoy con la mediana de hasta diez años.</p>
-<h2>Qué debes saber</h2><p>Si falta un dato, ese factor no entra en el total: por eso unas empresas salen sobre 16 y otras sobre 13. En bancos y aseguradoras no se miran la deuda ni la caja libre.</p>
+<h2>Qué debes saber</h2><p>Si falta un dato, ese factor no entra en el total: por eso unas empresas salen sobre 17 y otras sobre 14. En bancos y aseguradoras no se miran la deuda ni la caja libre.</p>
 <p>Los umbrales son una elección razonable, no una fórmula probada: no se ha comprobado que ganen al mercado. Una acción en «Momento óptimo» puede bajar.</p>
 <p>Cuidado con las cíclicas, como memorias, mineras o petroleras: suelen parecer más baratas justo cuando sus beneficios están en el pico.</p>
 <p>Los datos se actualizan de lunes a viernes tras el cierre de Nueva York. No son cotizaciones en directo.</p></div>`;

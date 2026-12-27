@@ -3,7 +3,7 @@
 Lo histórico sale de la base propia (base.py). A Yahoo solo se le piden los últimos días y las fichas;
 si falla, se usa lo grabado y, en EE. UU., las cuentas oficiales de la SEC (sec.py).
 
-16 factores: 8 del NEGOCIO y 8 del PRECIO. Cada uno se cumple o no.
+17 factores: 9 del NEGOCIO (uno, el de su sector, se añade al final) y 8 del PRECIO. Cada uno se cumple o no.
 Un dato que falta o es absurdo no entra en el total: nunca cuenta como fallo.
 """
 import json, math, os, statistics, sys, time
@@ -83,6 +83,40 @@ def crecimientos(info, cuentas, bpa):
     return cagr([x for x in v if x[1]]), e
 
 
+def estado(c, m, momento):
+    if c[1] < 5 or m[1] < 5:
+        return "sin"
+    if c[0] < .7 * c[1]:
+        return "no"
+    # Además de sumar factores: precio razonable demostrado y que no siga cayendo con fuerza.
+    barata = any(s["ok"] for s in momento if s["k"] in ("perh", "per5", "peg"))
+    mes = next(s["v"] for s in momento if s["k"] == "mes")
+    frenada = mes is not None and mes > -0.10
+    if c[0] + m[0] >= MIN_CUMPLIDOS * (c[1] + m[1]) and m[0] >= .55 * m[1] and barata and frenada:
+        return "optimo"
+    return "vigilar" if m[0] >= .4 * m[1] else "esperar"
+
+
+def pon_sector(empresas):
+    """Añade a cada empresa el factor «vsec»: mediana del crecimiento de ventas de su sector."""
+    grupos = {}
+    for e in empresas:
+        v = next(s["v"] for s in e["sc"] if s["k"] == "ventas")
+        if e["sec"] and v is not None and not e.get("viejo"):
+            grupos.setdefault(e["sec"], []).append(v)
+    medianas = {k: statistics.median(v) for k, v in grupos.items() if len(v) >= 10}
+    for e in empresas:
+        e["sc"] = [s for s in e["sc"] if s["k"] != "vsec"] + [senal("vsec", medianas.get(e["sec"]), lambda v: v >= .08, lambda v: rampa(v, -.02, .15))]
+        e["c"] = cuenta(e["sc"])
+        if not e.get("viejo") and not e.get("dud"):
+            e["e"] = estado(e["c"], e["m"], e["sm"])
+    return medianas
+
+
+def orden_total(e):
+    return e["c"][0] + e["m"][0], (e["c"][0] + e["m"][0]) / max(1, e["c"][1] + e["m"][1]), e["c"][2] + e["m"][2]
+
+
 def analizar(ticker, info, cuentas, fechas, cierres, bpa=(), fuente=None):
     precio = cierres[-1]
     ventas3, bpa3 = crecimientos(info, cuentas, bpa)
@@ -153,18 +187,6 @@ def analizar(ticker, info, cuentas, fechas, cierres, bpa=(), fuente=None):
         senal("mes", mes, lambda v: v >= 0, lambda v: rampa(v, -.10, .02)),
     ]
     c, m = cuenta(calidad), cuenta(momento)
-    if c[1] < 5 or m[1] < 5:
-        estado = "sin"
-    elif c[0] < .7 * c[1]:
-        estado = "no"
-    else:
-        # Además de sumar factores: precio razonable demostrado y que no siga cayendo con fuerza.
-        barata = any(s["ok"] for s in momento if s["k"] in ("perh", "per5", "peg"))
-        frenada = mes is not None and mes > -0.10
-        if c[0] + m[0] >= MIN_CUMPLIDOS * (c[1] + m[1]) and m[0] >= .55 * m[1] and barata and frenada:
-            estado = "optimo"
-        else:
-            estado = "vigilar" if m[0] >= .4 * m[1] else "esperar"
     resultados = num(info.get("earningsTimestampStart") or info.get("earningsTimestamp"), 1)
     chispa = cierres[-252::9]
     red = lambda v, d=4: None if v is None else round(v, d)
@@ -177,7 +199,7 @@ def analizar(ticker, info, cuentas, fechas, cierres, bpa=(), fuente=None):
         "perh": red(per_hist, 1), "per5": red(media5, 1), "pera": round(anos_per),
         "perr": [[str(f), round(p, 1)] for f, p in (min(pers, key=lambda x: x[1]), max(pers, key=lambda x: x[1]), pers[0], pers[-1])] + [len(todos) > len(pers)] if per_hist else None, "perq": red(percentil, 2), "fte": fuente, "obj": red(objetivo), "an": int(analistas),
         "f": str(fechas[-1]), "res": resultados and time.strftime("%Y-%m-%d", time.gmtime(resultados)),
-        "sp": [float(f"{x:.4g}") for x in chispa], "c": c, "m": m, "e": estado, "sc": calidad, "sm": momento,
+        "sp": [float(f"{x:.4g}") for x in chispa], "c": c, "m": m, "e": estado(c, m, momento), "sc": calidad, "sm": momento,
     }
 
 
@@ -420,8 +442,8 @@ def main():
     print("sin precios:", [t for t in tickers if t not in series])
     if len(empresas) < .6 * len(tickers):
         sys.exit(f"Solo {len(empresas)} de {len(tickers)}: se conservan los datos anteriores")
-    total = lambda e: (e["c"][0] + e["m"][0], (e["c"][0] + e["m"][0]) / max(1, e["c"][1] + e["m"][1]), e["c"][2] + e["m"][2])
-    empresas.sort(key=total, reverse=True)
+    print("ventas por sector:", {k: round(v, 3) for k, v in pon_sector(empresas).items()})
+    empresas.sort(key=orden_total, reverse=True)
     orden = [e["t"] for e in empresas if e["e"] == "optimo"] + [e["t"] for e in empresas if e["e"] != "optimo"]
     malas = contraste.dudosas(series, orden)
     for e in empresas:
