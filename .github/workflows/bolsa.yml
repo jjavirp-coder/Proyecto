@@ -52,4 +52,5 @@ jobs:
           FIREBASE_CUENTA: ${{ secrets.FIREBASE_CUENTA }}
           CORREO_USUARIO: ${{ secrets.CORREO_USUARIO }}
           CORREO_CLAVE: ${{ secrets.CORREO_CLAVE }}
+          CORREO_SERVIDOR: ${{ secrets.CORREO_SERVIDOR }}
         run: python bolsa/motor/avisos.py

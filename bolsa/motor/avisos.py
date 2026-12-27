@@ -1,7 +1,8 @@
 """Manda por correo los avisos que ha pedido cada persona: PER por debajo de su límite y entradas en «Momento óptimo».
 
-Secretos: FIREBASE_CUENTA (JSON de la cuenta de servicio), CORREO_USUARIO (una cuenta de Gmail) y
-CORREO_CLAVE (contraseña de aplicación de esa cuenta). Los registros son públicos: aquí no se imprime ningún correo.
+Secretos: FIREBASE_CUENTA (JSON de la cuenta de servicio), CORREO_USUARIO, CORREO_CLAVE
+(en Gmail, una contraseña de aplicación) y, si no es Gmail, CORREO_SERVIDOR (por ejemplo smtp.hostinger.com).
+Sin FIREBASE_CUENTA no hay usuarios: solo se avisa a CORREO_USUARIO de los momentos óptimos. Los registros son públicos: aquí no se imprime ningún correo.
 """
 import html, json, os, smtplib, sys
 from email.message import EmailMessage
@@ -67,7 +68,7 @@ def es(v, d=2):
     return f"{v:,.{d}f}".replace(",", " ").replace(".", ",").replace(" ", ".")
 
 
-def mensaje(de, para, optimas, pers=()):
+def mensaje(de, para, optimas, pers=(), solo=False):
     m = EmailMessage()
     m["From"], m["To"] = f"CuevasRadar <{de}>", para
     if len(pers) == 1:
@@ -83,25 +84,29 @@ def mensaje(de, para, optimas, pers=()):
     lim = lambda x: f"{pre(x)}, PER {es(x['per'], 1)}{med(x)}. Pediste aviso a {es(x['lim'], 1)}"
     pie = "Es un cálculo automático, no una recomendación personal de inversión. Un PER bajo o un momento óptimo no impiden que siga bajando."
     baja = "Para cambiar o quitar estos avisos, entra en Mi cuenta:"
+    if solo:
+        baja = "Para dejar de recibirlos, borra CORREO_CLAVE en los secretos de GitHub. La web:"
     grupos = [(t, xs, f) for t, xs, f in (("Han bajado al PER que pusiste:", pers, lim), ("Hoy entran en momento óptimo:", optimas, fac)) if xs]
     m.set_content("\n\n".join(t + "\n" + "\n".join(f"- {x['nom']} ({x['t']}): {f(x)}\n  {WEB}#/t/{x['t']}" for x in xs) for t, xs, f in grupos) + f"\n\n{pie}\n{baja} {WEB}#/cuenta\n")
     fila = lambda x, f: f'<tr><td style="padding:12px 0;border-top:1px solid #ddd"><a href="{WEB}#/t/{html.escape(x["t"])}" style="color:#4b2fc9;font-weight:bold">{html.escape(x["nom"])}</a> ({html.escape(x["t"])})<br>{f(x)}</td></tr>'
     cuerpo = "".join(f'<p style="margin-top:24px">{t}</p><table style="width:100%;border-collapse:collapse">{"".join(fila(x, f) for x in xs)}</table>' for t, xs, f in grupos)
-    m.add_alternative(f'<div style="font:16px/1.5 Arial,sans-serif;color:#1a1c33;max-width:560px">{cuerpo}<p style="font-size:13px;color:#555">{pie}<br>{baja} <a href="{WEB}#/cuenta">Mi cuenta</a>.</p></div>', subtype="html")
+    m.add_alternative(f'<div style="font:16px/1.5 Arial,sans-serif;color:#1a1c33;max-width:560px">{cuerpo}<p style="font-size:13px;color:#555">{pie}<br>{baja} <a href="{WEB}#/cuenta">{"CuevasRadar" if solo else "Mi cuenta"}</a>.</p></div>', subtype="html")
     return m
 
 
 def main():
     prueba = "--prueba" in sys.argv
     cuenta, de, clave = (os.environ.get(k, "").strip() for k in ("FIREBASE_CUENTA", "CORREO_USUARIO", "CORREO_CLAVE"))
-    falta = [n for n, v in (("FIREBASE_CUENTA", cuenta), ("CORREO_USUARIO", de), ("CORREO_CLAVE", clave)) if not v]
+    falta = [n for n, v in (("CORREO_USUARIO", de), ("CORREO_CLAVE", clave)) if not v]
     if falta:
         print("Avisos sin configurar. Faltan los secretos:", ", ".join(falta))
         sys.exit(1 if prueba else 0)
     todas = json.loads((Path(__file__).resolve().parent.parent / "datos/empresas.json").read_text())["empresas"]
-    empresas, nube = {x["t"]: x for x in todas}, Nube(json.loads(cuenta))
-    personas = nube.lista("usuarios", ["email", "verificado", "avisos", "fav", "per"])
-    enviados = nube.lista("enviados", ["per"])
+    empresas, personas, enviados, nube = {x["t"]: x for x in todas}, {}, {}, None
+    if cuenta:
+        nube = Nube(json.loads(cuenta))
+        personas = nube.lista("usuarios", ["email", "verificado", "avisos", "fav", "per"])
+        enviados = nube.lista("enviados", ["per"])
     envios, mal, bien = [], 0, 0  # (uid, correo, óptimas, por PER, estado nuevo)
     if prueba:
         print("usuarios registrados:", len(personas))
@@ -109,6 +114,8 @@ def main():
     else:
         f = Path(os.environ["ENTRADAS"])
         nuevas = json.loads(f.read_text()) if f.exists() else []
+        if not cuenta and nuevas:  # aún sin usuarios: solo se avisa al dueño, en su propio correo
+            envios = [(None, de, nuevas, [], None)]
         for uid, d in personas.items():
             if not d.get("email") or d.get("verificado") is not True:  # solo a correos confirmados
                 continue
@@ -122,11 +129,11 @@ def main():
     if not envios:
         print("Hoy no hay nada que avisar")
         return
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as s:
-        s.login(de, clave.replace(" ", ""))
+    with smtplib.SMTP_SSL(os.environ.get("CORREO_SERVIDOR", "").strip() or "smtp.gmail.com", 465, timeout=30) as s:
+        s.login(de, clave.replace(" ", "") if not os.environ.get("CORREO_SERVIDOR", "").strip() else clave)
         for uid, para, optimas, pers, queda in envios:
             try:
-                s.send_message(mensaje(de, para, optimas, pers))
+                s.send_message(mensaje(de, para, optimas, pers, solo=not cuenta))
                 bien += 1
                 if queda is not None:
                     nube.guarda_enviados(uid, queda)
