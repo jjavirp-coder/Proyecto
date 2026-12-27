@@ -116,9 +116,9 @@ async function calcula(ops) {
   const fx = await cambios(), precio = Object.fromEntries(await Promise.all(ts.map(async t => [t, await cierresDe(t)])));
   const pos = {}, serie = []; let comprado = 0, vendido = 0, i = 0;
   const aplica = o => {
-    const m = porT.get(o.t).mon, e = o.n * o.p * fx(m, o.f), q = pos[o.t] ||= { n: 0, coste: 0, real: 0, ult: o.p };
-    if (o.k === 'c') { q.n += o.n; q.coste += e; comprado += e; }
-    else { const c = q.n ? q.coste * Math.min(1, o.n / q.n) : 0; q.real += e - c; q.coste -= c; q.n = Math.max(0, q.n - o.n); if (q.n < 1e-9) q.n = q.coste = 0; vendido += e; }
+    const m = porT.get(o.t).mon, e = o.n * o.p * fx(m, o.f), q = pos[o.t] ||= { n: 0, coste: 0, propio: 0, real: 0, ult: o.p };
+    if (o.k === 'c') { q.n += o.n; q.coste += e; q.propio += o.n * o.p; comprado += e; }
+    else { const c = q.n ? q.coste * Math.min(1, o.n / q.n) : 0; q.real += e - c; q.coste -= c; q.propio *= q.n ? 1 - Math.min(1, o.n / q.n) : 0; q.n = Math.max(0, q.n - o.n); if (q.n < 1e-9) q.n = q.coste = q.propio = 0; vendido += e; }
     q.ult = o.p; q.fult = o.sf ? '' : o.f;
   };
   const vale = (t, f) => { const q = pos[t]; if (!q?.n) return 0; const p = f > q.fult ? ultimo(precio[t], f) ?? q.ult : q.ult; return q.n * p * fx(porT.get(t).mon, f); };
@@ -128,7 +128,7 @@ async function calcula(ops) {
     const v = ts.reduce((s, t) => s + vale(t, f), 0), g = v + vendido - comprado;
     serie.push({ f, v, g, r: comprado ? g / comprado : 0, neto: comprado - vendido });
   }
-  const f = fechas.at(-1), filas = ts.map(t => { const q = pos[t], v = vale(t, f); return { t, n: q.n, coste: q.coste, v, g: v - q.coste, r: q.coste ? v / q.coste - 1 : null, real: q.real }; }).sort((a, b) => b.v - a.v);
+  const f = fechas.at(-1), filas = ts.map(t => { const q = pos[t], v = vale(t, f); return { t, n: q.n, medio: q.n ? q.propio / q.n : null, coste: q.coste, v, g: v - q.coste, r: q.coste ? v / q.coste - 1 : null, real: q.real }; }).sort((a, b) => b.v - a.v);
   return { serie, filas, comprado, vendido, total: serie.at(-1) };
 }
 
@@ -180,7 +180,7 @@ ${Cuenta.fallo ? `<p class="aviso" role="alert">${esc(Cuenta.fallo)}</p>` : ''}
 <details id="alta" ${nueva || !ops.length ? 'open' : ''}><summary class="btn">Añadir compra o venta</summary><form id="fop" autocomplete="off">
 <fieldset><legend class="oculto">Tipo</legend><label><input type="radio" name="k" value="c" checked><span>Compra</span></label><label><input type="radio" name="k" value="v"><span>Venta</span></label></fieldset>
 <label class="ancha">Empresa<input name="t" list="lt" required placeholder="Escribe el nombre o el ticker" autocapitalize="off" value="${nueva ? esc(`${nueva.nom} (${nueva.t})`) : ''}"></label><datalist id="lt">${D.map(x => `<option value="${esc(`${x.nom} (${x.t})`)}">`).join('')}</datalist>
-<label><span class="et"><span id="qp">Precio de compra</span><span id="mon"></span></span><input name="p" inputmode="decimal" required placeholder="125,50"></label>
+<label><span class="et"><span id="qp">Precio medio de compra</span><span id="mon"></span></span><input name="p" inputmode="decimal" required placeholder="125,50"></label>
 <label><span class="et">Número de acciones</span><input name="n" inputmode="decimal" required placeholder="10"></label>
 <details class="ancha"><summary class="enl">Añadir la fecha (opcional)</summary><input name="f" type="date" min="2006-01-01" max="${hoyISO()}" aria-label="Fecha"><p class="nota">Con la fecha, la gráfica empieza ese día y usa el cambio de moneda de entonces. Sin ella, empieza hoy.</p></details><p class="aviso ancha" id="mal" role="alert" hidden></p>
 <button class="btn p ancha">Guardar</button></form></details>
@@ -222,7 +222,7 @@ ${u ? '<details style="margin-top:2.4rem"><summary class="btn">Borrar mi cuenta<
 function resumen(r, ops) {
   const T = r.total, fuera = [...new Set(ops.map(o => o.t).filter(t => !porT.has(t)))];
   $('#res').innerHTML = T ? `<dl class="cuatro"><div><dt>Valor hoy</dt><dd>${euro(T.v)}</dd></div><div><dt>Ganancia total</dt><dd class="${signo(T.g)}">${euro(T.g, 1)}</dd></div><div><dt>Rentabilidad</dt><dd class="${signo(T.g)}">${pct(T.r, 1)}</dd></div><div><dt>Comprado</dt><dd>${euro(r.comprado)}</dd></div></dl>
-<div class="gcar"></div><ul class="pos">${r.filas.map(q => { const x = porT.get(q.t); return `<li><a href="${url(q.t)}"><span><b>${esc(x.nom)}</b><small>${q.n ? `${nf(q.n, Number.isInteger(q.n) ? 0 : 4)} acciones${q.real ? ` · en ventas ${euro(q.real, 1)}` : ''}` : 'Vendida'}</small></span><span class="der">${q.n ? euro(q.v) : euro(q.real, 1)}<small class="${signo(q.n ? q.g : q.real)}">${q.n ? `${euro(q.g, 1)} (${pct(q.r, 1)})` : 'resultado de la venta'}</small></span></a></li>`; }).join('')}</ul>
+<div class="gcar"></div><ul class="pos">${r.filas.map(q => { const x = porT.get(q.t); return `<li><a href="${url(q.t)}"><span><b>${esc(x.nom)}</b><small>${q.n ? `${nf(q.n, Number.isInteger(q.n) ? 0 : 4)} acciones<br>Compra media ${esc(dinero(q.medio, x.mon))} · hoy ${esc(dinero(x.p, x.mon))}${q.real ? `<br>Ganado en ventas ${euro(q.real, 1)}` : ''}` : 'Vendida'}</small></span><span class="der">${q.n ? euro(q.v) : euro(q.real, 1)}<small class="${signo(q.n ? q.g : q.real)}">${q.n ? `${euro(q.g, 1)} (${pct(q.r, 1)})` : 'resultado de la venta'}</small></span></a></li>`; }).join('')}</ul>
 <p class="nota">En euros${ops.some(o => o.sf && porT.get(o.t)?.mon !== 'EUR') ? '. En las compras sin fecha se usa el cambio de moneda del día en que las apuntaste' : ', al cambio de cada día'}. La rentabilidad es lo ganado, incluidas las ventas, entre todo lo comprado. No cuenta dividendos ni comisiones.</p>` : '';
   if (fuera.length) $('#res').insertAdjacentHTML('beforeend', `<p class="aviso">Sin precio en la web, no entran en el cálculo: ${esc(fuera.join(', '))}.</p>`);
   if (!T) return;
@@ -235,8 +235,8 @@ function formulario(ops) {
   const cual = () => { const v = c.t.value.trim(), m = v.match(/\(([^()]+)\)$/); return porT.get((m ? m[1] : v).toUpperCase()) || (v.length > 2 ? encuentra(v)[0] : null); };
   const pon = async () => {
     const x = cual(), f = c.f.value, k = ++vez; cierre = null;
-    $('#qp').textContent = c.k.value === 'c' ? 'Precio de compra' : 'Precio de venta';
-    $('#mon').textContent = x ? ` (${x.mon === 'GBp' ? 'peniques' : { EUR: '€', USD: '$' }[x.mon] || x.mon})` : '';
+    $('#qp').textContent = c.k.value === 'c' ? 'Precio medio de compra' : 'Precio de venta';
+    $('#mon').textContent = x ? `, en ${{ EUR: 'euros', USD: 'dólares', GBp: 'peniques', CAD: 'dólares canadienses', CHF: 'francos suizos', DKK: 'coronas danesas', SEK: 'coronas suecas' }[x.mon] || x.mon}` : '';
     if (x && f) try { const p = ultimo(await cierresDe(x.t), f); if (k === vez) { cierre = p; if (p && !c.p.value) c.p.value = String(p).replace('.', ','); } } catch {}
   };
   c.t.onchange = () => { const x = cual(); if (x) c.t.value = `${x.nom} (${x.t})`; pon(); };
