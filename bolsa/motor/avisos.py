@@ -68,6 +68,53 @@ def es(v, d=2):
     return f"{v:,.{d}f}".replace(",", " ").replace(".", ",").replace(" ", ".")
 
 
+NEON = "background-color:#9d6bff;background-image:linear-gradient(100deg,#29e0ff,#9d6bff 55%,#ff4fb8)"
+LETRA = "font-family:Poppins,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+
+
+def tarjeta(x, precio):
+    """Una empresa. Todo con tablas y estilos en línea, que es lo que entienden los correos."""
+    si, de = x["c"][0] + x["m"][0], x["c"][1] + x["m"][1]
+    tono = lambda i: "#%02x%02x%02x" % tuple(round(a + (b - a) * f) for a, b, f in (  # de cian a violeta y a rosa
+        lambda t: zip((41, 224, 255), (157, 107, 255), (t * 2,) * 3) if t < .5 else zip((157, 107, 255), (255, 79, 184), (t * 2 - 1,) * 3))(i / max(1, de - 1)))
+    barra = "".join(f'<td height="8" bgcolor="{tono(i) if i < si else "#30376f"}" style="height:8px;font-size:0;line-height:0;border-radius:4px">&nbsp;</td>' + ('<td width="3" style="font-size:0">&nbsp;</td>' if i < de - 1 else "") for i in range(de))
+    dato = lambda t, v, c="#f1f3ff": f'<td valign="top" style="padding:14px 8px 0 0;font-size:12px;line-height:1.4;color:#a9b1dc">{t}<br><b style="font-size:17px;color:{c}">{v}</b></td>'
+    datos = [dato("Precio", html.escape(precio))]
+    if x.get("per"):
+        datos.append(dato("PER hoy", es(x["per"], 1), "#1ff0b5"))
+    if x.get("lim"):
+        datos.append(dato("Tu aviso", es(x["lim"], 1)))
+    if x.get("perh"):
+        datos.append(dato("Su mediana", es(x["perh"], 1)))
+    chapa = "Llega a tu PER" if x.get("lim") else "Momento óptimo"
+    return f'''<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px"><tr><td style="{NEON};border-radius:18px;padding:1px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0f1230" style="background-color:#0f1230;background-image:linear-gradient(150deg,#171b42,#0f1230 60%);border-radius:17px"><tr><td style="padding:20px;{LETRA};color:#f1f3ff">
+<span style="font-size:12px;font-weight:700;color:#1ff0b5">&#9679; {chapa}</span>
+<div style="margin-top:6px;font-size:20px;line-height:1.25;font-weight:700;color:#f1f3ff">{html.escape(x["nom"])}</div>
+<div style="font-size:14px;color:#a9b1dc">{html.escape(x["t"])}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>{"".join(datos)}</tr></table>
+<div style="margin:16px 0 7px;font-size:13px;color:#a9b1dc">Cumple <b style="color:#f1f3ff">{si} de {de}</b> factores</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed"><tr>{barra}</tr></table>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:18px"><tr><td style="{NEON};border-radius:12px"><a href="{WEB}#/t/{html.escape(x["t"])}" style="display:inline-block;padding:12px 22px;font-size:15px;font-weight:700;color:#070816;text-decoration:none">Ver su ficha</a></td></tr></table>
+</td></tr></table></td></tr></table>'''
+
+
+def vistoso(titulo, optimas, pers, pre, pie, baja, enlace):
+    """El correo con la estética de la web: fondo noche, degradado neón y una tarjeta por empresa."""
+    bloque = lambda t, xs: (f'<div style="margin:28px 0 14px;{LETRA};font-size:18px;font-weight:700;color:#f1f3ff">{t}</div>' + "".join(tarjeta(x, pre(x)) for x in xs)) if xs else ""
+    return f'''<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><style>:root{{color-scheme:dark}}</style></head>
+<body style="margin:0;padding:0;background-color:#070816" bgcolor="#070816">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#070816" style="background-color:#070816;background-image:linear-gradient(200deg,#2a1260,#070816 45%,#0a2238)"><tr><td align="center" style="padding:24px 14px 32px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px"><tr><td>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td><img src="{WEB}icono.png" width="44" height="44" alt="" style="display:block;border-radius:12px"></td><td style="padding-left:12px;{LETRA};font-size:19px;font-weight:600;color:#f1f3ff">Cuevas<b style="color:#29e0ff">Radar</b></td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px"><tr><td bgcolor="#3b1d8f" style="background-color:#3b1d8f;background-image:linear-gradient(120deg,#0b5a80,#4a24a8 55%,#9c1f70);border-radius:22px;padding:30px 24px;{LETRA};color:#ffffff">
+<div style="font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.5px;color:#ffffff">{html.escape(titulo)}</div>
+<div style="margin-top:12px;font-size:15px;line-height:1.5;color:#e9e6ff">{"Ya está en el PER que marcaste." if len(pers) == 1 else "Ya están en el PER que marcaste." if pers else "Buen negocio y precio razonable, según los factores de la web."}</div></td></tr></table>
+{bloque("Han bajado al PER que pusiste", pers)}{bloque("Hoy entran en momento óptimo", optimas)}
+<div style="margin-top:12px;padding-top:18px;border-top:1px solid #272d63;{LETRA};font-size:13px;line-height:1.55;color:#a9b1dc">{pie}<br><br>{baja} <a href="{WEB}#/cuenta" style="color:#29e0ff">{enlace}</a>.</div>
+</td></tr></table></td></tr></table></body></html>'''
+
+
 def mensaje(de, para, optimas, pers=(), solo=False):
     m = EmailMessage()
     m["From"], m["To"] = f"CuevasRadar <{de}>", para
@@ -88,9 +135,7 @@ def mensaje(de, para, optimas, pers=(), solo=False):
         baja = "Para dejar de recibirlos, borra CORREO_CLAVE en los secretos de GitHub. La web:"
     grupos = [(t, xs, f) for t, xs, f in (("Han bajado al PER que pusiste:", pers, lim), ("Hoy entran en momento óptimo:", optimas, fac)) if xs]
     m.set_content("\n\n".join(t + "\n" + "\n".join(f"- {x['nom']} ({x['t']}): {f(x)}\n  {WEB}#/t/{x['t']}" for x in xs) for t, xs, f in grupos) + f"\n\n{pie}\n{baja} {WEB}#/cuenta\n")
-    fila = lambda x, f: f'<tr><td style="padding:12px 0;border-top:1px solid #ddd"><a href="{WEB}#/t/{html.escape(x["t"])}" style="color:#4b2fc9;font-weight:bold">{html.escape(x["nom"])}</a> ({html.escape(x["t"])})<br>{f(x)}</td></tr>'
-    cuerpo = "".join(f'<p style="margin-top:24px">{t}</p><table style="width:100%;border-collapse:collapse">{"".join(fila(x, f) for x in xs)}</table>' for t, xs, f in grupos)
-    m.add_alternative(f'<div style="font:16px/1.5 Arial,sans-serif;color:#1a1c33;max-width:560px">{cuerpo}<p style="font-size:13px;color:#555">{pie}<br>{baja} <a href="{WEB}#/cuenta">{"CuevasRadar" if solo else "Mi cuenta"}</a>.</p></div>', subtype="html")
+    m.add_alternative(vistoso(asunto, optimas, pers, pre, pie, baja if solo else "Para cambiar o quitar estos avisos, entra en", "CuevasRadar" if solo else "Mi cuenta"), subtype="html")
     return m
 
 
