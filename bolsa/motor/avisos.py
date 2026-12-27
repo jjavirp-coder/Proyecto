@@ -4,7 +4,7 @@ Secretos: FIREBASE_CUENTA (JSON de la cuenta de servicio), CORREO_USUARIO, CORRE
 (en Gmail, una contraseña de aplicación) y, si no es Gmail, CORREO_SERVIDOR (por ejemplo smtp.hostinger.com).
 Sin FIREBASE_CUENTA no hay usuarios: solo se avisa a CORREO_USUARIO de los momentos óptimos. Los registros son públicos: aquí no se imprime ningún correo.
 """
-import html, json, os, smtplib, sys, time
+import html, json, os, smtplib, ssl, sys, time
 from email.message import EmailMessage
 from pathlib import Path
 
@@ -95,22 +95,28 @@ def mensaje(de, para, optimas, pers=(), solo=False):
 
 
 def conecta(de, clave, servidor):
-    """Entra en el correo. Si el servidor corta, lo intenta tres veces. Explica el fallo sin enseñar las claves."""
+    """Entra en el correo. Si el servidor corta, lo intenta varias veces. Explica el fallo sin enseñar las claves."""
     if not servidor:  # Gmail: la contraseña de aplicación son 16 letras y Google la enseña con espacios
         clave = "".join(clave.split())
         if not (len(clave) == 16 and clave.isascii() and clave.isalpha()):
             sys.exit("CORREO_CLAVE no parece una contraseña de aplicación de Google: deben ser 16 letras")
+        if not de.lower().endswith("@gmail.com"):
+            print("Ojo: CORREO_USUARIO no termina en @gmail.com")
         if not (de.isascii() and de.count("@") == 1 and len(de.split()) == 1):
             sys.exit("CORREO_USUARIO no parece una dirección de correo")
-    for i in range(3):
+    for i, puerto in enumerate((465, 587, 465, 587)):  # las dos entradas habituales
         try:
-            s = smtplib.SMTP_SSL(servidor or "smtp.gmail.com", 465, timeout=30)
+            if puerto == 465:
+                s = smtplib.SMTP_SSL(servidor or "smtp.gmail.com", 465, timeout=30)
+            else:
+                s = smtplib.SMTP(servidor or "smtp.gmail.com", 587, timeout=30)
+                s.starttls(context=ssl.create_default_context())
             s.login(de, clave)
             return s
         except smtplib.SMTPAuthenticationError as ex:
-            sys.exit(f"El correo rechaza el usuario o la contraseña (código {ex.smtp_code})")
+            sys.exit(f"El correo rechaza el usuario o la contraseña (código {ex.smtp_code}, puerto {puerto})")
         except (smtplib.SMTPServerDisconnected, OSError) as ex:
-            print("El servidor de correo ha cortado:", type(ex).__name__)
+            print("El servidor de correo ha cortado:", puerto, type(ex).__name__)
             time.sleep(10 * (i + 1))
     sys.exit("No se ha podido entrar en el correo")
 
