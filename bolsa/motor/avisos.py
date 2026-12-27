@@ -4,7 +4,7 @@ Secretos: FIREBASE_CUENTA (JSON de la cuenta de servicio), CORREO_USUARIO, CORRE
 (en Gmail, una contraseña de aplicación) y, si no es Gmail, CORREO_SERVIDOR (por ejemplo smtp.hostinger.com).
 Sin FIREBASE_CUENTA no hay usuarios: solo se avisa a CORREO_USUARIO de los momentos óptimos. Los registros son públicos: aquí no se imprime ningún correo.
 """
-import html, json, os, smtplib, sys
+import html, json, os, smtplib, sys, time
 from email.message import EmailMessage
 from pathlib import Path
 
@@ -94,6 +94,27 @@ def mensaje(de, para, optimas, pers=(), solo=False):
     return m
 
 
+def conecta(de, clave, servidor):
+    """Entra en el correo. Si el servidor corta, lo intenta tres veces. Explica el fallo sin enseñar las claves."""
+    if not servidor:  # Gmail: la contraseña de aplicación son 16 letras y Google la enseña con espacios
+        clave = "".join(clave.split())
+        if not (len(clave) == 16 and clave.isascii() and clave.isalpha()):
+            sys.exit("CORREO_CLAVE no parece una contraseña de aplicación de Google: deben ser 16 letras")
+        if not (de.isascii() and de.count("@") == 1 and len(de.split()) == 1):
+            sys.exit("CORREO_USUARIO no parece una dirección de correo")
+    for i in range(3):
+        try:
+            s = smtplib.SMTP_SSL(servidor or "smtp.gmail.com", 465, timeout=30)
+            s.login(de, clave)
+            return s
+        except smtplib.SMTPAuthenticationError as ex:
+            sys.exit(f"El correo rechaza el usuario o la contraseña (código {ex.smtp_code})")
+        except (smtplib.SMTPServerDisconnected, OSError) as ex:
+            print("El servidor de correo ha cortado:", type(ex).__name__)
+            time.sleep(10 * (i + 1))
+    sys.exit("No se ha podido entrar en el correo")
+
+
 def main():
     prueba = "--prueba" in sys.argv
     cuenta, de, clave = (os.environ.get(k, "").strip() for k in ("FIREBASE_CUENTA", "CORREO_USUARIO", "CORREO_CLAVE"))
@@ -129,8 +150,7 @@ def main():
     if not envios:
         print("Hoy no hay nada que avisar")
         return
-    with smtplib.SMTP_SSL(os.environ.get("CORREO_SERVIDOR", "").strip() or "smtp.gmail.com", 465, timeout=30) as s:
-        s.login(de, clave.replace(" ", "") if not os.environ.get("CORREO_SERVIDOR", "").strip() else clave)
+    with conecta(de, clave, os.environ.get("CORREO_SERVIDOR", "").strip()) as s:
         for uid, para, optimas, pers, queda in envios:
             try:
                 s.send_message(mensaje(de, para, optimas, pers, solo=not cuenta))
