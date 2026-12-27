@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-import contraste, per as mper, sec
+import compartir, contraste, per as mper, sec
 from base import Base, CONCEPTOS
 
 RAIZ = Path(__file__).resolve().parent
@@ -459,6 +459,10 @@ def main():
     tab = tab[(tab.index >= desde) | (tab.index.dayofweek == 4)]  # antes, solo los viernes
     (DATOS / "fx.txt").write_text("fecha," + ",".join(tab.columns) + "\n" + "".join(f"{d:%Y%m%d}," + ",".join(f"{v:.5g}" for v in r) + "\n" for d, r in zip(tab.index, tab.values)))
     (DATOS / "empresas.json").write_text(js({"fecha": ahora.isoformat(timespec="minutes"), "indices": indices, "empresas": empresas}))
+    try:
+        compartir.escribe(empresas, DATOS.parent)
+    except Exception as ex:  # que un fallo aquí no deje la web sin datos
+        print("páginas para compartir: error", type(ex).__name__, ex)
     print("guardadas:", len(empresas), {k: sum(e["e"] == k for e in empresas) for k in ("optimo", "vigilar", "esperar", "no", "sin")})
     # Vigilancia: nuestro PER frente al que da Yahoo.
     print("PER que se separa:", [(e["t"], e["per"], e["pery"]) for e in empresas if e["per"] and e["pery"] and not .6 <= e["per"] / e["pery"] <= 1.7])

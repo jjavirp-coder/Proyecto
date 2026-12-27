@@ -252,7 +252,7 @@ function formulario(ops) {
     if (k === 'v' && n > hay + 1e-9) return di(`${sf ? 'Solo' : 'En esa fecha solo'} tienes ${hay.toLocaleString('es-ES', { maximumFractionDigits: 4 })} acciones de ${x.nom} para vender.`);
     if (cierre && (p / cierre > 1.6 || p / cierre < .6) && !confirm(`Ese día cerró a ${dinero(cierre, x.mon)}, muy lejos de lo que has puesto. Si después dividió sus acciones (split), usa el precio y el número de acciones de ahora. ¿Guardar igualmente?`)) return;
     Cuenta.pon('ops', [...ops, { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), t: x.t, k, f, n, p, ...(sf && { sf: true }) }]);
-    if (location.hash !== '#/cuenta') location.hash = '#/cuenta'; else ruta();
+    if (actual() !== '#/cuenta') location.hash = '#/cuenta'; else ruta();
   };
   pon();
 }

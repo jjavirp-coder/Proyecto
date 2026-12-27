@@ -43,6 +43,11 @@ const lee = (k, x) => { try { return JSON.parse(localStorage.getItem('bolsa-' + 
 const guarda = (k, v) => { memoria[k] = v; try { localStorage.setItem('bolsa-' + k, JSON.stringify(v)); } catch {} };
 const favs = () => lee('fav', []);
 
+// La dirección visible de cada empresa es t/TICKER/, para que al pasarla se vea cuál es (la página la crea compartir.py).
+const RAIZ = new URL('.', location.href.split('#')[0]).href;
+document.querySelectorAll('link[rel*=icon]').forEach(l => { l.href = l.href; }); // fija la dirección completa antes de cambiarla
+const enlace = t => `${RAIZ}t/${encodeURIComponent(t)}/`;
+const actual = () => { if (location.hash) return location.hash; const m = location.href.startsWith(RAIZ + 't/') && location.pathname.match(/\/t\/([^/]+)\/$/); return m ? '#/t/' + m[1] : '#/'; };
 const url = t => '#/t/' + encodeURIComponent(t);
 const st = e => `<span class="st ${e}">${ESTADO[e][0]}</span>`;
 const si = x => x.c[0] + x.m[0], de = x => x.c[1] + x.m[1];
@@ -107,7 +112,7 @@ function senales(tit, n, ss) {
   }).join('')}</ul></section>`;
 }
 
-const pideTxt = r => fetch(r).then(q => { if (!q.ok) throw q.status; return q.text(); });
+const pideTxt = r => fetch(RAIZ + r).then(q => { if (!q.ok) throw q.status; return q.text(); });
 const velas = s => s.trim().split('\n').map(l => { const [d, o, h, w, c, v] = l.split(','); return { t: Date.UTC(+d.slice(0, 4), d.slice(4, 6) - 1, +d.slice(6)), o: +o, h: +h, l: +w, c: +c, v: +v }; });
 const RANGO = { '1M': ['d', 21], '6M': ['d', 126], '1A': ['d', 252], '2A': ['d', 504], '5A': ['s', 261], '10A': ['s', 522], 'Máx': ['m', 0] };
 const CAPA = [['ma20', 'Media 20', '#ffd447'], ['ma50', 'Media 50', '#29e0ff'], ['ma200', 'Media 200', '#c77dff'], ['bol', 'Bollinger', '#7f8cff'], ['vol', 'Volumen', '#1ff0b5'], ['rsi', 'RSI', '#c77dff'], ['macd', 'MACD', '#29e0ff'], ['per', 'PER', '#ff9d5c']];
@@ -124,7 +129,7 @@ function montaGrafico(x) {
   const g = G; g.lineas = lee(claveL, []); g.pon({ ...op, mediana: x.perh });
   caja.querySelector('select').value = op.tipo;
   const cache = {}; let int, bpa;
-  const carga = i => cache[i] ||= Promise.all([pideTxt(`datos/${i}/${encodeURIComponent(x.t)}.txt`), bpa ||= fetch(`datos/e/${encodeURIComponent(x.t)}.json`).then(r => r.json()).catch(() => [])]).then(([t, e]) => {
+  const carga = i => cache[i] ||= Promise.all([pideTxt(`datos/${i}/${encodeURIComponent(x.t)}.txt`), bpa ||= fetch(`${RAIZ}datos/e/${encodeURIComponent(x.t)}.json`).then(r => r.json()).catch(() => [])]).then(([t, e]) => {
     const f = e.map(a => [Date.parse(a[0]), a[1]]); let j = -1;
     return velas(t).map(v => { while (j + 1 < f.length && f[j + 1][0] <= v.t) j++; const p = j >= 0 && f[j][1] > 0 && v.t - f[j][0] < 420 * 864e5 ? v.c / f[j][1] : null; return { ...v, per: p && p < 150 ? p : null }; });
   }).catch(e => { delete cache[i]; throw e; });
@@ -159,8 +164,8 @@ function bloquePer(x) {
 }
 function pintaAnos(x) {
   if (!x.perh || !x.per) return;
-  fetch(`datos/a/${encodeURIComponent(x.t)}.json`).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(a => {
-    const c = $('#anos'); if (!c || location.hash !== url(x.t) || !a.length) return;
+  fetch(`${RAIZ}datos/a/${encodeURIComponent(x.t)}.json`).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(a => {
+    const c = $('#anos'); if (!c || actual() !== url(x.t) || !a.length) return;
     const lo = Math.min(...a.map(v => v[1])), hi = Math.max(...a.map(v => v[3])), p = v => (v - lo) / (hi - lo || 1) * 100;
     c.innerHTML = `<table><caption>PER de cada año</caption><thead><tr><th scope="col">Año</th><th scope="col">Mín.</th><th scope="col">Media</th><th scope="col">Máx.</th><th scope="col"><span class="oculto">Rango</span></th></tr></thead><tbody>${a.reverse().map(([y, m, d, M]) => `<tr><th scope="row">${y}</th><td>${nf(m, 1)}</td><td><b>${nf(d, 1)}</b></td><td>${nf(M, 1)}</td><td><span class="ran" aria-hidden="true"><i style="left:${p(m)}%;right:${100 - p(M)}%"></i><u style="left:${p(d)}%"></u></span></td></tr>`).join('')}</tbody></table>`;
   }).catch(() => {});
@@ -176,7 +181,7 @@ function ficha(t) {
 <p class="nota">Cierre del ${new Date(x.f).toLocaleDateString('es-ES')}${x.res && x.res >= new Date().toISOString().slice(0, 10) ? ` · Próximos resultados: ${new Date(x.res).toLocaleDateString('es-ES')}` : ''}</p>
 <div class="vered ${x.e}"><strong>${ESTADO[x.e][0]}</strong><p>${x.dud ? 'El precio no coincide con otras fuentes: en revisión.' : x.viejo ? 'No llegan datos nuevos: se enseña lo último guardado y no se recomienda hasta que se actualice.' : ESTADO[x.e][1]}</p></div>
 <div id="graf" class="graf"></div>
-<p style="margin-top:.9rem"><button class="btn" id="fav" aria-pressed="${fav}">${fav ? '★ Siguiendo' : '☆ Seguir'}</button> <a class="btn" href="#/cuenta?t=${encodeURIComponent(x.t)}">Añadir a mi cartera</a></p><div id="lper">${fav ? campoPer(x) : ''}</div>
+<p style="margin-top:.9rem"><button class="btn" id="fav" aria-pressed="${fav}">${fav ? '★ Siguiendo' : '☆ Seguir'}</button> <a class="btn" href="#/cuenta?t=${encodeURIComponent(x.t)}">Añadir a mi cartera</a> <button class="btn" id="pasa">Compartir</button></p><div id="lper">${fav ? campoPer(x) : ''}</div>
 ${bloquePer(x)}
 <div class="dos">${senales('Negocio', x.c, x.sc)}${senales('Precio', x.m, x.sm)}</div>
 <h2>Datos clave</h2><dl>${[['Capitalización', grande(x.cap, x.mon)], ['PER', veces(x.per)], ['PER medio de 5 años', veces(x.per5)], ['PER previsto', veces(x.perf)], ['Precio objetivo', dinero(x.obj, x.mon)], ['Analistas', x.an || '–'], ['Máximo anual', dinero(x.max, x.mon)], ['Mínimo anual', dinero(x.min, x.mon)]].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
@@ -184,6 +189,11 @@ ${pares.length ? `<h2>Las que más cumplen en su sector</h2>${reja(pares)}` : ''
   $('#fav').onclick = e => {
     const on = !favs().includes(x.t); sigue(x.t, on);
     e.target.setAttribute('aria-pressed', on); e.target.textContent = on ? '★ Siguiendo' : '☆ Seguir'; $('#lper').innerHTML = on ? campoPer(x) : '';
+  };
+  $('#pasa').onclick = async e => {
+    const b = e.currentTarget;
+    try { if (navigator.share) return await navigator.share({ title: `${x.t} · ${x.nom}`, url: enlace(x.t) }); await navigator.clipboard.writeText(enlace(x.t)); b.textContent = 'Enlace copiado'; }
+    catch (err) { if (err.name !== 'AbortError') prompt('Copia este enlace:', enlace(x.t)); }
   };
   montaGrafico(x); pintaAnos(x);
 }
@@ -224,7 +234,8 @@ function metodo() {
 }
 
 function ruta(ev) {
-  const [r, q] = location.hash.slice(2).split('?');
+  const h = actual(), [r, q] = h.slice(2).split('?'), tk = r.startsWith('t/') && decodeURIComponent(r.slice(2)).toUpperCase();
+  history.replaceState(history.state, '', tk && porT.has(tk) ? enlace(tk) : RAIZ + (h === '#/' ? '' : h));
   G?.destruye(); G = null;
   document.title = 'CuevasRadar: buenas empresas en buen momento';
   document.querySelectorAll('nav a').forEach(a => a.hash === '#/' + r || (!r && a.hash === '#/') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
@@ -261,8 +272,10 @@ S.onclick = e => { const li = e.target.closest('[data-i]'); if (li) ve(res[li.da
 Q.onblur = cierra;
 $('.busca').onsubmit = e => { e.preventDefault(); busca(); const x = res[Math.max(sel, 0)]; if (Q.value.trim() && x) ve(x.t); };
 
-fetch('datos/empresas.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(j => {
+fetch(RAIZ + 'datos/empresas.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(j => {
   D = j.empresas; IND = j.indices || []; porT = new Map(D.map(x => [x.t, x]));
   $('#fecha').textContent = 'Datos actualizados el ' + new Date(j.fecha).toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' }) + '.';
-  addEventListener('hashchange', ruta); ruta(); Cuenta.arranca();
+  let vista;
+  const cambia = e => { if (location.href !== vista) { ruta(e); vista = location.href; } };
+  addEventListener('hashchange', cambia); addEventListener('popstate', cambia); ruta(); vista = location.href; Cuenta.arranca();
 }).catch(e => { console.error(e); V.innerHTML = '<h1>No se han podido cargar los datos</h1><p class="lead">Recarga la página en un momento.</p>'; });
