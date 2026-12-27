@@ -130,10 +130,10 @@ details{margin-top:1rem}summary{list-style:none;width:max-content;cursor:pointer
 #fop{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-top:1rem;max-width:34rem}
 #fop .ancha,#fop fieldset{grid-column:1/-1}#fop>label{font-size:.9rem;color:var(--suave);min-width:0}
 #fop input:not([type=radio]){font:inherit;font-size:1rem;color:var(--tinta);background:var(--papel);border:1px solid var(--linea);border-radius:12px;padding:.6rem .85rem;width:100%;min-width:0;min-height:46px;display:block;margin-top:.25rem;-webkit-appearance:none;appearance:none}
-#fop fieldset{border:0;padding:0;display:flex;gap:.6rem}#fop fieldset label{flex:1}
-#fop fieldset input{position:absolute;opacity:0}#fop fieldset span{display:grid;place-items:center;min-height:46px;border:1px solid var(--linea);border-radius:12px;color:var(--suave);cursor:pointer}
-#fop fieldset input:checked+span{border-color:var(--cian);background:var(--papel2);color:var(--tinta)}#fop fieldset input:focus-visible+span{outline:2px solid var(--cian);outline-offset:3px}
-.avi select{max-width:24rem;display:block;margin:.4rem 0 .6rem}
+:is(#fop,.avi) fieldset{border:0;padding:0;display:flex;gap:.6rem}:is(#fop,.avi) fieldset label{flex:1}
+:is(#fop,.avi) fieldset input{position:absolute;opacity:0}:is(#fop,.avi) fieldset span{text-align:center;display:grid;place-items:center;min-height:46px;border:1px solid var(--linea);border-radius:12px;color:var(--suave);cursor:pointer}
+:is(#fop,.avi) fieldset input:checked+span{border-color:var(--cian);background:var(--papel2);color:var(--tinta)}:is(#fop,.avi) fieldset input:focus-visible+span{outline:2px solid var(--cian);outline-offset:3px}
+.avi{margin-top:1.2rem;background:var(--papel);border:1px solid var(--linea);border-radius:18px;padding:1rem 1.1rem}.avi h3{font-size:1.05rem;margin-bottom:.7rem}.avi .nota{margin-top:.5rem}.avi fieldset{margin-bottom:.8rem}
 .gcar .cur[hidden]{display:none}.lect b{white-space:nowrap}
 .pos a>span:first-child{flex:1}.pos .der{flex:none}
 #fses,#fbor{display:grid;gap:.8rem;width:100%;max-width:24rem;margin-top:.4rem}

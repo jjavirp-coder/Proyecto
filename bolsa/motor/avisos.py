@@ -1,4 +1,5 @@
-"""Manda por correo los avisos que ha pedido cada persona: PER por debajo de su límite y entradas en «Momento óptimo».
+"""Manda por correo los avisos que ha pedido cada persona: «fav», sus favoritas; «todas», cualquier empresa;
+vacío, ninguno. Avisa de entradas en «Momento óptimo» y, en las favoritas, de PER por debajo del límite que haya puesto.
 
 Secretos: FIREBASE_CUENTA (JSON de la cuenta de servicio), CORREO_USUARIO, CORREO_CLAVE
 (en Gmail, una contraseña de aplicación) y, si no es Gmail, CORREO_SERVIDOR (por ejemplo smtp.hostinger.com).
@@ -192,6 +193,8 @@ def main():
             if not d.get("email") or d.get("verificado") is not True:  # solo a correos confirmados
                 continue
             a, sigue, antes = d.get("avisos"), set(d.get("fav") or []), enviados.get(uid, {}).get("per") or {}
+            if a not in ("fav", "todas"):  # no quiere ningún correo
+                continue
             optimas = [x for x in nuevas if a == "todas" or (a == "fav" and x["t"] in sigue)]
             pers, queda = por_per({t: v for t, v in (d.get("per") or {}).items() if isinstance(v, float) and v > 0}, antes, empresas)
             if optimas or pers:

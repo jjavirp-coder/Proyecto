@@ -2,7 +2,7 @@
 // Cuenta, cartera y avisos. Sin sesión todo queda en el navegador; con sesión, en Firestore.
 const Cuenta = (() => {
   const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
-  let u = null, fb = null, corta = null, estado = window.FIREBASE ? 'cargando' : 'apagada', fallo = '', nota = '', jefe = false;
+  let u = null, fb = null, corta = null, estado = window.FIREBASE ? 'cargando' : 'apagada', fallo = '', nota = '', jefe = false, bien = false, leido = false; // leido: ya se sabe qué hay en la cuenta, así que se puede escribir sin pisarla
   // Huella del correo del administrador. Solo decide si se enseña el enlace: quien da el permiso de verdad son las reglas de Firestore.
   const JEFE = 'a4777224d4bcf6beeb00032fee6b73957af403cffcdbc5a014495c5ce7524eb5';
   const esJefe = async c => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode((c || '').toLowerCase())))].map(b => b.toString(16).padStart(2, '0')).join('') === JEFE;
@@ -11,7 +11,7 @@ const Cuenta = (() => {
   const huella = d => JSON.stringify([d.fav || [], Object.entries(d.per || {}).sort(), (d.ops || []).map(o => o.id), d.avisos || '']);
   const pinta = () => { if (/^#\/(cuenta|favoritas|admin)/.test(location.hash)) ruta(); };
   const doc = () => fb.doc(fb.db, 'usuarios', u.uid);
-  const sube = () => fb.setDoc(doc(), { email: u.email, verificado: u.emailVerified, ...datos() }).then(() => { fallo = ''; }).catch(e => { console.error(e); fallo = 'No se ha podido guardar en tu cuenta. Comprueba la conexión y vuelve a intentarlo.'; pinta(); });
+  const sube = () => fb.setDoc(doc(), { email: u.email, verificado: u.emailVerified, ...datos() }).then(() => { fallo = ''; bien = true; }).catch(e => { console.error(e); fallo = 'No se ha podido guardar en tu cuenta. Comprueba la conexión y vuelve a intentarlo.'; pinta(); });
   const ERR = {
     'auth/email-already-in-use': 'Ya hay una cuenta con ese correo. Prueba a entrar.', 'auth/invalid-email': 'Ese correo no es válido.',
     'auth/weak-password': 'Usa una contraseña de 8 caracteres o más.', 'auth/password-does-not-meet-requirements': 'Usa una contraseña más larga, con letras y números.',
@@ -30,18 +30,18 @@ const Cuenta = (() => {
       fb = { ...b, ...c, auth: b.getAuth(app), db: c.getFirestore(app) };
       fb.auth.languageCode = 'es';
       b.onAuthStateChanged(fb.auth, async x => {
-        corta?.(); corta = null; jefe = !!x && await esJefe(x.email).catch(() => false); u = x; estado = x ? 'dentro' : 'fuera'; fallo = '';
+        corta?.(); corta = null; jefe = !!x && await esJefe(x.email).catch(() => false); u = x; estado = x ? 'dentro' : 'fuera'; fallo = ''; bien = leido = false;
         if (x) {
           try {
-            const s = await fb.getDoc(doc()), d = s.exists() ? s.data() : null, m = datos();
+            const s = await fb.getDoc(doc()), d = s.exists() ? s.data() : null, m = datos(); leido = true;
             // La primera vez en este dispositivo se junta lo que hubiera; después manda la cuenta.
             if (lee('uid', '') !== x.uid) {
               const ids = new Set((d?.ops || []).map(o => o.id));
-              local({ fav: [...new Set([...(d?.fav || []), ...m.fav])], per: { ...m.per, ...d?.per }, ops: [...(d?.ops || []), ...m.ops.filter(o => !ids.has(o.id))], avisos: d?.avisos || '' });
+              local({ fav: [...new Set([...(d?.fav || []), ...m.fav])], per: { ...m.per, ...d?.per }, ops: [...(d?.ops || []), ...m.ops.filter(o => !ids.has(o.id))], avisos: d ? d.avisos || '' : 'fav' });
               guarda('uid', x.uid); await sube();
-            } else { if (d) local(d); if (d?.verificado !== x.emailVerified) await sube(); }
+            } else { if (d) { local(d); bien = true; } if (d?.verificado !== x.emailVerified) await sube(); }
             corta = fb.onSnapshot(doc(), s => { if (s.exists() && !s.metadata.hasPendingWrites && huella(datos()) !== huella(s.data())) { local(s.data()); pinta(); } }, console.error);
-          } catch (e) { console.error(e); fallo = 'No se han podido leer los datos de tu cuenta. Recarga la página.'; }
+          } catch (e) { console.error(e); fallo = 'No se han podido leer los datos de tu cuenta. Lo que ves está guardado solo en este dispositivo. Recarga la página.'; }
         }
         pinta();
       });
@@ -56,19 +56,19 @@ const Cuenta = (() => {
   const recupera = c => fb.sendPasswordResetEmail(fb.auth, c).then(() => {}, dice);
   const reenvia = () => fb.sendEmailVerification(u).then(() => { nota = 'Correo enviado. Mira también en spam.'; }, e => { nota = dice(e); }).then(pinta);
   const comprueba = async () => {
-    try { await fb.reload(u); if (u.emailVerified) { await fb.getIdToken(u, true); await sube(); nota = ''; } else nota = 'Todavía no consta. Abre el enlace del correo y vuelve a pulsar.'; } catch (e) { nota = dice(e); }
+    try { await fb.reload(u); if (u.emailVerified) { await fb.getIdToken(u, true); if (leido) await sube(); nota = ''; } else nota = 'Todavía no consta. Abre el enlace del correo y vuelve a pulsar.'; } catch (e) { nota = dice(e); }
     pinta();
   };
   const usuarios = async () => (await fb.getDocs(fb.collection(fb.db, 'usuarios'))).docs.map(d => d.data());
   const olvida = () => { local({}); guarda('uid', ''); nota = ''; };
-  const sale = async () => { corta?.(); corta = null; await fb.signOut(fb.auth); olvida(); pinta(); };
+  const sale = async () => { corta?.(); corta = null; const ok = bien; await fb.signOut(fb.auth); if (ok) olvida(); pinta(); }; // si no llegó a guardarse en la cuenta, se queda en el dispositivo
   const borra = async k => {
     try { await (conClave() ? fb.reauthenticateWithCredential(u, fb.EmailAuthProvider.credential(u.email, k)) : fb.reauthenticateWithPopup(u, new fb.GoogleAuthProvider())); } catch (e) { return dice(e); }
     try { corta?.(); corta = null; await fb.deleteDoc(doc()); olvida(); await fb.deleteUser(u); } catch (e) { return dice(e); }
     pinta();
   };
   return { arranca, google, conClave, entra, crea, recupera, reenvia, comprueba, sale, borra, datos, usuarios, get jefe() { return jefe; }, get u() { return u; }, get estado() { return estado; }, get fallo() { return fallo; }, get nota() { return nota; },
-    pon(k, v) { guarda(k, v); if (u) return sube(); } };
+    pon(k, v) { guarda(k, v); if (!u) return; if (leido) return sube(); guarda('uid', ''); /* al volver a entrar se junta con lo de la cuenta */ } };
 })();
 
 const numero = s => { s = String(s).trim().replace(/\s/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); return /^\d*\.?\d+$|^\d+\.$/.test(s) ? +s : NaN; };
@@ -184,7 +184,7 @@ function cuenta(par) {
 <p class="osep">o con tu correo</p><form id="fses">
 <label id="lnom" hidden>Usuario<input name="u" autocomplete="nickname" minlength="2" maxlength="30" disabled required></label><label>Correo<input name="c" type="email" autocomplete="email" required></label><label>Contraseña<input name="k" type="password" autocomplete="current-password" minlength="8" required></label>
 <p class="aviso" role="alert" hidden></p><button class="btn p" id="envia">Entrar</button> <button type="button" class="btn" id="modo">Crear cuenta nueva</button><p><button type="button" class="enl" id="olvido">He olvidado la contraseña</button></p></form>`
-    : E === 'cargando' ? '<p class="nota">Comprobando tu sesión…</p>' : `<p class="nota">${E === 'error' ? 'No se ha podido conectar con las cuentas. Recarga la página.' : 'Tu cartera y tu lista de seguimiento se guardan solo en este navegador.'}</p>`}</div>
+    : E === 'cargando' ? '<p class="nota">Comprobando tu sesión…</p>' : `<p class="nota">${E === 'error' ? 'No se ha podido conectar con las cuentas. Recarga la página.' : 'Tu cartera y tus favoritas se guardan solo en este navegador.'}</p>`}</div>
 ${u && !u.emailVerified ? `<div class="aviso"><p>Confirma tu correo para recibir avisos: te hemos mandado un enlace.</p>${Cuenta.nota ? `<p role="status"><b>${esc(Cuenta.nota)}</b></p>` : ''}<p><button class="btn" id="ya">Ya lo he confirmado</button> <button class="btn" id="otra">Enviar otra vez</button></p></div>` : ''}
 ${Cuenta.fallo ? `<p class="aviso" role="alert">${esc(Cuenta.fallo)}</p>` : ''}
 <h2>Mi cartera</h2><div id="res">${ops.length ? '<p class="nota">Calculando…</p>' : '<p>Aún no has apuntado nada. Añade tu primera compra y verás aquí cuánto ganas o pierdes.</p>'}</div>
@@ -196,12 +196,15 @@ ${Cuenta.fallo ? `<p class="aviso" role="alert">${esc(Cuenta.fallo)}</p>` : ''}
 <details class="ancha"><summary class="enl">Añadir la fecha (opcional)</summary><input name="f" type="date" min="2006-01-01" max="${hoyISO()}" aria-label="Fecha"><p class="nota">Con la fecha, la gráfica empieza ese día y usa el cambio de moneda de entonces. Sin ella, empieza hoy.</p></details><p class="aviso ancha" id="mal" role="alert" hidden></p>
 <button class="btn p ancha">Guardar</button></form></details>
 ${ops.length ? `<details><summary class="btn">Ver operaciones (${ops.length})</summary><ul class="ops">${orden(ops).reverse().map(o => `<li><span>${o.k === 'c' ? 'Compra' : 'Venta'} de <b>${esc(o.t)}</b><small>${o.sf ? 'Apuntada el ' : ''}${new Date(o.f).toLocaleDateString('es-ES')} · ${nf(o.n, Number.isInteger(o.n) ? 0 : 4)} × ${esc(dinero(o.p, porT.get(o.t)?.mon))}</small></span><button class="btn" data-id="${esc(o.id)}" aria-label="Borrar ${o.k === 'c' ? 'compra' : 'venta'} de ${esc(o.t)}">Borrar</button></li>`).join('')}</ul></details>` : ''}
-<h2>Lista de seguimiento</h2>${xs.length ? `<ul class="seg">${xs.map(x => `<li class="${alcanza(x, per[x.t]) ? 'ya' : ''}"><div><a href="${url(x.t)}"><b>${esc(x.nom)}</b><small>${esc(x.t)} · ${esc(dinero(x.p, x.mon))} · PER ${veces(x.per)}${x.perh ? `, su mediana ${veces(x.perh)}` : ''}</small></a><button class="btn" data-quita="${esc(x.t)}" aria-label="Dejar de seguir ${esc(x.nom)}">Quitar</button></div>${campoPer(x)}</li>`).join('')}</ul>` : '<p>Aún no sigues ninguna. Busca una empresa y pulsa «Seguir»: podrás pedir que te avise al bajar a un PER.</p>'}
-<h2>Avisos por correo</h2>${u ? `<p>Los de PER se envían solos a ${esc(u.email)} cuando la acción llega al número que has puesto.</p><label class="avi">Y cuando una empresa entre en «Momento óptimo»<select id="avi"><option value="">No avisarme</option><option value="fav">Avisarme solo de las que sigo</option><option value="todas">Avisarme de todas</option></select></label><p class="nota">Como mucho un correo por noche, tras el cierre de Nueva York.</p>` : E === 'fuera' ? '<p>Crea una cuenta para recibirlos. Sin cuenta, los avisos de PER salen solo en esta página.</p>' : '<p>Todavía no están activados. De momento, los avisos de PER salen en esta página.</p>'}
+<h2>Mis favoritas</h2>${xs.length ? `<ul class="seg">${xs.map(x => `<li class="${alcanza(x, per[x.t]) ? 'ya' : ''}"><div><a href="${url(x.t)}"><b>${esc(x.nom)}</b><small>${esc(x.t)} · ${esc(dinero(x.p, x.mon))} · PER ${veces(x.per)}${x.perh ? `, su mediana ${veces(x.perh)}` : ''}</small></a><button class="btn" data-quita="${esc(x.t)}" aria-label="Quitar de favoritas ${esc(x.nom)}">Quitar</button></div>${campoPer(x)}</li>`).join('')}</ul>` : '<p>Aún no tienes ninguna. Busca una empresa y pulsa «☆ Favorita».</p>'}
+<div class="avi"><h3>Avisos por correo</h3>${u ? `<fieldset><legend class="oculto">De qué empresas quieres avisos</legend>${[['fav', 'Favoritas'], ['todas', 'Todas'], ['', 'Ninguno']].map(([v, t]) => `<label><input type="radio" name="avi" value="${v}" ${v === avisos ? 'checked' : ''}><span>${t}</span></label>`).join('')}</fieldset><p id="tavi" role="status"></p><p class="nota">Como mucho un correo por noche a ${esc(u.email)}, tras el cierre de Nueva York.</p>` : E === 'fuera' ? '<p>Entra en tu cuenta para recibir un correo cuando una favorita entre en «Momento óptimo» o baje al PER que le pongas.</p>' : '<p>De momento, los avisos de PER salen en esta página.</p>'}</div>
 ${u ? `<details style="margin-top:2.4rem"><summary class="btn">Borrar mi cuenta</summary><form id="fbor"><p>Se borran tu cartera, tu lista y tus avisos. No se puede deshacer.</p>${Cuenta.conClave() ? '<label>Tu contraseña<input name="k" type="password" autocomplete="current-password" required></label>' : '<p class="nota">Google te pedirá que confirmes que eres tú.</p>'}<p class="aviso" role="alert" hidden></p><button class="btn">Borrar para siempre</button></form></details><p class="nota">Se guardan tu usuario, tu correo, tu lista y tus operaciones en Firebase, de Google. El administrador de la web puede acceder a ellos para mantener el servicio, pero no ve tu contraseña.</p>` : ''}`;
   const di = (f, t) => { const a = f.querySelector('[role=alert]'); a.textContent = t || ''; a.hidden = !t; };
   if (u) {
-    $('#sale').onclick = Cuenta.sale; $('#avi').value = avisos; $('#avi').onchange = e => Cuenta.pon('avisos', e.target.value);
+    $('#sale').onclick = Cuenta.sale; 
+    const T = { fav: 'Te escribimos cuando una de tus favoritas entre en «Momento óptimo» o baje al PER que le hayas puesto.', todas: 'Te escribimos cuando cualquier empresa de la web entre en «Momento óptimo», y cuando una favorita baje al PER que le hayas puesto.', '': 'No recibirás ningún correo.' };
+    $('#tavi').textContent = T[avisos] || T[''];
+    V.querySelectorAll('[name=avi]').forEach(r => r.onchange = () => { $('#tavi').textContent = T[r.value]; Cuenta.pon('avisos', r.value); });
     if ($('#ya')) { $('#ya').onclick = Cuenta.comprueba; $('#otra').onclick = Cuenta.reenvia; }
     $('#fbor').onsubmit = async e => { e.preventDefault(); const f = e.target; di(f, await Cuenta.borra(f.elements.k?.value)); };
   } else if ($('#fses')) {
@@ -237,7 +240,7 @@ function admin() {
   const E = Cuenta.estado, n = ++turno;
   if (!Cuenta.jefe) { V.innerHTML = `<h1>Administrar</h1><p class="nota">${E === 'cargando' ? 'Comprobando tu sesión…' : 'Esta página es solo para el administrador.'}</p>${E === 'cargando' ? '' : '<p style="margin-top:1rem"><a class="btn" href="#/cuenta">Ir a Mi cuenta</a></p>'}`; return; }
   const cuantas = f => D.filter(f).length, sin = D.filter(x => x.e === 'sin'), fac = x => [...x.sc, ...x.sm], caja = xs => `<dl>${xs.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
-  const AV = { '': 'No', fav: 'Las que sigue', todas: 'Todas' };
+  const AV = { '': 'ninguno', fav: 'solo favoritas', todas: 'todas' };
   V.innerHTML = `<h1>Administrar</h1><h2>Usuarios</h2><div id="usu"><p class="nota">Cargando…</p></div>
 <h2>Datos de bolsa</h2><p class="nota">${esc($('#fecha').textContent)}</p>${caja([['Empresas', D.length], ['Momento óptimo', cuantas(x => x.e === 'optimo')], ['Con todos los datos', cuantas(x => fac(x).every(s => s.v != null))], ['Sin puntuar', sin.length]])}
 <details style="margin-top:1rem"><summary class="btn">Ver las que no se puntúan</summary><ul class="ops">${sin.map(x => `<li><a href="${url(x.t)}"><b>${esc(x.t)}</b> ${esc(x.nom)}</a></li>`).join('') || '<li>Ninguna</li>'}</ul></details>
@@ -246,11 +249,11 @@ function admin() {
     if (n !== turno || !$('#usu')) return;
     us.sort((a, b) => a.email.localeCompare(b.email));
     const per = d => Object.keys(d.per || {}).length;
-    $('#usu').innerHTML = `${caja([['Registrados', us.length], ['Correo confirmado', us.filter(d => d.verificado).length], ['Piden avisos', us.filter(d => d.avisos || per(d)).length], ['Con cartera', us.filter(d => d.ops?.length).length]])}
+    $('#usu').innerHTML = `${caja([['Registrados', us.length], ['Correo confirmado', us.filter(d => d.verificado).length], ['Piden avisos', us.filter(d => d.avisos).length], ['Con cartera', us.filter(d => d.ops?.length).length]])}
 ${us.length > 6 ? '<label class="fil">Buscar por correo<input type="search" id="fu" autocomplete="off"></label>' : ''}<ul class="usu">${us.map(d => `<li data-c="${esc(d.email.toLowerCase())}"><b>${esc(d.email)}</b><span class="${d.verificado ? 'sube' : 'pend'}">${d.verificado ? 'Confirmado' : 'Sin confirmar'}</span>
-<small>Avisos de momento óptimo: ${AV[d.avisos || ''] || 'No'} · Avisos de PER: ${per(d)}<br>Sigue ${d.fav?.length || 0} · Operaciones apuntadas: ${d.ops?.length || 0}</small></li>`).join('')}</ul>`;
+<small>Avisos: ${AV[d.avisos || ''] || 'ninguno'}<br>Favoritas: ${d.fav?.length || 0} · Con PER puesto: ${per(d)} · Operaciones apuntadas: ${d.ops?.length || 0}</small></li>`).join('')}</ul>`;
     if ($('#fu')) $('#fu').oninput = e => { const q = e.target.value.trim().toLowerCase(); V.querySelectorAll('.usu li').forEach(li => { li.hidden = !li.dataset.c.includes(q); }); };
-  }).catch(e => { console.error(e); if (n === turno && $('#usu')) $('#usu').innerHTML = `<p class="aviso">${e.code === 'permission-denied' ? 'Firebase no te deja ver los usuarios. Publica las reglas nuevas en Firestore, sal de tu cuenta y vuelve a entrar.' : 'No se han podido cargar los usuarios. Recarga la página.'}</p>`; });
+  }).catch(e => { console.error(e); if (n === turno && $('#usu')) $('#usu').innerHTML = `<p class="aviso">${e.code === 'permission-denied' ? 'Firebase no te deja ver los usuarios. Publica las reglas nuevas en Firestore, espera un minuto y recarga.' : 'No se han podido cargar los usuarios. Recarga la página.'}</p>`; });
 }
 
 function resumen(r, ops) {
