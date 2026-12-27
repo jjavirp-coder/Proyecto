@@ -23,6 +23,23 @@ const Cuenta = (() => {
   };
   const dice = e => { console.warn(e.code || e); return ERR[e.code] || 'Algo ha fallado. Prueba otra vez.'; };
 
+  // Visitas: un código al azar por dispositivo, sin IP ni nombre. Un documento por dispositivo y día. No cuenta el administrador ni quien lo desactive en «Método».
+  let contada = false;
+  async function visita() {
+    if (contada) return; contada = true;
+    if (jefe) guarda('novis', true);
+    if (lee('novis', false) || navigator.webdriver || navigator.globalPrivacyControl || !/github\.io$/.test(location.hostname)) return;
+    const d = hoyISO(), t = Date.now(), a = lee('vis', {});
+    if (a.d === d && t - a.u < 18e5) return guarda('vis', { ...a, u: t }); // la misma visita: menos de media hora
+    const v = a.v || [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join(''), n = Math.min(200, a.d === d ? a.n + 1 : 1), ini = a.ini || d;
+    try { await fb.setDoc(fb.doc(fb.db, 'visitas', `${d}_${v}`), { d, v, n, r: d !== ini }); guarda('vis', { v, ini, d, n, u: t }); } catch (e) { console.warn('visita', e.code); }
+  }
+  // r === false solo el primer día de cada dispositivo: contarlos da los visitantes distintos de siempre.
+  const visitas = async desde => {
+    const c = fb.collection(fb.db, 'visitas'), [t, u, l] = await Promise.all([fb.getAggregateFromServer(c, { n: fb.sum('n') }), fb.getCountFromServer(fb.query(c, fb.where('r', '==', false))), fb.getDocs(fb.query(c, fb.where('d', '>=', desde)))]);
+    return { total: t.data().n || 0, distintos: u.data().count, docs: l.docs.map(x => x.data()) };
+  };
+
   async function arranca() {
     if (!window.FIREBASE) return;
     try {
@@ -31,7 +48,7 @@ const Cuenta = (() => {
       fb = { ...b, ...c, auth: b.getAuth(app), db: c.getFirestore(app) };
       fb.auth.languageCode = 'es';
       b.onAuthStateChanged(fb.auth, async x => {
-        corta?.(); corta = null; jefe = !!x && await esJefe(x.email).catch(() => false); u = x; estado = x ? 'dentro' : 'fuera'; fallo = ''; bien = leido = false;
+        corta?.(); corta = null; jefe = !!x && await esJefe(x.email).catch(() => false); visita(); u = x; estado = x ? 'dentro' : 'fuera'; fallo = ''; bien = leido = false;
         if (x) {
           try {
             const s = await fb.getDoc(doc()), d = s.exists() ? s.data() : null, m = datos(); leido = true;
@@ -68,7 +85,7 @@ const Cuenta = (() => {
     try { corta?.(); corta = null; await fb.deleteDoc(doc()); olvida(); await fb.deleteUser(u); } catch (e) { return dice(e); }
     pinta();
   };
-  return { arranca, google, conClave, entra, crea, recupera, reenvia, comprueba, sale, borra, datos, usuarios, get jefe() { return jefe; }, get u() { return u; }, get estado() { return estado; }, get fallo() { return fallo; }, get nota() { return nota; },
+  return { arranca, visitas, google, conClave, entra, crea, recupera, reenvia, comprueba, sale, borra, datos, usuarios, get jefe() { return jefe; }, get u() { return u; }, get estado() { return estado; }, get fallo() { return fallo; }, get nota() { return nota; },
     pon(k, v) { guarda(k, v); if (!u) return; if (leido) return sube(); guarda('uid', ''); /* al volver a entrar se junta con lo de la cuenta */ } };
 })();
 
@@ -236,6 +253,33 @@ ${u ? `<details style="margin-top:2.4rem"><summary class="btn">Borrar mi cuenta<
   if (ops.length) calcula(ops).then(r => { if (n === turno && $('#res')) resumen(r, ops); }).catch(e => { console.error(e); if (n === turno && $('#res')) $('#res').innerHTML = '<p class="aviso">No se han podido cargar los precios. Recarga la página.</p>'; });
 }
 
+// ---------- Estadística de visitas ----------
+async function verVisitas(n, cuantos) {
+  const vivo = () => n === turno && $('#vis'), hoy = hoyISO(), dias = Array.from({ length: cuantos }, (_, i) => masDias(hoy, i - cuantos + 1));
+  try {
+    const { total, distintos, docs } = await Cuenta.visitas(dias[0]); if (!vivo()) return;
+    const por = Object.fromEntries(dias.map(d => [d, { d, v: 0, nuevos: 0, vuelven: 0 }])), quien = {};
+    docs.forEach(x => { const p = por[x.d]; if (!p) return; p.v += x.n; x.r ? p.vuelven++ : p.nuevos++; const q = quien[x.v] ||= { n: 0, r: false }; q.n += x.n; q.r ||= x.r; });
+    const xs = dias.map(d => por[d]), h = por[hoy], qs = Object.values(quien), rep = qs.filter(q => q.r || q.n > 1).length, caja = l => `<dl>${l.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+    $('#vis').innerHTML = `${caja([['Visitas totales', nf(total, 0)], ['Visitantes distintos', nf(distintos, 0)], ['Visitas hoy', h.v], ['Distintos hoy', h.nuevos + h.vuelven]])}
+<div class="ran2" role="group" aria-label="Periodo">${[7, 30, 90].map(k => `<button type="button" class="btn" data-k="${k}" aria-pressed="${k === cuantos}">${k} días</button>`).join('')}</div>
+<p>En ${cuantos} días: <b>${nf(xs.reduce((s, p) => s + p.v, 0), 0)}</b> visitas de <b>${nf(qs.length, 0)}</b> visitantes distintos. Han repetido <b>${nf(rep, 0)}</b>${qs.length ? ` (${pct(rep / qs.length, 0).replace('+', '')})` : ''}.</p>
+<div class="gvis"><h3>Visitas al día</h3><div id="gv1"></div></div><div class="gvis"><h3>Visitantes distintos al día</h3><div id="gv2"></div></div>
+<p class="nota">Cada visitante es un dispositivo con un código anónimo: GitHub no deja ver las IP. Si alguien entra con el móvil y el ordenador, cuenta como dos. Volver antes de media hora no suma otra visita. Las tuyas no se cuentan.</p>`;
+    barras($('#gv1'), xs, [['v', 'Visitas', '#29e0ff']]); barras($('#gv2'), xs, [['nuevos', 'Nuevos', '#29e0ff'], ['vuelven', 'Repiten', '#ff4fb8']]);
+    $('#vis').querySelectorAll('[data-k]').forEach(b => b.onclick = () => verVisitas(n, +b.dataset.k));
+  } catch (e) { console.error(e); if (vivo()) $('#vis').innerHTML = `<p class="aviso">${e.code === 'permission-denied' ? 'Firebase aún no deja guardar ni ver las visitas. Publica las reglas nuevas en Firestore, espera un minuto y recarga.' : 'No se han podido cargar las visitas. Recarga la página.'}</p>`; }
+}
+function barras(caja, xs, series) {
+  const W = Math.max(260, Math.round(caja.clientWidth)), H = 170, R = 30, B = 22, T = 8, sum = p => series.reduce((s, [k]) => s + p[k], 0), mx = Math.max(1, ...xs.map(sum)), paso = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 5000, 1e4].find(p => mx / p <= 4) || 1e5, hi = Math.ceil(mx / paso) * paso, ew = (W - R) / xs.length, g = Math.min(3, ew * .25), y = v => T + (H - T - B) * (1 - v / hi);
+  const dia = (d, o = { day: 'numeric', month: 'short' }) => new Date(d + 'T12:00').toLocaleDateString('es-ES', o), marcas = xs.length > 7 ? [0, Math.floor((xs.length - 1) / 2), xs.length - 1] : xs.map((_, i) => i);
+  caja.innerHTML = `<p class="gl"></p><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${series.map(s => s[1]).join(' y ')} por día, ${xs.length} días. Máximo ${mx}.">${Array.from({ length: hi / paso + 1 }, (_, i) => i * paso).map(v => `<line class="rej" x1="0" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${W}" y="${y(v) + 4}" text-anchor="end">${nf(v, 0)}</text>`).join('')}
+${xs.map((p, i) => { let a = 0; return `<g data-i="${i}">${series.map(([k, , c]) => { const v = p[k]; if (!v) return ''; const y1 = y(a + v), h = y(a) - y1; a += v; return `<rect x="${(i * ew + g / 2).toFixed(1)}" y="${y1.toFixed(1)}" width="${(ew - g).toFixed(1)}" height="${Math.max(1, h - (a > v ? 1.5 : 0)).toFixed(1)}" rx="${Math.min(3, ew / 4).toFixed(1)}" fill="${c}"/>`; }).join('')}</g>`; }).join('')}
+${marcas.map(i => `<text x="${i * ew + ew / 2}" y="${H - 4}" text-anchor="${xs.length <= 7 ? 'middle' : i === 0 ? 'start' : i === xs.length - 1 ? 'end' : 'middle'}">${xs.length <= 7 ? dia(xs[i].d, { weekday: 'short' }) : dia(xs[i].d)}</text>`).join('')}</svg>${series.length > 1 ? `<p class="ley">${series.map(([, t, c]) => `<span style="--c:${c}">${t}</span>`).join('')}</p>` : ''}`;
+  const svg = caja.querySelector('svg'), gl = caja.querySelector('.gl'), pon = i => { const p = xs[i]; gl.innerHTML = `${i === xs.length - 1 ? 'Hoy' : dia(p.d, { weekday: 'short', day: 'numeric', month: 'short' })}: <b>${nf(sum(p), 0)}</b>${series.length > 1 ? ` (${series.map(([k, t]) => `${p[k]} ${t.toLowerCase()}`).join(', ')})` : ''}`; svg.querySelectorAll('g').forEach(q => q.classList.toggle('sel', +q.dataset.i === i)); };
+  svg.onpointerdown = svg.onpointermove = e => pon(Math.max(0, Math.min(xs.length - 1, Math.floor((e.clientX - svg.getBoundingClientRect().left) / ew)))); svg.onpointerleave = () => pon(xs.length - 1); pon(xs.length - 1);
+}
+
 // ---------- Página «Administrar» (solo el administrador) ----------
 function admin() {
   document.title = 'Administrar · CuevasRadar';
@@ -244,9 +288,11 @@ function admin() {
   const cuantas = f => D.filter(f).length, sin = D.filter(x => x.e === 'sin'), fac = x => [...x.sc, ...x.sm], caja = xs => `<dl>${xs.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
   const AV = { '': 'ninguno', fav: 'solo favoritas', todas: 'todas' };
   V.innerHTML = `<h1>Administrar</h1><h2>Usuarios</h2><div id="usu"><p class="nota">Cargando…</p></div>
+<h2>Visitas</h2><div id="vis"><p class="nota">Cargando…</p></div>
 <h2>Datos de bolsa</h2><p class="nota">${esc($('#fecha').textContent)}</p>${caja([['Empresas', D.length], ['Momento óptimo', cuantas(x => x.e === 'optimo')], ['Con todos los datos', cuantas(x => fac(x).every(s => s.v != null))], ['Sin puntuar', sin.length]])}
 <details style="margin-top:1rem"><summary class="btn">Ver las que no se puntúan</summary><ul class="ops">${sin.map(x => `<li><a href="${url(x.t)}"><b>${esc(x.t)}</b> ${esc(x.nom)}</a></li>`).join('') || '<li>Ninguna</li>'}</ul></details>
 <h2>Accesos</h2><p class="acc"><a class="btn" href="https://console.firebase.google.com/project/${window.FIREBASE.projectId}/authentication/users" target="_blank" rel="noopener">Cuentas en Firebase</a> <a class="btn" href="https://console.firebase.google.com/project/${window.FIREBASE.projectId}/firestore" target="_blank" rel="noopener">Datos en Firebase</a> <a class="btn" href="https://github.com/jjavirp-coder/Proyecto/actions" target="_blank" rel="noopener">Actualizaciones y correos</a></p>`;
+  verVisitas(n, 30);
   Cuenta.usuarios().then(us => {
     if (n !== turno || !$('#usu')) return;
     us.sort((a, b) => a.email.localeCompare(b.email));

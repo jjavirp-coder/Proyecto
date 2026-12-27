@@ -1,13 +1,16 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
+    // En la consola de Firebase va el correo real; aquí no, porque el repositorio es público.
+    function admin() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email == 'CORREO_DEL_ADMINISTRADOR';
+    }
     // Cada persona solo ve y cambia lo suyo, y solo recibe avisos en su propio correo, ya confirmado.
     // «enviados» (qué avisos de PER ya se mandaron) no tiene regla: solo entra la cuenta de servicio.
     match /usuarios/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
-      // El administrador ve la lista de usuarios. En la consola de Firebase va el correo real; aquí no, porque el repositorio es público.
-      allow read: if request.auth != null && request.auth.token.email_verified == true
-        && request.auth.token.email == 'CORREO_DEL_ADMINISTRADOR';
+      allow read: if admin();
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['email', 'verificado', 'fav', 'per', 'ops', 'avisos'])
         && request.resource.data.email == request.auth.token.email
@@ -16,6 +19,16 @@ service cloud.firestore {
         && request.resource.data.fav is list && request.resource.data.fav.size() <= 500
         && request.resource.data.ops is list && request.resource.data.ops.size() <= 2000
         && request.resource.data.avisos in ['', 'fav', 'todas'];
+    }
+    // Visitas anónimas: se puede sumar la propia, pero solo las ve el administrador.
+    match /visitas/{id} {
+      allow read: if admin();
+      allow create, update: if request.resource.data.keys().hasOnly(['d', 'v', 'n', 'r'])
+        && request.resource.data.d is string && request.resource.data.d.matches('20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]')
+        && request.resource.data.v is string && request.resource.data.v.matches('[0-9a-f]+') && request.resource.data.v.size() == 16
+        && id == request.resource.data.d + '_' + request.resource.data.v
+        && request.resource.data.r is bool
+        && request.resource.data.n is int && request.resource.data.n >= 1 && request.resource.data.n <= 200;
     }
   }
 }

@@ -272,7 +272,10 @@ function metodo() {
 <h2>Qué debes saber</h2><p>Si falta un dato, ese factor no entra en el total: por eso unas empresas salen sobre 17 y otras sobre 14. En bancos y aseguradoras no se miran la deuda ni la caja libre.</p>
 <p>Los umbrales son una elección razonable, no una fórmula probada: no se ha comprobado que ganen al mercado. Una acción en «Momento óptimo» puede bajar.</p>
 <p>Cuidado con las cíclicas, como memorias, mineras o petroleras: suelen parecer más baratas justo cuando sus beneficios están en el pico.</p>
-<p>Los datos se actualizan de lunes a viernes tras el cierre de Nueva York. No son cotizaciones en directo.</p></div>`;
+<p>Los datos se actualizan de lunes a viernes tras el cierre de Nueva York. No son cotizaciones en directo.</p>
+<h2>Visitas y privacidad</h2><p>Se cuentan las visitas con un código al azar que se guarda en tu dispositivo. No se guarda tu IP ni tu nombre, no se comparte con anunciantes y solo sirve para saber cuánta gente usa la web.</p><p style="margin-top:.8rem"><button class="btn" id="novis"></button></p></div>`;
+  const b = $('#novis'), pon = () => { b.textContent = lee('novis', false) ? 'Volver a contar mis visitas' : 'No contar mis visitas'; };
+  b.onclick = () => { const no = !lee('novis', false); guarda('novis', no); if (no) guarda('vis', {}); pon(); }; pon();
 }
 
 function ruta(ev) {
