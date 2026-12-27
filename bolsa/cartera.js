@@ -9,7 +9,8 @@ const Cuenta = (() => {
   const datos = () => ({ fav: lee('fav', []), per: lee('per', {}), ops: lee('ops', []), avisos: lee('avisos', '') });
   const local = d => { guarda('fav', d.fav || []); guarda('per', d.per || {}); guarda('ops', d.ops || []); guarda('avisos', d.avisos || ''); };
   const huella = d => JSON.stringify([d.fav || [], Object.entries(d.per || {}).sort(), (d.ops || []).map(o => o.id), d.avisos || '']);
-  const pinta = () => { if (/^#\/(cuenta|favoritas|admin)/.test(location.hash)) ruta(); };
+  // solo = se refresca por su cuenta: entonces no se toca un resumen de importación a medias.
+  const pinta = solo => { if (solo === true && $('#rdg')?.innerHTML) return; if (/^#\/(cuenta|favoritas|admin)/.test(location.hash)) ruta(); };
   const doc = () => fb.doc(fb.db, 'usuarios', u.uid);
   const sube = () => fb.setDoc(doc(), { email: u.email, verificado: u.emailVerified, ...datos() }).then(() => { fallo = ''; bien = true; }).catch(e => { console.error(e); fallo = 'No se ha podido guardar en tu cuenta. Comprueba la conexión y vuelve a intentarlo.'; pinta(); });
   const ERR = {
@@ -40,12 +41,12 @@ const Cuenta = (() => {
               local({ fav: [...new Set([...(d?.fav || []), ...m.fav])], per: { ...m.per, ...d?.per }, ops: [...(d?.ops || []), ...m.ops.filter(o => !ids.has(o.id))], avisos: d ? d.avisos || '' : 'fav' });
               guarda('uid', x.uid); await sube();
             } else { if (d) { local(d); bien = true; } if (d?.verificado !== x.emailVerified) await sube(); }
-            corta = fb.onSnapshot(doc(), s => { if (s.exists() && !s.metadata.hasPendingWrites && huella(datos()) !== huella(s.data())) { local(s.data()); pinta(); } }, console.error);
+            corta = fb.onSnapshot(doc(), s => { if (s.exists() && !s.metadata.hasPendingWrites && huella(datos()) !== huella(s.data())) { local(s.data()); pinta(true); } }, console.error);
           } catch (e) { console.error(e); fallo = 'No se han podido leer los datos de tu cuenta. Lo que ves está guardado solo en este dispositivo. Recarga la página.'; }
         }
-        pinta();
+        pinta(!!x);
       });
-    } catch (e) { console.error(e); estado = 'error'; pinta(); }
+    } catch (e) { console.error(e); estado = 'error'; pinta(true); }
   }
   // Devuelven el texto del error, o nada si va bien.
   const entra = (c, k) => fb.signInWithEmailAndPassword(fb.auth, c, k).then(() => {}, dice);
@@ -258,11 +259,17 @@ ${us.length > 6 ? '<label class="fil">Buscar por correo<input type="search" id="
 
 function resumen(r, ops) {
   const T = r.total, fuera = [...new Set(ops.map(o => o.t).filter(t => !porT.has(t)))];
+  // Las vendidas del todo no salen en la lista, pero su resultado sigue en la ganancia total.
+  const hoy = r.filas.filter(q => q.n > 1e-4), idas = r.filas.filter(q => !(q.n > 1e-4)), real = idas.reduce((s, q) => s + q.real, 0);
   $('#res').innerHTML = T ? `<dl class="cuatro"><div><dt>Valor hoy</dt><dd>${euro(T.v)}</dd></div><div><dt>Ganancia total</dt><dd class="${signo(T.g)}">${euro(T.g, 1)}</dd></div><div><dt>Rentabilidad</dt><dd class="${signo(T.g)}">${pct(T.r, 1)}</dd></div><div><dt>Comprado</dt><dd>${euro(r.comprado)}</dd></div></dl>
-<div class="gcar"></div><ul class="pos">${r.filas.map(q => { const x = porT.get(q.t); return `<li><a href="${url(q.t)}"><span><b>${esc(x.nom)}</b><small>${q.n ? `${nf(q.n, Number.isInteger(q.n) ? 0 : 4)} acciones<br>Compra media ${esc(dinero(q.medio, x.mon))} · hoy ${esc(dinero(x.p, x.mon))}${q.real ? `<br>Ganado en ventas ${euro(q.real, 1)}` : ''}` : 'Vendida'}</small></span><span class="der">${q.n ? euro(q.v) : euro(q.real, 1)}<small class="${signo(q.n ? q.g : q.real)}">${q.n ? `${euro(q.g, 1)} (${pct(q.r, 1)})` : 'resultado de la venta'}</small></span></a></li>`; }).join('')}</ul>
-<p class="nota">En euros${ops.some(o => o.sf && porT.get(o.t)?.mon !== 'EUR') ? '. En las compras sin fecha se usa el cambio de moneda del día en que las apuntaste' : ', al cambio de cada día'}. La rentabilidad es lo ganado, incluidas las ventas, entre todo lo comprado. No cuenta dividendos ni comisiones.</p>` : '';
+<div class="gcar"></div><ul class="pos">${hoy.map(q => { const x = porT.get(q.t); return `<li><a href="${url(q.t)}"><span><b>${esc(x.nom)}</b><small>${nf(q.n, Number.isInteger(q.n) ? 0 : 4)} acciones<br>Compra media ${esc(dinero(q.medio, x.mon))} · hoy ${esc(dinero(x.p, x.mon))}${q.real ? `<br>Ganado en ventas ${euro(q.real, 1)}` : ''}</small></span><span class="der">${euro(q.v)}<small class="${signo(q.g)}">${euro(q.g, 1)} (${pct(q.r, 1)})</small></span></a><button type="button" class="equis" data-t="${esc(q.t)}" aria-label="Eliminar ${esc(x.nom)} de mi cartera">✕</button></li>`; }).join('')}</ul>
+${idas.length ? `<p class="nota">La ganancia total incluye ${euro(real, 1)} de ${idas.length === 1 ? 'una empresa que ya vendiste' : `${idas.length} empresas que ya vendiste`}.</p>` : ''}<p class="nota">En euros${ops.some(o => o.sf && porT.get(o.t)?.mon !== 'EUR') ? '. En las compras sin fecha se usa el cambio de moneda del día en que las apuntaste' : ', al cambio de cada día'}. La rentabilidad es lo ganado, incluidas las ventas, entre todo lo comprado. No cuenta dividendos ni comisiones.</p>` : '';
   if (fuera.length) $('#res').insertAdjacentHTML('beforeend', `<p class="aviso">Sin precio en la web, no entran en el cálculo: ${esc(fuera.join(', '))}.</p>`);
   if (!T) return;
+  $('#res').querySelectorAll('.equis').forEach(b => b.onclick = () => {
+    const t = b.dataset.t, n = ops.filter(o => o.t === t).length;
+    if (confirm(`¿Eliminar ${porT.get(t).nom} de tu cartera? Se ${n === 1 ? 'borra su operación' : `borran sus ${n} operaciones`}. En tu bróker no cambia nada.`)) { Cuenta.pon('ops', Cuenta.datos().ops.filter(o => o.t !== t)); ruta(); }
+  });
   if (r.serie.length > 1) graficaCartera($('.gcar'), r.serie);
   else $('.gcar').outerHTML = '<p class="nota">La gráfica empieza hoy: irá creciendo con cada cierre de la bolsa.</p>';
 }
