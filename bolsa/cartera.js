@@ -10,7 +10,7 @@ const Cuenta = (() => {
   const local = d => { guarda('fav', d.fav || []); guarda('per', d.per || {}); guarda('ops', d.ops || []); guarda('avisos', d.avisos || ''); };
   const huella = d => JSON.stringify([d.fav || [], Object.entries(d.per || {}).sort(), (d.ops || []).map(o => o.id), d.avisos || '']);
   // solo = se refresca por su cuenta: entonces no se toca un resumen de importación a medias.
-  const pinta = solo => { if (solo === true && $('#rdg')?.innerHTML) return; if (/^#\/(cuenta|favoritas|admin)/.test(location.hash)) ruta(); };
+  const pinta = solo => { if (solo === true && ($('#rdg')?.innerHTML || $('.edi'))) return; if (/^#\/(cuenta|favoritas|admin)/.test(location.hash)) ruta(); };
   const doc = () => fb.doc(fb.db, 'usuarios', u.uid);
   const sube = () => fb.setDoc(doc(), { email: u.email, verificado: u.emailVerified, ...datos() }).then(() => { fallo = ''; bien = true; }).catch(e => { console.error(e); fallo = 'No se ha podido guardar en tu cuenta. Comprueba la conexión y vuelve a intentarlo.'; pinta(); });
   const ERR = {
@@ -257,19 +257,44 @@ ${us.length > 6 ? '<label class="fil">Buscar por correo<input type="search" id="
   }).catch(e => { console.error(e); if (n === turno && $('#usu')) $('#usu').innerHTML = `<p class="aviso">${e.code === 'permission-denied' ? 'Firebase no te deja ver los usuarios. Publica las reglas nuevas en Firestore, espera un minuto y recarga.' : 'No se han podido cargar los usuarios. Recarga la página.'}</p>`; });
 }
 
+// Editar una posición: acciones que se tienen y precio medio.
+function edita(b, q) {
+  const li = b.parentNode, x = porT.get(q.t), abierto = li.querySelector('.edi'), suyas = () => Cuenta.datos().ops.filter(o => o.t === q.t), os = suyas(), txt = v => String(+v.toFixed(4)).replace('.', ',');
+  V.querySelectorAll('.edi').forEach(f => { f.previousElementSibling.setAttribute('aria-expanded', false); f.remove(); });
+  if (abierto) return;
+  b.setAttribute('aria-expanded', true);
+  const n0 = txt(q.n), p0 = txt(q.medio);
+  b.insertAdjacentHTML('afterend', `<form class="edi" autocomplete="off"><label>Acciones que tengo<input name="n" inputmode="decimal" required value="${n0}"></label><label>Precio medio (${esc({ USD: 'dólares', EUR: 'euros', GBp: 'peniques', CAD: 'dólares can.', CHF: 'francos' }[x.mon] || x.mon)})<input name="p" inputmode="decimal" required value="${p0}"></label>
+${os.length > 1 ? `<p class="nota">Tienes ${os.length} operaciones de esta empresa. Si cambias algo, quedarán juntas en una sola compra${os.some(o => o.k === 'v') ? ' y dejará de contar lo ganado en sus ventas' : ''}.</p>` : ''}<p class="aviso" role="alert" hidden></p><button class="btn p">Guardar</button><div class="bots"><a class="btn" href="${url(q.t)}">Ver ficha</a><button type="button" class="btn borra">Eliminar</button></div></form>`);
+  const f = li.querySelector('.edi'), di = t => { const a = f.querySelector('[role=alert]'); a.textContent = t; a.hidden = false; };
+  f.onsubmit = e => {
+    e.preventDefault(); const vn = f.elements.n.value.trim(), vp = f.elements.p.value.trim(), n = numero(vn), p = numero(vp);
+    if (!(n > 0)) return di('Escribe cuántas acciones tienes. Si ya no tienes ninguna, pulsa Eliminar.');
+    if (!(p > 0)) return di('Escribe el precio medio por acción.');
+    if (vn !== n0 || vp !== p0) {
+      const o = orden(suyas()).find(o => o.k === 'c'), una = suyas().length === 1;
+      // Lo que no se ha tocado conserva todos sus decimales.
+      const nueva = { ...o, n: vn === n0 ? q.n : n, p: vp === p0 ? q.medio : p, ...(una ? {} : { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7) }) };
+      Cuenta.pon('ops', [...Cuenta.datos().ops.filter(o => o.t !== q.t), nueva]);
+    }
+    f.remove(); ruta();
+  };
+  f.querySelector('.borra').onclick = () => {
+    const n = suyas().length;
+    if (confirm(`¿Eliminar ${x.nom} de tu cartera? Se ${n === 1 ? 'borra su operación' : `borran sus ${n} operaciones`}. En tu bróker no cambia nada.`)) { Cuenta.pon('ops', Cuenta.datos().ops.filter(o => o.t !== q.t)); f.remove(); ruta(); }
+  };
+}
+
 function resumen(r, ops) {
   const T = r.total, fuera = [...new Set(ops.map(o => o.t).filter(t => !porT.has(t)))];
   // Las vendidas del todo no salen en la lista, pero su resultado sigue en la ganancia total.
   const hoy = r.filas.filter(q => q.n > 1e-4), idas = r.filas.filter(q => !(q.n > 1e-4)), real = idas.reduce((s, q) => s + q.real, 0);
   $('#res').innerHTML = T ? `<dl class="cuatro"><div><dt>Valor hoy</dt><dd>${euro(T.v)}</dd></div><div><dt>Ganancia total</dt><dd class="${signo(T.g)}">${euro(T.g, 1)}</dd></div><div><dt>Rentabilidad</dt><dd class="${signo(T.g)}">${pct(T.r, 1)}</dd></div><div><dt>Comprado</dt><dd>${euro(r.comprado)}</dd></div></dl>
-<div class="gcar"></div><ul class="pos">${hoy.map(q => { const x = porT.get(q.t); return `<li><a href="${url(q.t)}"><span><b>${esc(x.nom)}</b><small>${nf(q.n, Number.isInteger(q.n) ? 0 : 4)} acciones<br>Compra media ${esc(dinero(q.medio, x.mon))} · hoy ${esc(dinero(x.p, x.mon))}${q.real ? `<br>Ganado en ventas ${euro(q.real, 1)}` : ''}</small></span><span class="der">${euro(q.v)}<small class="${signo(q.g)}">${euro(q.g, 1)} (${pct(q.r, 1)})</small></span></a><button type="button" class="equis" data-t="${esc(q.t)}" aria-label="Eliminar ${esc(x.nom)} de mi cartera">✕</button></li>`; }).join('')}</ul>
+<div class="gcar"></div><ul class="pos">${hoy.map(q => { const x = porT.get(q.t); return `<li><button type="button" class="fila" data-t="${esc(q.t)}" aria-expanded="false"><span><b>${esc(x.nom)}</b><small>${nf(q.n, Number.isInteger(q.n) ? 0 : 4)} acciones<br>Compra media ${esc(dinero(q.medio, x.mon))} · hoy ${esc(dinero(x.p, x.mon))}${q.real ? `<br>Ganado en ventas ${euro(q.real, 1)}` : ''}</small></span><span class="der">${euro(q.v)}<small class="${signo(q.g)}">${euro(q.g, 1)} (${pct(q.r, 1)})</small></span><span class="lapiz" aria-hidden="true">✎</span><span class="oculto">Editar</span></button></li>`; }).join('')}</ul>
 ${idas.length ? `<p class="nota">La ganancia total incluye ${euro(real, 1)} de ${idas.length === 1 ? 'una empresa que ya vendiste' : `${idas.length} empresas que ya vendiste`}.</p>` : ''}<p class="nota">En euros${ops.some(o => o.sf && porT.get(o.t)?.mon !== 'EUR') ? '. En las compras sin fecha se usa el cambio de moneda del día en que las apuntaste' : ', al cambio de cada día'}. La rentabilidad es lo ganado, incluidas las ventas, entre todo lo comprado. No cuenta dividendos ni comisiones.</p>` : '';
   if (fuera.length) $('#res').insertAdjacentHTML('beforeend', `<p class="aviso">Sin precio en la web, no entran en el cálculo: ${esc(fuera.join(', '))}.</p>`);
   if (!T) return;
-  $('#res').querySelectorAll('.equis').forEach(b => b.onclick = () => {
-    const t = b.dataset.t, n = ops.filter(o => o.t === t).length;
-    if (confirm(`¿Eliminar ${porT.get(t).nom} de tu cartera? Se ${n === 1 ? 'borra su operación' : `borran sus ${n} operaciones`}. En tu bróker no cambia nada.`)) { Cuenta.pon('ops', Cuenta.datos().ops.filter(o => o.t !== t)); ruta(); }
-  });
+  $('#res').querySelectorAll('.fila').forEach(b => b.onclick = () => edita(b, hoy.find(q => q.t === b.dataset.t)));
   if (r.serie.length > 1) graficaCartera($('.gcar'), r.serie);
   else $('.gcar').outerHTML = '<p class="nota">La gráfica empieza hoy: irá creciendo con cada cierre de la bolsa.</p>';
 }
