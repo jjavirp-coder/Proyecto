@@ -1,16 +1,21 @@
-"""Descarga datos de Yahoo Finance, puntúa cada empresa y escribe bolsa/datos/*.json.
+"""Actualiza la base de datos, puntúa cada empresa y escribe bolsa/datos/*.json.
+
+Lo histórico sale de la base propia (base.py). A Yahoo solo se le piden los últimos días y las fichas;
+si falla, se usa lo grabado y, en EE. UU., las cuentas oficiales de la SEC (sec.py).
 
 16 factores: 8 del NEGOCIO y 8 del PRECIO. Cada uno se cumple o no.
 Un dato que falta o es absurdo no entra en el total: nunca cuenta como fallo.
 """
-import json, math, statistics, sys, time
+import json, math, os, statistics, sys, time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-import contraste, per as mper
+import contraste, per as mper, sec
+from base import Base, CONCEPTOS
 
 RAIZ = Path(__file__).resolve().parent
+BASE = Path(os.environ.get("BASE_DATOS", RAIZ / "bolsa.db"))
 DATOS = RAIZ.parent / "datos"
 MIN_CUMPLIDOS = .85  # parte de los factores evaluados que hay que cumplir para recomendar
 INDICES = {"^GSPC": "S&P 500", "^IXIC": "Nasdaq", "^IBEX": "IBEX 35", "^STOXX50E": "Euro Stoxx 50", "BTC-USD": "Bitcoin", "EURUSD=X": "Euro/dólar"}
@@ -67,7 +72,7 @@ def crecimientos(info, cuentas, bpa):
         return None, None
     v = []
     if "Total Revenue" in cuentas.index:
-        v = [(c.year + c.month / 12, num(cuentas.at["Total Revenue", c], 1)) for c in sorted(cuentas.columns)]
+        v = [(c.year + c.month / 12, num(cuentas.at["Total Revenue", c], 1)) for c in sorted(cuentas.columns)][-4:]
     # BPA de hace unos 3 años frente al último, con los datos ya ajustados por splits.
     e = None
     if bpa:
@@ -191,46 +196,90 @@ def filas(df, regla=None):
     return "\n".join(sal) + "\n"
 
 
+def tabla_cuentas(c):
+    """Cuentas grabadas, con la misma forma que las da Yahoo. Si no hay de Yahoo, las de la SEC."""
+    import pandas as pd
+    c = c.get("yahoo") or c.get("sec")
+    if not c:
+        return None
+    df = pd.DataFrame({k: c[k] for k in CONCEPTOS if k in c}).T
+    df.columns = pd.to_datetime(df.columns)
+    return df
+
+
+def precios(base, yf, tickers, hoy):
+    """Pone al día la base: últimas semanas si ya hay historia, todo desde 2005 si no la hay."""
+    import pandas as pd
+    ult = base.ultimas()
+    reciente = str(hoy - timedelta(35))
+    cortos = [t for t in tickers if ult.get(t, "") >= reciente]
+    largos = [t for t in tickers if ult.get(t, "") < reciente]
+    bien = set()
+
+    def baja(lista, desde):
+        try:
+            df = yf.download(lista, start=str(desde), auto_adjust=False, group_by="ticker", threads=4 if len(lista) > 20 else False, progress=False)
+        except Exception as ex:
+            print("descarga fallida:", type(ex).__name__)
+            return
+        for t in lista:
+            if df is not None and len(df) and t in df.columns.get_level_values(0):
+                x = df[t].dropna(subset=["Close"])
+                if len(x):
+                    yield t, x[~x.index.duplicated(keep="last")]
+
+    for i in range(0, len(cortos), 60):
+        for t, x in baja(cortos[i:i + 60], hoy - timedelta(50)):
+            if base.cuadra(t, x):
+                base.guarda_precios(t, x)
+                bien.add(t)
+            else:  # split o ajuste: se rehace su historia
+                largos.append(t)
+        time.sleep(1)
+    if largos:
+        print("historia completa:", len(largos), largos[:20])
+    for vuelta in range(2):
+        falta = [t for t in largos if t not in bien]
+        for i in range(0, len(falta), 60):
+            for t, x in baja(falta[i:i + 60], "2005-12-26"):
+                # Nunca se cambia una historia larga por un trozo.
+                if len(x) > 60 and len(x) >= .9 * len(base.cierres(t)):
+                    base.guarda_precios(t, x, entero=True)
+                    base.caduca(t)
+                    bien.add(t)
+            time.sleep(2)
+    return bien
+
+
 def main():
     import pandas as pd
     import yfinance as yf
     tickers = [x.strip() for x in (RAIZ / "empresas.txt").read_text().splitlines() if x.strip() and x[0] != "#"]
     if len(sys.argv) > 1:
         tickers = tickers[: int(sys.argv[1])]
-    hoy = datetime.now(timezone.utc)
+    ahora = datetime.now(timezone.utc)
+    hoy = ahora.date()
+    base = Base(BASE)
+    print("base al empezar:", base.resumen())
     for sub in "dsmea":
         (DATOS / sub).mkdir(parents=True, exist_ok=True)
+    pares = {d: f"{d}USD=X" for d in DIVISAS}
+    frescas = precios(base, yf, list(dict.fromkeys([*tickers, *INDICES, *pares.values()])), hoy)
+    print("precios de hoy:", len([t for t in tickers if t in frescas]), "de", len(tickers))
+
     desde = pd.Timestamp(hoy.year - 2, 1, 1)
-    series, splits = {}, {}
-
-    def baja(lista, **k):
-        return yf.download(lista, auto_adjust=False, group_by="ticker", threads=4 if len(lista) > 20 else False, progress=False, **k)
-
-    lotes = [tickers[i:i + 60] for i in range(0, len(tickers), 60)] + [None]
-    for lote in lotes:
-        if lote is None:  # segunda vuelta, de una en una, para las que fallaron
-            lote = [t for t in tickers if t not in series]
-        df = baja(lote, start="2005-12-26", actions=True)
-        for t in lote:
-            if t not in df.columns.get_level_values(0):
-                continue
-            x = df[t].dropna(subset=["Close"])
-            if len(x) <= 60:
-                continue
-            series[t] = ([d.date() for d in x.index], [float(v) for v in x["Close"]])
-            if "Stock Splits" in x:
-                splits[t] = [(d.date(), float(v)) for d, v in x["Stock Splits"].items() if v and v == v and v > 0]
-            (DATOS / "d" / f"{t}.txt").write_text(filas(x[x.index >= desde]))
-            (DATOS / "s" / f"{t}.txt").write_text(filas(x, "W"))
-            (DATOS / "m" / f"{t}.txt").write_text(filas(x, "M"))
-        time.sleep(2)
-    print("con precios:", len(series), "de", len(tickers))
-
-    fx = {}
-    df = baja([f"{d}USD=X" for d in DIVISAS], period="10y")
-    for d in DIVISAS:
-        if f"{d}USD=X" in df.columns.get_level_values(0):
-            fx[d] = df[f"{d}USD=X"]["Close"].dropna()
+    series = {}
+    ultima = max(base.ultimas().get(t, "") for t in ("^GSPC", "AAPL", "SAN.MC"))
+    for t in tickers:
+        x = base.tabla(t)
+        # Sin precio un mes mientras el resto sí tiene: ya no cotiza. Su historia sigue en la base.
+        if len(x) <= 60 or str((x.index[-1] + pd.Timedelta(days=30)).date()) < ultima:
+            continue
+        series[t] = ([d.date() for d in x.index], [float(v) for v in x["Close"]])
+        (DATOS / "d" / f"{t}.txt").write_text(filas(x[x.index >= desde]))
+        (DATOS / "s" / f"{t}.txt").write_text(filas(x, "W"))
+        (DATOS / "m" / f"{t}.txt").write_text(filas(x, "M"))
+    fx = {d: x for d, p in pares.items() if len(x := base.tabla(p)["Close"])}
 
     def cambio(de, a, f):
         def usd(m):
@@ -246,55 +295,124 @@ def main():
         x, y = usd(de), usd(a)
         return 1.0 if de == a else x / y if x and y else None
 
-    def una(t):
-        fechas, cierres = series[t]
-        if (hoy.date() - fechas[-1]).days > 7:
-            return t, None, "precio antiguo"
+    # Cuentas oficiales de EE. UU.
+    hechas = dict(base.db.execute("SELECT t, f FROM sec"))
+    n = 0
+    for t, fs in sec.descarga(list(series), hechas, hoy):
+        base.guarda_cuentas(t, fs, "sec")
+        with base.db:
+            base.db.execute("INSERT OR REPLACE INTO sec VALUES(?,?)", (t, str(hoy)))
+        n += 1
+    print("SEC: empresas actualizadas", n)
+
+    fichas, cuentas, resultados = base.fichas(), base.cuentas(), base.resultados()
+    dias = lambda f: (hoy - date.fromisoformat(f)).days if f else 9999
+    corte = {"seguidos": 0}  # si Yahoo se cierra, no se insiste con cada empresa
+
+    def pide(t):
+        """Lo nuevo de Yahoo para esta empresa. Las cuentas y los resultados, solo cuando toca."""
+        v = fichas.get(t, {})
         for intento in range(3):
+            if corte["seguidos"] >= 25:
+                raise RuntimeError("Yahoo no responde")
             try:
                 y = yf.Ticker(t)
                 info = y.info
                 if not info or not info.get("quoteType"):
                     raise ValueError("ficha vacía")
-                cuentas = y.income_stmt
-                actual = num(info.get("trailingEps"))
-                if actual and info.get("currency") == "GBp":
-                    actual *= 100  # Yahoo da el BPA en libras y el precio en peniques
-                try:
-                    r = y.get_earnings_dates(limit=100)["Reported EPS"].dropna()
-                    bpa, fuente = mper.bpa_trimestral([(d.date(), float(v)) for d, v in r.items()]), "trimestral"
-                except Exception:
-                    bpa = []
-                trimestre = num(info.get("mostRecentQuarter"), 1)
-                pub = trimestre and datetime.fromtimestamp(trimestre, timezone.utc).date() + timedelta(45)
-                mon, fin = info.get("currency"), info.get("financialCurrency")
-                if bpa and actual and mon and fin and mon != fin:
-                    # A veces el BPA viene en la moneda de las cuentas y no en la de cotización.
-                    x = cambio(fin, mon, bpa[-1][0])
-                    dista = lambda v: abs(math.log(v / actual)) if v * actual > 0 else 99
-                    if x and dista(bpa[-1][1] * x) < dista(bpa[-1][1]):
-                        bpa = [(f, round(v * k, 4)) for f, v in bpa if (k := cambio(fin, mon, f))]
-                # Si no se parece al BPA actual, algo no cuadra (moneda, ADR, splits): se descarta.
-                if not bpa or not actual or not (bpa[-1][1] * actual > 0 and .6 <= bpa[-1][1] / actual <= 1.7):
-                    bpa = []
-                elif (hoy.date() - bpa[-1][0]).days >= 130 and pub and bpa[-1][0] < pub <= hoy.date():
-                    bpa.append((pub, round(actual, 4)))  # falta algún trimestre reciente
-                if not bpa or (hoy.date() - bpa[-1][0]).days > 250:
-                    bpa, fuente = mper.bpa_yahoo(info, cuentas, cambio), "anual"
-                    if bpa and actual and pub and bpa[-1][0] < pub <= hoy.date():
-                        bpa.append((pub, round(actual, 4)))
-                e = analizar(t, info, cuentas, fechas, cierres, bpa, fuente if bpa else None)
-                (DATOS / "a" / f"{t}.json").write_text(js(mper.por_anos(mper.serie_per(bpa, fechas[-2520:], cierres[-2520:]))))
-                (DATOS / "e" / f"{t}.json").write_text(js([[str(f), v] for f, v in bpa]))
-                time.sleep(.2)
-                return t, e, None
-            except Exception as ex:
-                error = f"{type(ex).__name__}: {ex}"[:120]
+                break
+            except Exception:
+                corte["seguidos"] += 1
+                if intento == 2:
+                    raise
                 time.sleep(5 * (intento + 1))
-        return t, None, error
+        corte["seguidos"] = 0
+        sale = {"f": str(hoy), "info": info, "f_cuentas": v.get("f_cuentas"), "f_bpa": v.get("f_bpa"), "cuentas": [], "res": []}
+        pub = num(info.get("earningsTimestampStart") or info.get("earningsTimestamp"), 1)
+        reciente = bool(pub) and 0 <= (hoy - datetime.fromtimestamp(pub, timezone.utc).date()).days <= 10
+        nuevo = reciente or info.get("mostRecentQuarter") != v.get("info", {}).get("mostRecentQuarter")
+        if nuevo or dias(sale["f_cuentas"]) >= 14:
+            try:
+                q = y.income_stmt
+                sale["cuentas"] = [(c.date(), k, x) for k in CONCEPTOS if k in q.index for c in q.columns if (x := num(q.at[k, c])) is not None]
+                sale["f_cuentas"] = str(hoy)
+            except Exception:
+                pass
+        if nuevo or dias(sale["f_bpa"]) >= 14:
+            try:
+                r = y.get_earnings_dates(limit=100)["Reported EPS"].dropna()
+                sale["res"] = [(d.date(), float(x)) for d, x in r.items()]
+                sale["f_bpa"] = str(hoy)
+            except Exception:
+                pass
+        time.sleep(.2)
+        return sale
 
+    def intenta(t):
+        try:
+            return t, pide(t), None
+        except Exception as ex:
+            return t, None, f"{type(ex).__name__}: {ex}"[:120]
+
+    guardados = []
     with ThreadPoolExecutor(4) as pool:
-        res = list(pool.map(una, series))
+        for t, d, err in pool.map(intenta, series):
+            if not d:
+                guardados.append((t, err))
+                continue
+            base.guarda_ficha(t, d)
+            if d["cuentas"]:
+                base.guarda_cuentas(t, d["cuentas"], "yahoo")
+            if d["res"]:
+                base.guarda_resultados(t, d["res"])
+    print("fichas que Yahoo no ha dado:", len(guardados), guardados[:15])
+    fichas, cuentas, resultados = base.fichas(), base.cuentas(), base.resultados()
+
+    def una(t):
+        if t not in fichas:
+            return t, None, "sin ficha"
+        fechas, cierres = series[t]
+        info, f_ficha = fichas[t]["info"], date.fromisoformat(fichas[t]["f"])
+        oficial, fin = sec.ficha(cuentas.get(t, {}).get("sec", {}))
+        if fin and (hoy - f_ficha).days > 45 and fin > f_ficha - timedelta(120):
+            info = {**info, **oficial}  # la ficha de Yahoo es vieja y la SEC tiene cuentas más nuevas
+        tabla = tabla_cuentas(cuentas.get(t, {}))
+        actual = num(info.get("trailingEps"))
+        if actual and info.get("currency") == "GBp":
+            actual *= 100  # Yahoo da el BPA en libras y el precio en peniques
+        bpa, fuente = mper.bpa_trimestral(resultados.get(t, [])), "trimestral"
+        trimestre = num(info.get("mostRecentQuarter"), 1)
+        pub = trimestre and datetime.fromtimestamp(trimestre, timezone.utc).date() + timedelta(45)
+        mon, fin = info.get("currency"), info.get("financialCurrency")
+        if bpa and actual and mon and fin and mon != fin:
+            # A veces el BPA viene en la moneda de las cuentas y no en la de cotización.
+            x = cambio(fin, mon, bpa[-1][0])
+            dista = lambda v: abs(math.log(v / actual)) if v * actual > 0 else 99
+            if x and dista(bpa[-1][1] * x) < dista(bpa[-1][1]):
+                bpa = [(f, round(v * k, 4)) for f, v in bpa if (k := cambio(fin, mon, f))]
+        # Si no se parece al BPA actual, algo no cuadra (moneda, ADR, splits): se descarta.
+        if not bpa or not actual or not (bpa[-1][1] * actual > 0 and .6 <= bpa[-1][1] / actual <= 1.7):
+            bpa = []
+        elif (hoy - bpa[-1][0]).days >= 130 and pub and bpa[-1][0] < pub <= hoy:
+            bpa.append((pub, round(actual, 4)))  # falta algún trimestre reciente
+        if not bpa or (hoy - bpa[-1][0]).days > 250:
+            bpa, fuente = mper.bpa_yahoo(info, tabla, cambio), "anual"
+            if bpa and actual and pub and bpa[-1][0] < pub <= hoy:
+                bpa.append((pub, round(actual, 4)))
+        e = analizar(t, info, tabla, fechas, cierres, bpa, fuente if bpa else None)
+        if (hoy - fechas[-1]).days > 7 or (hoy - f_ficha).days > 45:
+            e["e"], e["viejo"] = "sin", 1  # se enseña lo último guardado, pero no se recomienda
+        (DATOS / "a" / f"{t}.json").write_text(js(mper.por_anos(mper.serie_per(bpa, fechas[-2520:], cierres[-2520:]))))
+        (DATOS / "e" / f"{t}.json").write_text(js([[str(f), v] for f, v in bpa]))
+        return t, e, None
+
+    def segura(t):
+        try:
+            return una(t)
+        except Exception as ex:
+            return t, None, f"{type(ex).__name__}: {ex}"[:120]
+
+    res = [segura(t) for t in series]
     empresas = [e for _, e, _ in res if e]
     for t, e, err in res:
         if not e:
@@ -310,13 +428,13 @@ def main():
         if e["t"] in malas:
             e["e"], e["dud"] = "sin", 1
 
+    base.guarda_diario([e for e in empresas if not e.get("viejo")])
+
     indices = []
-    df = baja(list(INDICES), period="1y")
     for t, nom in INDICES.items():
-        if t in df.columns.get_level_values(0):
-            c = [float(v) for v in df[t]["Close"].dropna()]
-            if len(c) > 30:
-                indices.append({"nom": nom, "p": round(c[-1], 4), "d1": round(c[-1] / c[-2] - 1, 4), "sp": [float(f"{x:.5g}") for x in c[-60::2]]})
+        c = list(base.cierres(t).values())[-250:]
+        if len(c) > 30:
+            indices.append({"nom": nom, "p": round(c[-1], 4), "d1": round(c[-1] / c[-2] - 1, 4), "sp": [float(f"{x:.5g}") for x in c[-60::2]]})
 
     # Fuera los ficheros de empresas que ya no están.
     vivos = {e["t"] for e in empresas}
@@ -325,11 +443,13 @@ def main():
             if f.stem not in vivos:
                 f.unlink()
     (DATOS / "historico.json").unlink(missing_ok=True)
-    (DATOS / "empresas.json").write_text(js({"fecha": hoy.isoformat(timespec="minutes"), "indices": indices, "empresas": empresas}))
+    (DATOS / "empresas.json").write_text(js({"fecha": ahora.isoformat(timespec="minutes"), "indices": indices, "empresas": empresas}))
     print("guardadas:", len(empresas), {k: sum(e["e"] == k for e in empresas) for k in ("optimo", "vigilar", "esperar", "no", "sin")})
     # Vigilancia: nuestro PER frente al que da Yahoo.
     print("PER que se separa:", [(e["t"], e["per"], e["pery"]) for e in empresas if e["per"] and e["pery"] and not .6 <= e["per"] / e["pery"] <= 1.7])
     print("PER histórico:", {k: sum(e["fte"] == k and e["perh"] is not None for e in empresas) for k in ("trimestral", "anual")}, "años", statistics.quantiles([e["pera"] for e in empresas if e["perh"]], n=4))
+    print("base al terminar:", base.resumen())
+    base.cierra()
 
 
 def js(o):

@@ -7,23 +7,33 @@ on:
     paths: ["bolsa/motor/**", ".github/workflows/bolsa.yml"]
 permissions:
   contents: write
-concurrency: bolsa-${{ github.ref }}
+concurrency: bolsa # la base de datos es una sola: nunca dos a la vez
 jobs:
   datos:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install -r bolsa/motor/requirements.txt
+      - name: Traer la base de datos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash bolsa/motor/copia.sh trae
       - run: python bolsa/motor/actualizar.py
         env:
+          BASE_DATOS: ${{ runner.temp }}/bolsa.db
           MASSIVE_KEY: ${{ secrets.MASSIVE_KEY }}
           FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }}
           TWELVEDATA_KEY: ${{ secrets.TWELVEDATA_KEY }}
           ALPHAVANTAGE_KEY: ${{ secrets.ALPHAVANTAGE_KEY }}
+      - name: Guardar la base de datos
+        if: always() # aunque falle el análisis, lo descargado no se pierde
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash bolsa/motor/copia.sh guarda
       - name: Guardar
         run: |
           git config user.name "github-actions[bot]"

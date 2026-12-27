@@ -168,13 +168,13 @@ function pintaAnos(x) {
 
 function ficha(t) {
   const x = porT.get(t.toUpperCase());
-  if (!x) { V.innerHTML = `<h1>${esc(t)} no está en el radar</h1><p class="lead">Se analizan ${D.length} empresas de EE. UU. y Europa. Prueba con el nombre o con el sufijo del mercado, como ITX.MC.</p>`; return; }
+  if (!x) { V.innerHTML = `<h1>${esc(t)} no está en el radar</h1><p class="lead">Se analizan ${D.length} empresas de EE. UU., Canadá y Europa. Prueba con el nombre o con el sufijo del mercado, como ITX.MC.</p>`; return; }
   document.title = `${x.t} · CuevasRadar`;
   const fav = favs().includes(x.t), pares = unicas(D.filter(d => d.sec && d.sec === x.sec && d.nom !== x.nom)).slice(0, 3);
   V.innerHTML = `<div class="fcab">${rueda(x, 92)}<div><h1>${esc(x.nom)}</h1><p class="nota">${esc([x.t, notaSec(x)].filter(Boolean).join(' · '))}</p></div></div>
 <div class="fpre"><b>${esc(dinero(x.p, x.mon))}</b><span class="${signo(x.d1)}">${pct(x.d1, 1)} en el día</span><span class="${signo(x.a1)}">${pct(x.a1, 1)} en un año</span></div>
 <p class="nota">Cierre del ${new Date(x.f).toLocaleDateString('es-ES')}${x.res && x.res >= new Date().toISOString().slice(0, 10) ? ` · Próximos resultados: ${new Date(x.res).toLocaleDateString('es-ES')}` : ''}</p>
-<div class="vered ${x.e}"><strong>${ESTADO[x.e][0]}</strong><p>${x.dud ? 'El precio no coincide con otras fuentes: en revisión.' : ESTADO[x.e][1]}</p></div>
+<div class="vered ${x.e}"><strong>${ESTADO[x.e][0]}</strong><p>${x.dud ? 'El precio no coincide con otras fuentes: en revisión.' : x.viejo ? 'No llegan datos nuevos: se enseña lo último guardado y no se recomienda hasta que se actualice.' : ESTADO[x.e][1]}</p></div>
 <div id="graf" class="graf"></div>
 <p style="margin-top:.9rem"><button class="btn" id="fav" aria-pressed="${fav}">${fav ? '★ En favoritas' : '☆ Añadir a favoritas'}</button></p>
 ${bloquePer(x)}
