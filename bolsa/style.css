@@ -145,6 +145,7 @@ details{margin-top:1rem}summary{list-style:none;width:max-content;cursor:pointer
 #fses label,#fbor label{font-size:.9rem;color:var(--suave)}
 #fses input,#fbor input,.lper input,#fop details input{font:inherit;font-size:1rem;color:var(--tinta);background:var(--papel);border:1px solid var(--linea);border-radius:12px;padding:.6rem .85rem;width:100%;min-height:46px;display:block;margin-top:.25rem}
 #fses .aviso,#fbor .aviso{margin:0}
+.gog{display:grid;gap:.8rem;width:100%;max-width:24rem;margin:.6rem 0 1rem}.gog .aviso{margin:0}.gog .btn{min-height:54px;font-size:1.05rem}.osep{display:flex;align-items:center;gap:.8rem;width:100%;max-width:24rem;color:var(--suave);font-size:.92rem}.osep::before,.osep::after{content:"";flex:1;border-top:1px solid var(--linea)}
 .enl{font:inherit;background:none;border:0;padding:.6rem 0;color:var(--cian);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
 #fop details{margin:0}#fop .et{display:block}
 .seg{list-style:none;padding:0;display:grid;gap:.8rem}
