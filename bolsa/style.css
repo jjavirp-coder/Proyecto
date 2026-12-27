@@ -138,3 +138,5 @@ details{margin-top:1rem}summary{list-style:none;width:max-content;cursor:pointer
 #fop fieldset input{position:absolute;opacity:0}#fop fieldset span{display:grid;place-items:center;min-height:46px;border:1px solid var(--linea);border-radius:12px;color:var(--suave);cursor:pointer}
 #fop fieldset input:checked+span{border-color:var(--cian);background:var(--papel2);color:var(--tinta)}#fop fieldset input:focus-visible+span{outline:2px solid var(--cian);outline-offset:3px}
 .avi select{max-width:24rem;display:block;margin:.4rem 0 .6rem}
+.gcar .cur[hidden]{display:none}.lect b{white-space:nowrap}
+.pos a>span:first-child{flex:1}.pos .der{flex:none}
