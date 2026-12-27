@@ -176,14 +176,14 @@ function ficha(t) {
 <p class="nota">Cierre del ${new Date(x.f).toLocaleDateString('es-ES')}${x.res && x.res >= new Date().toISOString().slice(0, 10) ? ` · Próximos resultados: ${new Date(x.res).toLocaleDateString('es-ES')}` : ''}</p>
 <div class="vered ${x.e}"><strong>${ESTADO[x.e][0]}</strong><p>${x.dud ? 'El precio no coincide con otras fuentes: en revisión.' : x.viejo ? 'No llegan datos nuevos: se enseña lo último guardado y no se recomienda hasta que se actualice.' : ESTADO[x.e][1]}</p></div>
 <div id="graf" class="graf"></div>
-<p style="margin-top:.9rem"><button class="btn" id="fav" aria-pressed="${fav}">${fav ? '★ En favoritas' : '☆ Añadir a favoritas'}</button></p>
+<p style="margin-top:.9rem"><button class="btn" id="fav" aria-pressed="${fav}">${fav ? '★ En favoritas' : '☆ Añadir a favoritas'}</button> <a class="btn" href="#/cuenta?t=${encodeURIComponent(x.t)}">Añadir a mi cartera</a></p>
 ${bloquePer(x)}
 <div class="dos">${senales('Negocio', x.c, x.sc)}${senales('Precio', x.m, x.sm)}</div>
 <h2>Datos clave</h2><dl>${[['Capitalización', grande(x.cap, x.mon)], ['PER', veces(x.per)], ['PER medio de 5 años', veces(x.per5)], ['PER previsto', veces(x.perf)], ['Precio objetivo', dinero(x.obj, x.mon)], ['Analistas', x.an || '–'], ['Máximo anual', dinero(x.max, x.mon)], ['Mínimo anual', dinero(x.min, x.mon)]].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
 ${pares.length ? `<h2>Las que más cumplen en su sector</h2>${reja(pares)}` : ''}`;
   $('#fav').onclick = e => {
     const f = favs(), on = !f.includes(x.t);
-    guarda('fav', on ? [...f, x.t] : f.filter(k => k !== x.t));
+    Cuenta.pon('fav', on ? [...f, x.t] : f.filter(k => k !== x.t));
     e.target.setAttribute('aria-pressed', on); e.target.textContent = on ? '★ En favoritas' : '☆ Añadir a favoritas';
   };
   montaGrafico(x); pintaAnos(x);
@@ -212,11 +212,6 @@ function todas(par) {
   pinta();
 }
 
-function favoritas() {
-  const xs = favs().map(t => porT.get(t)).filter(Boolean);
-  V.innerHTML = `<h1>Tus favoritas</h1><p class="lead">Se guardan solo en este navegador.</p>${xs.length ? reja(xs) : '<p>Aún no hay ninguna. Busca una empresa y pulsa «Añadir a favoritas».</p>'}`;
-}
-
 function metodo() {
   const l = ks => `<ul>${ks.map(k => `<li><b>${SENAL[k][0]}.</b> ${SENAL[k][1]}.</li>`).join('')}</ul>`, K = Object.keys(SENAL);
   V.innerHTML = `<div class="txt"><h1>Cómo se decide</h1><p class="lead">Hay 16 factores. Cada uno se cumple o no.</p>
@@ -235,7 +230,7 @@ function ruta(ev) {
   document.title = 'CuevasRadar: buenas empresas en buen momento';
   document.querySelectorAll('nav a').forEach(a => a.hash === '#/' + r || (!r && a.hash === '#/') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (r.startsWith('t/')) ficha(decodeURIComponent(r.slice(2)));
-  else ({ lista: () => todas(new URLSearchParams(q)), favoritas, metodo }[r] || inicio)();
+  else ({ lista: () => todas(new URLSearchParams(q)), cuenta: () => cuenta(new URLSearchParams(q)), favoritas: () => cuenta(new URLSearchParams()), metodo }[r] || inicio)();
   if (ev) { scrollTo(0, 0); V.focus({ preventScroll: true }); }
 }
 
@@ -243,11 +238,15 @@ function ruta(ev) {
 const Q = $('#q'), S = $('#sug'); let sel = -1, res = [];
 const cierra = () => { S.hidden = true; Q.setAttribute('aria-expanded', 'false'); Q.removeAttribute('aria-activedescendant'); };
 const ve = t => { Q.value = ''; Q.blur(); cierra(); location.hash = url(t); };
+function encuentra(txt) {
+  const q = llano(txt.trim());
+  const p = x => { const t = llano(x.t), n = llano(x.nom + ' ' + (ALIAS[x.t] || '')); return t === q ? 0 : t.startsWith(q) ? 1 : n.startsWith(q) ? 2 : n.includes(' ' + q) ? 3 : n.includes(q) && q.length > 2 ? 4 : 9; };
+  return D.map(x => [p(x), x]).filter(a => a[0] < 9).sort((a, b) => a[0] - b[0]).slice(0, 8).map(a => a[1]);
+}
 function busca() {
   const q = llano(Q.value.trim()); sel = -1;
   if (!q) return cierra();
-  const p = x => { const t = llano(x.t), n = llano(x.nom + ' ' + (ALIAS[x.t] || '')); return t === q ? 0 : t.startsWith(q) ? 1 : n.startsWith(q) ? 2 : n.includes(' ' + q) ? 3 : n.includes(q) && q.length > 2 ? 4 : 9; };
-  res = D.map(x => [p(x), x]).filter(a => a[0] < 9).sort((a, b) => a[0] - b[0]).slice(0, 8).map(a => a[1]);
+  res = encuentra(Q.value);
   S.innerHTML = res.length ? res.map((x, i) => `<li role="option" id="s${i}" data-i="${i}" aria-selected="false"><span class="tk">${esc(x.t)}</span><span class="nm">${esc(x.nom)}</span>${st(x.e)}</li>`).join('') : '<li>No está en el radar</li>';
   S.hidden = false; Q.setAttribute('aria-expanded', 'true');
 }
@@ -266,5 +265,5 @@ $('.busca').onsubmit = e => { e.preventDefault(); busca(); const x = res[Math.ma
 fetch('datos/empresas.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(j => {
   D = j.empresas; IND = j.indices || []; porT = new Map(D.map(x => [x.t, x]));
   $('#fecha').textContent = 'Datos actualizados el ' + new Date(j.fecha).toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' }) + '.';
-  addEventListener('hashchange', ruta); ruta();
+  addEventListener('hashchange', ruta); ruta(); Cuenta.arranca();
 }).catch(e => { console.error(e); V.innerHTML = '<h1>No se han podido cargar los datos</h1><p class="lead">Recarga la página en un momento.</p>'; });

@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS fichas(t TEXT PRIMARY KEY, f TEXT, info TEXT, f_cuent
 CREATE TABLE IF NOT EXISTS cuentas(t TEXT, fin TEXT, concepto TEXT, fuente TEXT, valor REAL, PRIMARY KEY(t, fin, concepto, fuente)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS resultados(t TEXT, f TEXT, bpa REAL, PRIMARY KEY(t, f)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS diario(t TEXT, f TEXT, precio REAL, per REAL, per_previsto REAL, objetivo REAL, analistas INTEGER, capitalizacion REAL, negocio INTEGER, precio_ok INTEGER, evaluados INTEGER, estado TEXT, PRIMARY KEY(t, f)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS avisos(t TEXT, f TEXT, PRIMARY KEY(t, f)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS sec(t TEXT PRIMARY KEY, f TEXT);
 """
 # De la ficha solo se guarda lo que se usa.
@@ -106,6 +107,14 @@ class Base:
         with self.db:
             self.db.executemany("INSERT OR REPLACE INTO diario VALUES(?,?,?,?,?,?,?,?,?,?,?,?)", [
                 (e["t"], e["f"], e["p"], e["per"], e["perf"], e["obj"], e["an"], e["cap"], e["c"][0], e["m"][0], e["c"][1] + e["m"][1], e["e"]) for e in empresas])
+
+    def entradas(self, antes, empresas, hoy):
+        """Las que pasan a «optimo» y no estaban. No repite una empresa en 14 días aunque entre y salga."""
+        hechos = {t for t, in self.db.execute("SELECT t FROM avisos WHERE f > date(?, '-14 day')", (str(hoy),))}
+        e = [x for x in empresas if x["e"] == "optimo" and antes.get(x["t"], "optimo") != "optimo" and x["t"] not in hechos]
+        with self.db:
+            self.db.executemany("INSERT OR REPLACE INTO avisos VALUES(?,?)", [(x["t"], str(hoy)) for x in e])
+        return e
 
     def resumen(self):
         return {n: self.db.execute(f"SELECT count(*) FROM {n}").fetchone()[0] for n in ("precios", "fichas", "cuentas", "resultados", "diario")}

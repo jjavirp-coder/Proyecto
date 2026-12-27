@@ -443,6 +443,21 @@ def main():
             if f.stem not in vivos:
                 f.unlink()
     (DATOS / "historico.json").unlink(missing_ok=True)
+    # Avisos por correo: qué ha entrado hoy en momento óptimo respecto a lo publicado.
+    if os.environ.get("ENTRADAS"):
+        try:
+            antes = {e["t"]: e["e"] for e in json.loads((DATOS / "empresas.json").read_text())["empresas"]}
+        except (OSError, ValueError, KeyError):
+            antes = {}
+        e = base.entradas(antes, empresas, hoy)
+        Path(os.environ["ENTRADAS"]).write_text(js([{k: x[k] for k in ("t", "nom", "p", "mon", "c", "m", "per", "perh")} for x in e]))
+        print("entran en momento óptimo:", [x["t"] for x in e])
+    # Euros por unidad de cada moneda, para las carteras.
+    monedas = ["USD"] + sorted({"GBP" if e["mon"] == "GBp" else e["mon"] for e in empresas if e["mon"]} - {"EUR", "USD"})
+    tab = pd.DataFrame({m: (fx[m] if m != "USD" else 1 + 0 * fx["EUR"]) for m in monedas if m == "USD" or m in fx})
+    tab = tab.reindex(fx["EUR"].index).ffill().bfill().div(fx["EUR"], axis=0)
+    tab = tab[(tab.index >= desde) | (tab.index.dayofweek == 4)]  # antes, solo los viernes
+    (DATOS / "fx.txt").write_text("fecha," + ",".join(tab.columns) + "\n" + "".join(f"{d:%Y%m%d}," + ",".join(f"{v:.5g}" for v in r) + "\n" for d, r in zip(tab.index, tab.values)))
     (DATOS / "empresas.json").write_text(js({"fecha": ahora.isoformat(timespec="minutes"), "indices": indices, "empresas": empresas}))
     print("guardadas:", len(empresas), {k: sum(e["e"] == k for e in empresas) for k in ("optimo", "vigilar", "esperar", "no", "sin")})
     # Vigilancia: nuestro PER frente al que da Yahoo.

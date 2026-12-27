@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Cada persona solo ve y cambia lo suyo, y solo puede recibir avisos en su propio correo.
+    match /usuarios/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'fav', 'ops', 'avisos'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.fav is list && request.resource.data.fav.size() <= 500
+        && request.resource.data.ops is list && request.resource.data.ops.size() <= 2000
+        && request.resource.data.avisos in ['', 'fav', 'todas'];
+    }
+  }
+}

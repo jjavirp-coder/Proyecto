@@ -34,15 +34,17 @@
       <input id="q" type="search" placeholder="Busca NVDA, Inditex, DEGIRO…" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocapitalize="off" spellcheck="false">
       <ul id="sug" role="listbox" aria-label="Resultados" hidden></ul>
     </form>
-    <nav aria-label="Principal"><a href="#/">Radar</a><a href="#/lista">Todas</a><a href="#/favoritas">Favoritas</a><a href="#/metodo">Método</a></nav>
+    <nav aria-label="Principal"><a href="#/">Radar</a><a href="#/lista">Todas</a><a href="#/cuenta">Mi cuenta</a><a href="#/metodo">Método</a></nav>
   </div>
 </header>
 <main id="vista" class="ancho" tabindex="-1"><p class="nota">Cargando datos…</p></main>
 <footer class="ancho">
   <p id="fecha"></p>
-  <p>Cálculos automáticos con datos de Yahoo Finance, que pueden tener errores o retraso. Es información educativa, no asesoramiento financiero: contrasta siempre antes de invertir.</p>
+  <p>Cálculos automáticos con datos de Yahoo Finance y otras fuentes públicas, que pueden tener errores o retraso. Es información educativa, no asesoramiento financiero: contrasta siempre antes de invertir.</p>
 </footer>
 <script src="lib/velas.js"></script>
+<script src="firebase.js"></script>
+<script src="cartera.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -2,10 +2,12 @@
 
 Segunda fuente: se guardan en la base y se usan si Yahoo falla.
 """
-import gzip, json, time, urllib.request
+import gzip, json, os, time, urllib.request
 from datetime import date
 
-AGENTE = {"User-Agent": "CuevasRadar jjavirp-coder@users.noreply.github.com", "Accept-Encoding": "gzip"}
+# La SEC exige un correo de contacto real en cada petición. Se toma del secreto CORREO_USUARIO.
+CONTACTO = os.environ.get("CORREO_USUARIO", "").strip()
+AGENTE = {"User-Agent": f"CuevasRadar {CONTACTO}", "Accept-Encoding": "gzip"}
 CONCEPTOS = {
     "Total Revenue": ["RevenueFromContractWithCustomerExcludingAssessedTax", "RevenueFromContractWithCustomerIncludingAssessedTax", "Revenues", "SalesRevenueNet", "RevenuesNetOfInterestExpense"],
     "Net Income": ["NetIncomeLoss"],
@@ -50,6 +52,9 @@ def anuales(hechos):
 
 def descarga(tickers, hechas, hoy, dias=30):
     """Va dando (ticker, filas). Solo repite una empresa pasados unos días."""
+    if not CONTACTO:
+        print("SEC: falta el correo de contacto (secreto CORREO_USUARIO)")
+        return
     try:
         cik = {x["ticker"]: x["cik_str"] for x in pide("https://www.sec.gov/files/company_tickers.json").values()}
     except Exception as ex:
