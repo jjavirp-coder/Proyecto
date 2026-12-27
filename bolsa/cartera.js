@@ -125,8 +125,9 @@ async function calcula(ops) {
   const os = orden(ops.filter(o => porT.has(o.t))), ts = [...new Set(os.map(o => o.t))];
   const fx = await cambios(), precio = Object.fromEntries(await Promise.all(ts.map(async t => [t, await cierresDe(t)])));
   const pos = {}, serie = []; let comprado = 0, vendido = 0, i = 0;
+  // o.c: euros por unidad de moneda que se pagaron de verdad, si se sabe (compras juntadas o coste puesto a mano).
   const aplica = o => {
-    const m = porT.get(o.t).mon, e = o.n * o.p * fx(m, o.f), q = pos[o.t] ||= { n: 0, coste: 0, propio: 0, real: 0, ult: o.p };
+    const m = porT.get(o.t).mon, e = o.n * o.p * (o.c || fx(m, o.f)), q = pos[o.t] ||= { n: 0, coste: 0, propio: 0, real: 0, ult: o.p };
     if (o.k === 'c') { q.n += o.n; q.coste += e; q.propio += o.n * o.p; comprado += e; }
     else { const c = q.n ? q.coste * Math.min(1, o.n / q.n) : 0; q.real += e - c; q.coste -= c; q.propio *= q.n ? 1 - Math.min(1, o.n / q.n) : 0; q.n = Math.max(0, q.n - o.n); if (q.n < 1e-9) q.n = q.coste = q.propio = 0; vendido += e; }
     q.ult = o.p; q.fult = o.sf ? '' : o.f;
@@ -263,18 +264,21 @@ function edita(b, q) {
   V.querySelectorAll('.edi').forEach(f => { f.previousElementSibling.setAttribute('aria-expanded', false); f.remove(); });
   if (abierto) return;
   b.setAttribute('aria-expanded', true);
-  const n0 = txt(q.n), p0 = txt(q.medio);
-  b.insertAdjacentHTML('afterend', `<form class="edi" autocomplete="off"><label>Acciones que tengo<input name="n" inputmode="decimal" required value="${n0}"></label><label>Precio medio (${esc({ USD: 'dólares', EUR: 'euros', GBp: 'peniques', CAD: 'dólares can.', CHF: 'francos' }[x.mon] || x.mon)})<input name="p" inputmode="decimal" required value="${p0}"></label>
+  const n0 = txt(q.n), p0 = txt(q.medio), e0 = q.coste.toFixed(2).replace('.', ',');
+  b.insertAdjacentHTML('afterend', `<form class="edi" autocomplete="off"><label>Acciones que tengo<input name="n" inputmode="decimal" required value="${n0}"></label><label>Precio medio (${esc({ USD: 'dólares', EUR: 'euros', GBp: 'peniques', CAD: 'dólares can.', CHF: 'francos' }[x.mon] || x.mon)})<input name="p" inputmode="decimal" required value="${p0}"></label>${x.mon === 'EUR' ? '' : `<label class="ancho2">Total que pagaste por ellas, en euros<input name="e" inputmode="decimal" required value="${e0}"></label><p class="nota">Depende del cambio de moneda de cuando compraste. Para que cuadre con tu bróker, pon aquí su valor en euros menos la ganancia.</p>`}
 ${os.length > 1 ? `<p class="nota">Tienes ${os.length} operaciones de esta empresa. Si cambias algo, quedarán juntas en una sola compra${os.some(o => o.k === 'v') ? ' y dejará de contar lo ganado en sus ventas' : ''}.</p>` : ''}<p class="aviso" role="alert" hidden></p><button class="btn p">Guardar</button><div class="bots"><a class="btn" href="${url(q.t)}">Ver ficha</a><button type="button" class="btn borra">Eliminar</button></div></form>`);
   const f = li.querySelector('.edi'), di = t => { const a = f.querySelector('[role=alert]'); a.textContent = t; a.hidden = false; };
   f.onsubmit = e => {
-    e.preventDefault(); const vn = f.elements.n.value.trim(), vp = f.elements.p.value.trim(), n = numero(vn), p = numero(vp);
+    e.preventDefault(); const vn = f.elements.n.value.trim(), vp = f.elements.p.value.trim(), n = numero(vn), p = numero(vp), ve = f.elements.e?.value.trim() ?? e0, eu = numero(ve);
     if (!(n > 0)) return di('Escribe cuántas acciones tienes. Si ya no tienes ninguna, pulsa Eliminar.');
     if (!(p > 0)) return di('Escribe el precio medio por acción.');
-    if (vn !== n0 || vp !== p0) {
+    if (!(eu > 0)) return di('Escribe cuántos euros pagaste en total.');
+    if (vn !== n0 || vp !== p0 || ve !== e0) {
       const o = orden(suyas()).find(o => o.k === 'c'), una = suyas().length === 1;
       // Lo que no se ha tocado conserva todos sus decimales.
-      const nueva = { ...o, n: vn === n0 ? q.n : n, p: vp === p0 ? q.medio : p, ...(una ? {} : { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7) }) };
+      const nn = vn === n0 ? q.n : n, np = vp === p0 ? q.medio : p, c = ve !== e0 ? eu / (nn * np) : q.coste / (q.n * q.medio);
+      if (x.mon !== 'EUR') { const hoyC = q.v / (q.n * x.p); if (ve !== e0 && (c > hoyC * 2 || c < hoyC / 2)) return di('Ese total en euros no cuadra con las acciones y el precio medio. Revísalo.'); }
+      const nueva = { ...o, n: nn, p: np, ...(x.mon === 'EUR' ? {} : { c: +c.toPrecision(8) }), ...(una ? {} : { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7) }) };
       Cuenta.pon('ops', [...Cuenta.datos().ops.filter(o => o.t !== q.t), nueva]);
     }
     f.remove(); ruta();
