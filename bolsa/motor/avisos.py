@@ -1,4 +1,4 @@
-"""Manda un correo con las empresas que entran hoy en «Momento óptimo» a quien lo ha pedido.
+"""Manda por correo los avisos que ha pedido cada persona: PER por debajo de su límite y entradas en «Momento óptimo».
 
 Secretos: FIREBASE_CUENTA (JSON de la cuenta de servicio), CORREO_USUARIO (una cuenta de Gmail) y
 CORREO_CLAVE (contraseña de aplicación de esa cuenta). Los registros son públicos: aquí no se imprime ningún correo.
@@ -10,41 +10,84 @@ from pathlib import Path
 WEB = "https://jjavirp-coder.github.io/Proyecto/bolsa/"
 
 
-def usuarios(cuenta):
-    from google.auth.transport.requests import AuthorizedSession
-    from google.oauth2 import service_account
-    cred = service_account.Credentials.from_service_account_info(cuenta, scopes=["https://www.googleapis.com/auth/datastore"])
-    s, pagina = AuthorizedSession(cred), ""
-    while True:
-        r = s.get(f"https://firestore.googleapis.com/v1/projects/{cuenta['project_id']}/databases/(default)/documents/usuarios",
-                  params={"pageSize": 300, "pageToken": pagina, "mask.fieldPaths": ["email", "avisos", "fav"]}, timeout=30)
+def valor(v):
+    """Un valor de Firestore, en Python."""
+    k, x = next(iter(v.items()))
+    if k == "mapValue":
+        return {a: valor(b) for a, b in x.get("fields", {}).items()}
+    if k == "arrayValue":
+        return [valor(b) for b in x.get("values", [])]
+    return float(x) if k in ("integerValue", "doubleValue") else None if k == "nullValue" else x
+
+
+class Nube:
+    def __init__(self, cuenta):
+        from google.auth.transport.requests import AuthorizedSession
+        from google.oauth2 import service_account
+        self.s = AuthorizedSession(service_account.Credentials.from_service_account_info(cuenta, scopes=["https://www.googleapis.com/auth/datastore"]))
+        self.url = f"https://firestore.googleapis.com/v1/projects/{cuenta['project_id']}/databases/(default)/documents/"
+
+    def lista(self, coleccion, campos):
+        """{id: {campo: valor}}"""
+        sale, pagina = {}, ""
+        while True:
+            r = self.s.get(self.url + coleccion, params={"pageSize": 300, "pageToken": pagina, "mask.fieldPaths": campos}, timeout=30)
+            r.raise_for_status()
+            d = r.json()
+            for x in d.get("documents", []):
+                sale[x["name"].rsplit("/", 1)[1]] = {k: valor(v) for k, v in x.get("fields", {}).items()}
+            pagina = d.get("nextPageToken")
+            if not pagina:
+                return sale
+
+    def guarda_enviados(self, uid, per):
+        r = self.s.patch(self.url + "enviados/" + uid, json={"fields": {"per": {"mapValue": {"fields": {t: {"doubleValue": v} for t, v in per.items()}}}}}, timeout=30)
         r.raise_for_status()
-        d = r.json()
-        for x in d.get("documents", []):
-            c = x.get("fields", {})
-            yield (c.get("email", {}).get("stringValue"), c.get("avisos", {}).get("stringValue", ""),
-                   {v.get("stringValue") for v in c.get("fav", {}).get("arrayValue", {}).get("values", [])})
-        pagina = d.get("nextPageToken")
-        if not pagina:
-            return
+
+
+def por_per(limites, enviados, empresas):
+    """(las que toca avisar, estado nuevo). Avisa una vez por límite; se rearma si el PER vuelve a subir un 3 %."""
+    avisa, queda = [], {}
+    for t, lim in limites.items():
+        x = empresas.get(t)
+        per = x and not x.get("viejo") and x.get("per")
+        if not per:  # sin dato hoy: se deja como estaba
+            if t in enviados:
+                queda[t] = enviados[t]
+        elif enviados.get(t) == lim:
+            if per <= lim * 1.03:
+                queda[t] = lim
+        elif per <= lim:
+            avisa.append({**x, "lim": lim})
+            queda[t] = lim
+    return avisa, queda
 
 
 def es(v, d=2):
     return f"{v:,.{d}f}".replace(",", " ").replace(".", ",").replace(" ", ".")
 
 
-def mensaje(de, para, xs):
+def mensaje(de, para, optimas, pers=()):
     m = EmailMessage()
     m["From"], m["To"] = f"CuevasRadar <{de}>", para
-    m["Subject"] = f"{xs[0]['nom']} entra en momento óptimo" if len(xs) == 1 else f"{len(xs)} empresas entran en momento óptimo"
+    if len(pers) == 1:
+        asunto = f"{pers[0]['nom']} baja a PER {es(pers[0]['per'], 1)}"
+    elif pers:
+        asunto = f"{len(pers)} acciones llegan a tu PER"
+    else:
+        asunto = f"{optimas[0]['nom']} entra en momento óptimo" if len(optimas) == 1 else f"{len(optimas)} empresas entran en momento óptimo"
+    m["Subject"] = asunto + (" y hay más avisos" if pers and optimas else "")
     pre = lambda x: f"{es(x['p'], 1)} peniques" if x["mon"] == "GBp" else f"{es(x['p'])} {x['mon']}"
-    fac = lambda x: f"cumple {x['c'][0] + x['m'][0]} de {x['c'][1] + x['m'][1]} factores"
-    per = lambda x: f", PER {es(x['per'], 1)} (su mediana {es(x['perh'], 1)})" if x.get("per") and x.get("perh") else ""
-    pie = "Es un cálculo automático, no una recomendación personal de inversión. Una acción en momento óptimo puede bajar."
-    baja = "Para dejar de recibir estos avisos, cámbialo en Mi cuenta:"
-    m.set_content("\n".join(f"- {x['nom']} ({x['t']}): {pre(x)}, {fac(x)}{per(x)}\n  {WEB}#/t/{x['t']}" for x in xs) + f"\n\n{pie}\n{baja} {WEB}#/cuenta\n")
-    filas = "".join(f'<tr><td style="padding:12px 0;border-top:1px solid #ddd"><a href="{WEB}#/t/{html.escape(x["t"])}" style="color:#4b2fc9;font-weight:bold">{html.escape(x["nom"])}</a> ({html.escape(x["t"])})<br>{pre(x)}, {fac(x)}{per(x)}</td></tr>' for x in xs)
-    m.add_alternative(f'<div style="font:16px/1.5 Arial,sans-serif;color:#1a1c33;max-width:560px"><p>Hoy entran en momento óptimo:</p><table style="width:100%;border-collapse:collapse">{filas}</table><p style="font-size:13px;color:#555">{pie}<br>{baja} <a href="{WEB}#/cuenta">Mi cuenta</a>.</p></div>', subtype="html")
+    med = lambda x: f" (su mediana {es(x['perh'], 1)})" if x.get("perh") else ""
+    fac = lambda x: f"{pre(x)}, cumple {x['c'][0] + x['m'][0]} de {x['c'][1] + x['m'][1]} factores" + (f", PER {es(x['per'], 1)}{med(x)}" if x.get("per") else "")
+    lim = lambda x: f"{pre(x)}, PER {es(x['per'], 1)}{med(x)}. Pediste aviso a {es(x['lim'], 1)}"
+    pie = "Es un cálculo automático, no una recomendación personal de inversión. Un PER bajo o un momento óptimo no impiden que siga bajando."
+    baja = "Para cambiar o quitar estos avisos, entra en Mi cuenta:"
+    grupos = [(t, xs, f) for t, xs, f in (("Han bajado al PER que pusiste:", pers, lim), ("Hoy entran en momento óptimo:", optimas, fac)) if xs]
+    m.set_content("\n\n".join(t + "\n" + "\n".join(f"- {x['nom']} ({x['t']}): {f(x)}\n  {WEB}#/t/{x['t']}" for x in xs) for t, xs, f in grupos) + f"\n\n{pie}\n{baja} {WEB}#/cuenta\n")
+    fila = lambda x, f: f'<tr><td style="padding:12px 0;border-top:1px solid #ddd"><a href="{WEB}#/t/{html.escape(x["t"])}" style="color:#4b2fc9;font-weight:bold">{html.escape(x["nom"])}</a> ({html.escape(x["t"])})<br>{f(x)}</td></tr>'
+    cuerpo = "".join(f'<p style="margin-top:24px">{t}</p><table style="width:100%;border-collapse:collapse">{"".join(fila(x, f) for x in xs)}</table>' for t, xs, f in grupos)
+    m.add_alternative(f'<div style="font:16px/1.5 Arial,sans-serif;color:#1a1c33;max-width:560px">{cuerpo}<p style="font-size:13px;color:#555">{pie}<br>{baja} <a href="{WEB}#/cuenta">Mi cuenta</a>.</p></div>', subtype="html")
     return m
 
 
@@ -55,32 +98,42 @@ def main():
     if falta:
         print("Avisos sin configurar. Faltan los secretos:", ", ".join(falta))
         sys.exit(1 if prueba else 0)
+    todas = json.loads((Path(__file__).resolve().parent.parent / "datos/empresas.json").read_text())["empresas"]
+    empresas, nube = {x["t"]: x for x in todas}, Nube(json.loads(cuenta))
+    personas = nube.lista("usuarios", ["email", "verificado", "avisos", "fav", "per"])
+    enviados = nube.lista("enviados", ["per"])
+    envios, mal, bien = [], 0, 0  # (uid, correo, óptimas, por PER, estado nuevo)
     if prueba:
-        todas = json.loads((Path(__file__).resolve().parent.parent / "datos/empresas.json").read_text())["empresas"]
-        xs = [x for x in todas if x["e"] == "optimo"][:3]
-        print("usuarios registrados:", sum(1 for _ in usuarios(json.loads(cuenta))))
-        envios = [(de, xs)] if xs else []
+        print("usuarios registrados:", len(personas))
+        envios = [(None, de, [x for x in todas if x["e"] == "optimo"][:2], [{**x, "lim": round(x["per"] + 1)} for x in todas if x["per"]][:1], None)]
     else:
         f = Path(os.environ["ENTRADAS"])
-        xs = json.loads(f.read_text()) if f.exists() else []
-        if not xs:
-            print("Hoy no entra ninguna: no se envía nada")
-            return
-        envios = [(c, suyas) for c, a, fav in usuarios(json.loads(cuenta))
-                  if c and a in ("todas", "fav") and (suyas := [x for x in xs if a == "todas" or x["t"] in fav])]
+        nuevas = json.loads(f.read_text()) if f.exists() else []
+        for uid, d in personas.items():
+            if not d.get("email") or d.get("verificado") is not True:  # solo a correos confirmados
+                continue
+            a, sigue, antes = d.get("avisos"), set(d.get("fav") or []), enviados.get(uid, {}).get("per") or {}
+            optimas = [x for x in nuevas if a == "todas" or (a == "fav" and x["t"] in sigue)]
+            pers, queda = por_per({t: v for t, v in (d.get("per") or {}).items() if isinstance(v, float) and v > 0}, antes, empresas)
+            if optimas or pers:
+                envios.append((uid, d["email"], optimas, pers, queda if queda != antes else None))
+            elif queda != antes:
+                nube.guarda_enviados(uid, queda)
     if not envios:
-        print("Nadie a quien avisar")
+        print("Hoy no hay nada que avisar")
         return
-    mal = 0
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as s:
         s.login(de, clave.replace(" ", ""))
-        for para, suyas in envios:
+        for uid, para, optimas, pers, queda in envios:
             try:
-                s.send_message(mensaje(de, para, suyas))
-            except smtplib.SMTPException as ex:
+                s.send_message(mensaje(de, para, optimas, pers))
+                bien += 1
+                if queda is not None:
+                    nube.guarda_enviados(uid, queda)
+            except Exception as ex:  # sin detalles: el registro es público
                 mal += 1
-                print("Un envío ha fallado:", type(ex).__name__)
-    print("correos enviados:", len(envios) - mal)
+                print("Un aviso ha fallado:", type(ex).__name__)
+    print("correos enviados:", bien)
     sys.exit(1 if mal else 0)
 
 

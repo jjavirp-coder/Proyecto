@@ -2,12 +2,20 @@
 // Cuenta, cartera y avisos. Sin sesión todo queda en el navegador; con sesión, en Firestore.
 const Cuenta = (() => {
   const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
-  let u = null, fb = null, corta = null, estado = window.FIREBASE ? 'cargando' : 'apagada', fallo = '';
-  const datos = () => ({ fav: lee('fav', []), ops: lee('ops', []), avisos: lee('avisos', '') });
-  const local = d => { guarda('fav', d.fav || []); guarda('ops', d.ops || []); guarda('avisos', d.avisos || ''); };
+  let u = null, fb = null, corta = null, estado = window.FIREBASE ? 'cargando' : 'apagada', fallo = '', nota = '';
+  const datos = () => ({ fav: lee('fav', []), per: lee('per', {}), ops: lee('ops', []), avisos: lee('avisos', '') });
+  const local = d => { guarda('fav', d.fav || []); guarda('per', d.per || {}); guarda('ops', d.ops || []); guarda('avisos', d.avisos || ''); };
+  const huella = d => JSON.stringify([d.fav || [], Object.entries(d.per || {}).sort(), (d.ops || []).map(o => o.id), d.avisos || '']);
   const pinta = () => { if (/^#\/(cuenta|favoritas)/.test(location.hash)) ruta(); };
   const doc = () => fb.doc(fb.db, 'usuarios', u.uid);
-  const sube = () => fb.setDoc(doc(), { email: u.email, ...datos() }).then(() => { fallo = ''; }).catch(e => { console.error(e); fallo = 'No se ha podido guardar en tu cuenta. Comprueba la conexión y vuelve a intentarlo.'; pinta(); });
+  const sube = () => fb.setDoc(doc(), { email: u.email, verificado: u.emailVerified, ...datos() }).then(() => { fallo = ''; }).catch(e => { console.error(e); fallo = 'No se ha podido guardar en tu cuenta. Comprueba la conexión y vuelve a intentarlo.'; pinta(); });
+  const ERR = {
+    'auth/email-already-in-use': 'Ya hay una cuenta con ese correo. Prueba a entrar.', 'auth/invalid-email': 'Ese correo no es válido.',
+    'auth/weak-password': 'Usa una contraseña de 8 caracteres o más.', 'auth/password-does-not-meet-requirements': 'Usa una contraseña más larga, con letras y números.',
+    'auth/invalid-credential': 'El correo o la contraseña no son correctos.', 'auth/wrong-password': 'El correo o la contraseña no son correctos.', 'auth/user-not-found': 'El correo o la contraseña no son correctos.',
+    'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos.', 'auth/network-request-failed': 'No hay conexión. Prueba otra vez.',
+  };
+  const dice = e => { console.warn(e.code || e); return ERR[e.code] || 'Algo ha fallado. Prueba otra vez.'; };
 
   async function arranca() {
     if (!window.FIREBASE) return;
@@ -17,37 +25,64 @@ const Cuenta = (() => {
       fb = { ...b, ...c, auth: b.getAuth(app), db: c.getFirestore(app) };
       fb.auth.languageCode = 'es';
       b.onAuthStateChanged(fb.auth, async x => {
-        corta?.(); corta = null; u = x; estado = x ? 'dentro' : 'fuera';
+        corta?.(); corta = null; u = x; estado = x ? 'dentro' : 'fuera'; fallo = '';
         if (x) {
           try {
             const s = await fb.getDoc(doc()), d = s.exists() ? s.data() : null, m = datos();
             // La primera vez en este dispositivo se junta lo que hubiera; después manda la cuenta.
             if (lee('uid', '') !== x.uid) {
               const ids = new Set((d?.ops || []).map(o => o.id));
-              local({ fav: [...new Set([...(d?.fav || []), ...m.fav])], ops: [...(d?.ops || []), ...m.ops.filter(o => !ids.has(o.id))], avisos: d?.avisos || '' });
+              local({ fav: [...new Set([...(d?.fav || []), ...m.fav])], per: { ...m.per, ...d?.per }, ops: [...(d?.ops || []), ...m.ops.filter(o => !ids.has(o.id))], avisos: d?.avisos || '' });
               guarda('uid', x.uid); await sube();
-            } else if (d) local(d); else await sube();
-            corta = fb.onSnapshot(doc(), s => { if (s.exists() && !s.metadata.hasPendingWrites && JSON.stringify(datos()) !== JSON.stringify({ fav: s.data().fav, ops: s.data().ops, avisos: s.data().avisos })) { local(s.data()); pinta(); } }, console.error);
+            } else { if (d) local(d); if (d?.verificado !== x.emailVerified) await sube(); }
+            corta = fb.onSnapshot(doc(), s => { if (s.exists() && !s.metadata.hasPendingWrites && huella(datos()) !== huella(s.data())) { local(s.data()); pinta(); } }, console.error);
           } catch (e) { console.error(e); fallo = 'No se han podido leer los datos de tu cuenta. Recarga la página.'; }
         }
         pinta();
       });
     } catch (e) { console.error(e); estado = 'error'; pinta(); }
   }
-  const entra = () => fb.signInWithPopup(fb.auth, new fb.GoogleAuthProvider()).catch(e => {
-    if (/popup-closed|cancelled-popup/.test(e.code)) return;
-    console.error(e); fallo = e.code === 'auth/popup-blocked' ? 'El navegador ha bloqueado la ventana de Google. Permite las ventanas emergentes y prueba otra vez.' : 'No se ha podido entrar con Google. Prueba otra vez.'; pinta();
-  });
-  const olvida = () => { local({}); guarda('uid', ''); };
-  const sale = async () => { corta?.(); corta = null; await fb.signOut(fb.auth); olvida(); pinta(); };
-  const borra = async () => {
-    try { corta?.(); corta = null; await fb.deleteDoc(doc()); olvida(); await fb.deleteUser(u).catch(() => fb.signOut(fb.auth)); }
-    catch (e) { console.error(e); fallo = 'No se ha podido borrar. Prueba otra vez.'; }
+  // Devuelven el texto del error, o nada si va bien.
+  const entra = (c, k) => fb.signInWithEmailAndPassword(fb.auth, c, k).then(() => {}, dice);
+  const crea = (c, k) => fb.createUserWithEmailAndPassword(fb.auth, c, k).then(async r => { await fb.sendEmailVerification(r.user).catch(console.error); }, dice);
+  const recupera = c => fb.sendPasswordResetEmail(fb.auth, c).then(() => {}, dice);
+  const reenvia = () => fb.sendEmailVerification(u).then(() => { nota = 'Correo enviado. Mira también en spam.'; }, e => { nota = dice(e); }).then(pinta);
+  const comprueba = async () => {
+    try { await fb.reload(u); if (u.emailVerified) { await fb.getIdToken(u, true); await sube(); nota = ''; } else nota = 'Todavía no consta. Abre el enlace del correo y vuelve a pulsar.'; } catch (e) { nota = dice(e); }
     pinta();
   };
-  return { arranca, entra, sale, borra, datos, get u() { return u; }, get estado() { return estado; }, get fallo() { return fallo; },
+  const olvida = () => { local({}); guarda('uid', ''); nota = ''; };
+  const sale = async () => { corta?.(); corta = null; await fb.signOut(fb.auth); olvida(); pinta(); };
+  const borra = async k => {
+    try { await fb.reauthenticateWithCredential(u, fb.EmailAuthProvider.credential(u.email, k)); } catch (e) { return dice(e); }
+    try { corta?.(); corta = null; await fb.deleteDoc(doc()); olvida(); await fb.deleteUser(u); } catch (e) { return dice(e); }
+    pinta();
+  };
+  return { arranca, entra, crea, recupera, reenvia, comprueba, sale, borra, datos, get u() { return u; }, get estado() { return estado; }, get fallo() { return fallo; }, get nota() { return nota; },
     pon(k, v) { guarda(k, v); if (u) return sube(); } };
 })();
+
+const numero = s => { s = String(s).trim().replace(/\s/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); return /^\d*\.?\d+$|^\d+\.$/.test(s) ? +s : NaN; };
+
+// ---------- Seguimiento ----------
+const alcanza = (x, l) => l != null && x.per != null && x.per <= l;
+const campoPer = x => {
+  const l = Cuenta.datos().per[x.t];
+  return `<label class="lper">Avisarme si el PER baja a<input data-per="${esc(x.t)}" inputmode="decimal" placeholder="${x.perh ? nf(x.perh * .9, 0) : '15'}" value="${l == null ? '' : String(l).replace('.', ',')}"></label><p class="nota eper" role="status">${textoPer(x, l)}</p>`;
+};
+const textoPer = (x, l) => x.per == null ? 'Ahora no tiene PER: pierde dinero o falta el dato. Avisará cuando lo tenga y cumpla.' : l == null ? '' : alcanza(x, l) ? `<b class="sube">Ya está: hoy tiene ${veces(x.per)}.</b>` : `Hoy tiene ${veces(x.per)}. Le falta bajar un ${nf((1 - l / x.per) * 100, 0)} %.`;
+document.addEventListener('change', e => {
+  const t = e.target.dataset?.per; if (!t) return;
+  const x = porT.get(t), v = e.target.value.trim(), n = numero(v), p = { ...Cuenta.datos().per }, sal = e.target.closest('label').nextElementSibling;
+  if (v && !(n > 0 && n < 1000)) { sal.textContent = 'Escribe un número, por ejemplo 15 o 12,5.'; return; }
+  if (v) p[t] = n; else delete p[t];
+  Cuenta.pon('per', p); sal.innerHTML = (v ? 'Guardado. ' : 'Aviso quitado. ') + textoPer(x, v ? n : null);
+});
+function sigue(t, si) {
+  const { fav, per } = Cuenta.datos();
+  if (!si && per[t] != null) { const p = { ...per }; delete p[t]; guarda('per', p); }
+  Cuenta.pon('fav', si ? [...new Set([...fav, t])] : fav.filter(k => k !== t));
+}
 
 // ---------- Cálculo ----------
 const hoyISO = () => new Date().toLocaleDateString('sv');
@@ -69,6 +104,7 @@ async function cambios() {
   return (m, f) => m === 'EUR' ? 1 : m === 'GBp' ? (ultimo(r.GBP, f) ?? r.GBP[0][1]) / 100 : r[m] ? ultimo(r[m], f) ?? r[m][0][1] : null;
 }
 const orden = ops => [...ops].sort((a, b) => a.f < b.f ? -1 : a.f > b.f ? 1 : a.k < b.k ? -1 : a.k > b.k ? 1 : 0); // 'c' antes que 'v'
+// Sin fecha de compra (sf), la operación cuenta desde el día en que se apuntó y al precio de mercado de ese día.
 // Acciones que quedan en el peor momento desde f: evita vender lo que no se tenía.
 function disponibles(ops, t, f) {
   let n = 0, min = Infinity;
@@ -83,7 +119,7 @@ async function calcula(ops) {
     const m = porT.get(o.t).mon, e = o.n * o.p * fx(m, o.f), q = pos[o.t] ||= { n: 0, coste: 0, real: 0, ult: o.p };
     if (o.k === 'c') { q.n += o.n; q.coste += e; comprado += e; }
     else { const c = q.n ? q.coste * Math.min(1, o.n / q.n) : 0; q.real += e - c; q.coste -= c; q.n = Math.max(0, q.n - o.n); if (q.n < 1e-9) q.n = q.coste = 0; vendido += e; }
-    q.ult = o.p; q.fult = o.f;
+    q.ult = o.p; q.fult = o.sf ? '' : o.f;
   };
   const vale = (t, f) => { const q = pos[t]; if (!q?.n) return 0; const p = f > q.fult ? ultimo(precio[t], f) ?? q.ult : q.ult; return q.n * p * fx(porT.get(t).mon, f); };
   const fechas = [...new Set([...os.map(o => o.f), ...ts.flatMap(t => precio[t].map(x => x[0]))])].filter(f => os.length && f >= os[0].f).sort();
@@ -129,31 +165,43 @@ ${op.modo === 'v' ? '<p class="nota pie2">Línea discontinua: lo que has puesto 
 // ---------- Página «Mi cuenta» ----------
 let turno = 0;
 function cuenta(par) {
-  const { fav, ops, avisos } = Cuenta.datos(), n = ++turno, u = Cuenta.u, E = Cuenta.estado;
-  const xs = fav.map(t => porT.get(t)).filter(Boolean), nueva = porT.get((par.get('t') || '').toUpperCase());
+  const { fav, per, ops, avisos } = Cuenta.datos(), n = ++turno, u = Cuenta.u, E = Cuenta.estado;
+  const xs = fav.map(t => porT.get(t)).filter(Boolean).sort((a, b) => alcanza(b, per[b.t]) - alcanza(a, per[a.t])), nueva = porT.get((par.get('t') || '').toUpperCase());
   document.title = 'Mi cuenta · CuevasRadar';
-  V.innerHTML = `<h1>${u ? `Hola, ${esc((u.displayName || u.email).split(' ')[0])}` : 'Mi cuenta'}</h1>
-<div class="sesion">${u ? `<p class="nota">${esc(u.email)}. Tu cartera se guarda en tu cuenta y la ves en cualquier dispositivo.</p><button class="btn" id="sale">Salir</button>`
-    : E === 'fuera' ? '<p class="nota">Entra para ver tu cartera en todos tus dispositivos y recibir avisos por correo.</p><button class="btn p" id="entra">Entrar con Google</button>'
-    : E === 'cargando' ? '<p class="nota">Comprobando tu sesión…</p>' : `<p class="nota">${E === 'error' ? 'No se ha podido conectar con el inicio de sesión. Recarga la página.' : 'Tu cartera y tus favoritas se guardan solo en este navegador.'}</p>`}</div>
+  V.innerHTML = `<h1>Mi cuenta</h1>
+<div class="sesion">${u ? `<p class="nota">${esc(u.email)}. Tus datos se guardan en tu cuenta y los ves en cualquier dispositivo.</p><button class="btn" id="sale">Salir</button>`
+    : E === 'fuera' ? `<p class="nota">Con una cuenta ves tu cartera en todos tus dispositivos y recibes los avisos por correo.</p><form id="fses">
+<label>Correo<input name="c" type="email" autocomplete="email" required></label><label>Contraseña<input name="k" type="password" autocomplete="current-password" minlength="8" required></label>
+<p class="aviso" role="alert" hidden></p><button class="btn p" value="entra">Entrar</button> <button class="btn" value="crea">Crear cuenta</button><p><button type="button" class="enl" id="olvido">He olvidado la contraseña</button></p></form>`
+    : E === 'cargando' ? '<p class="nota">Comprobando tu sesión…</p>' : `<p class="nota">${E === 'error' ? 'No se ha podido conectar con las cuentas. Recarga la página.' : 'Tu cartera y tu lista de seguimiento se guardan solo en este navegador.'}</p>`}</div>
+${u && !u.emailVerified ? `<div class="aviso"><p>Confirma tu correo para recibir avisos: te hemos mandado un enlace.</p>${Cuenta.nota ? `<p role="status"><b>${esc(Cuenta.nota)}</b></p>` : ''}<p><button class="btn" id="ya">Ya lo he confirmado</button> <button class="btn" id="otra">Enviar otra vez</button></p></div>` : ''}
 ${Cuenta.fallo ? `<p class="aviso" role="alert">${esc(Cuenta.fallo)}</p>` : ''}
 <h2>Mi cartera</h2><div id="res">${ops.length ? '<p class="nota">Calculando…</p>' : '<p>Aún no has apuntado nada. Añade tu primera compra y verás aquí cuánto ganas o pierdes.</p>'}</div>
 <details id="alta" ${nueva || !ops.length ? 'open' : ''}><summary class="btn">Añadir compra o venta</summary><form id="fop" autocomplete="off">
 <fieldset><legend class="oculto">Tipo</legend><label><input type="radio" name="k" value="c" checked><span>Compra</span></label><label><input type="radio" name="k" value="v"><span>Venta</span></label></fieldset>
 <label class="ancha">Empresa<input name="t" list="lt" required placeholder="Escribe el nombre o el ticker" autocapitalize="off" value="${nueva ? esc(`${nueva.nom} (${nueva.t})`) : ''}"></label><datalist id="lt">${D.map(x => `<option value="${esc(`${x.nom} (${x.t})`)}">`).join('')}</datalist>
-<label>Fecha<input name="f" type="date" required min="2006-01-01" max="${hoyISO()}" value="${hoyISO()}"></label>
-<label>Acciones<input name="n" inputmode="decimal" required placeholder="10"></label>
-<label>Precio por acción<span id="mon"></span><input name="p" inputmode="decimal" required placeholder="Se rellena solo"></label>
-<p class="nota ancha" id="ayu">El precio sale del cierre de ese día. Cámbialo si pagaste otro.</p><p class="aviso ancha" id="mal" role="alert" hidden></p>
+<label><span class="et"><span id="qp">Precio de compra</span><span id="mon"></span></span><input name="p" inputmode="decimal" required placeholder="125,50"></label>
+<label><span class="et">Número de acciones</span><input name="n" inputmode="decimal" required placeholder="10"></label>
+<details class="ancha"><summary class="enl">Añadir la fecha (opcional)</summary><input name="f" type="date" min="2006-01-01" max="${hoyISO()}" aria-label="Fecha"><p class="nota">Con la fecha, la gráfica empieza ese día y usa el cambio de moneda de entonces. Sin ella, empieza hoy.</p></details><p class="aviso ancha" id="mal" role="alert" hidden></p>
 <button class="btn p ancha">Guardar</button></form></details>
-${ops.length ? `<details><summary class="btn">Ver operaciones (${ops.length})</summary><ul class="ops">${orden(ops).reverse().map(o => `<li><span>${o.k === 'c' ? 'Compra' : 'Venta'} de <b>${esc(o.t)}</b><small>${new Date(o.f).toLocaleDateString('es-ES')} · ${nf(o.n, Number.isInteger(o.n) ? 0 : 4)} × ${esc(dinero(o.p, porT.get(o.t)?.mon))}</small></span><button class="btn" data-id="${esc(o.id)}" aria-label="Borrar ${o.k === 'c' ? 'compra' : 'venta'} de ${esc(o.t)}">Borrar</button></li>`).join('')}</ul></details>` : ''}
-<h2>Favoritas</h2>${xs.length ? reja(xs) : '<p>Aún no hay ninguna. Busca una empresa y pulsa «Añadir a favoritas».</p>'}
-${E === 'apagada' ? '' : `<h2>Avisos por correo</h2>${u ? `<label class="avi">Cuando una empresa entre en «Momento óptimo»<select id="avi"><option value="">No avisarme</option><option value="fav">Avisarme solo de mis favoritas</option><option value="todas">Avisarme de todas</option></select></label><p class="nota">Como mucho un correo al día, tras el cierre de Nueva York, a ${esc(u.email)}.</p>` : '<p>Entra con Google para activarlos.</p>'}`}
-${u ? '<p style="margin-top:2.4rem"><button class="btn" id="borra">Borrar mi cuenta y mis datos</button></p><p class="nota">Se guardan tu correo, tus favoritas y tus operaciones en Firebase, de Google. El administrador de la web puede acceder a ellos para mantener el servicio.</p>' : ''}`;
+${ops.length ? `<details><summary class="btn">Ver operaciones (${ops.length})</summary><ul class="ops">${orden(ops).reverse().map(o => `<li><span>${o.k === 'c' ? 'Compra' : 'Venta'} de <b>${esc(o.t)}</b><small>${o.sf ? 'Apuntada el ' : ''}${new Date(o.f).toLocaleDateString('es-ES')} · ${nf(o.n, Number.isInteger(o.n) ? 0 : 4)} × ${esc(dinero(o.p, porT.get(o.t)?.mon))}</small></span><button class="btn" data-id="${esc(o.id)}" aria-label="Borrar ${o.k === 'c' ? 'compra' : 'venta'} de ${esc(o.t)}">Borrar</button></li>`).join('')}</ul></details>` : ''}
+<h2>Lista de seguimiento</h2>${xs.length ? `<ul class="seg">${xs.map(x => `<li class="${alcanza(x, per[x.t]) ? 'ya' : ''}"><div><a href="${url(x.t)}"><b>${esc(x.nom)}</b><small>${esc(x.t)} · ${esc(dinero(x.p, x.mon))} · PER ${veces(x.per)}${x.perh ? `, su mediana ${veces(x.perh)}` : ''}</small></a><button class="btn" data-quita="${esc(x.t)}" aria-label="Dejar de seguir ${esc(x.nom)}">Quitar</button></div>${campoPer(x)}</li>`).join('')}</ul>` : '<p>Aún no sigues ninguna. Busca una empresa y pulsa «Seguir»: podrás pedir que te avise al bajar a un PER.</p>'}
+<h2>Avisos por correo</h2>${u ? `<p>Los de PER se envían solos a ${esc(u.email)} cuando la acción llega al número que has puesto.</p><label class="avi">Y cuando una empresa entre en «Momento óptimo»<select id="avi"><option value="">No avisarme</option><option value="fav">Avisarme solo de las que sigo</option><option value="todas">Avisarme de todas</option></select></label><p class="nota">Como mucho un correo por noche, tras el cierre de Nueva York.</p>` : E === 'fuera' ? '<p>Crea una cuenta para recibirlos. Sin cuenta, los avisos de PER salen solo en esta página.</p>' : '<p>Todavía no están activados. De momento, los avisos de PER salen en esta página.</p>'}
+${u ? '<details style="margin-top:2.4rem"><summary class="btn">Borrar mi cuenta</summary><form id="fbor"><p>Se borran tu cartera, tu lista y tus avisos. No se puede deshacer.</p><label>Tu contraseña<input name="k" type="password" autocomplete="current-password" required></label><p class="aviso" role="alert" hidden></p><button class="btn">Borrar para siempre</button></form></details><p class="nota">Se guardan tu correo, tu lista y tus operaciones en Firebase, de Google. El administrador de la web puede acceder a ellos para mantener el servicio, pero no ve tu contraseña.</p>' : ''}`;
+  const di = (f, t) => { const a = f.querySelector('[role=alert]'); a.textContent = t || ''; a.hidden = !t; };
   if (u) {
     $('#sale').onclick = Cuenta.sale; $('#avi').value = avisos; $('#avi').onchange = e => Cuenta.pon('avisos', e.target.value);
-    $('#borra').onclick = () => confirm('Se borrarán tu cartera, tus favoritas y tus avisos. No se puede deshacer.') && Cuenta.borra();
-  } else if ($('#entra')) $('#entra').onclick = Cuenta.entra;
+    if ($('#ya')) { $('#ya').onclick = Cuenta.comprueba; $('#otra').onclick = Cuenta.reenvia; }
+    $('#fbor').onsubmit = async e => { e.preventDefault(); const f = e.target; di(f, await Cuenta.borra(f.elements.k.value)); };
+  } else if ($('#fses')) {
+    const f = $('#fses');
+    f.onsubmit = async e => {
+      e.preventDefault(); const b = e.submitter || f.querySelector('button'), bs = f.querySelectorAll('button'); di(f); bs.forEach(x => x.disabled = true);
+      const t = await Cuenta[b.value === 'crea' ? 'crea' : 'entra'](f.elements.c.value.trim(), f.elements.k.value); bs.forEach(x => x.disabled = false); if (t) di(f, t);
+    };
+    $('#olvido').onclick = async () => { const c = f.elements.c; if (!c.value || !c.checkValidity()) { di(f, 'Escribe tu correo arriba y vuelve a pulsar.'); return c.focus(); } di(f, await Cuenta.recupera(c.value.trim()) || 'Si hay una cuenta con ese correo, te llegará un enlace para cambiar la contraseña.'); };
+  }
+  V.querySelector('.seg')?.addEventListener('click', e => { const t = e.target.dataset.quita; if (t) { sigue(t, false); ruta(); } });
   V.querySelector('.ops')?.addEventListener('click', e => {
     const id = e.target.dataset.id; if (!id) return;
     const o = ops.find(o => o.id === id), resto = ops.filter(o => o.id !== id);
@@ -168,33 +216,36 @@ function resumen(r, ops) {
   const T = r.total, fuera = [...new Set(ops.map(o => o.t).filter(t => !porT.has(t)))];
   $('#res').innerHTML = T ? `<dl class="cuatro"><div><dt>Valor hoy</dt><dd>${euro(T.v)}</dd></div><div><dt>Ganancia total</dt><dd class="${signo(T.g)}">${euro(T.g, 1)}</dd></div><div><dt>Rentabilidad</dt><dd class="${signo(T.g)}">${pct(T.r, 1)}</dd></div><div><dt>Comprado</dt><dd>${euro(r.comprado)}</dd></div></dl>
 <div class="gcar"></div><ul class="pos">${r.filas.map(q => { const x = porT.get(q.t); return `<li><a href="${url(q.t)}"><span><b>${esc(x.nom)}</b><small>${q.n ? `${nf(q.n, Number.isInteger(q.n) ? 0 : 4)} acciones${q.real ? ` · en ventas ${euro(q.real, 1)}` : ''}` : 'Vendida'}</small></span><span class="der">${q.n ? euro(q.v) : euro(q.real, 1)}<small class="${signo(q.n ? q.g : q.real)}">${q.n ? `${euro(q.g, 1)} (${pct(q.r, 1)})` : 'resultado de la venta'}</small></span></a></li>`; }).join('')}</ul>
-<p class="nota">En euros, al cambio de cada día. La rentabilidad es lo ganado, incluidas las ventas, entre todo lo comprado. No cuenta dividendos ni comisiones.</p>` : '';
+<p class="nota">En euros${ops.some(o => o.sf && porT.get(o.t)?.mon !== 'EUR') ? '. En las compras sin fecha se usa el cambio de moneda del día en que las apuntaste' : ', al cambio de cada día'}. La rentabilidad es lo ganado, incluidas las ventas, entre todo lo comprado. No cuenta dividendos ni comisiones.</p>` : '';
   if (fuera.length) $('#res').insertAdjacentHTML('beforeend', `<p class="aviso">Sin precio en la web, no entran en el cálculo: ${esc(fuera.join(', '))}.</p>`);
-  if (T) graficaCartera($('.gcar'), r.serie);
+  if (!T) return;
+  if (r.serie.length > 1) graficaCartera($('.gcar'), r.serie);
+  else $('.gcar').outerHTML = '<p class="nota">La gráfica empieza hoy: irá creciendo con cada cierre de la bolsa.</p>';
 }
 
 function formulario(ops) {
-  const F = $('#fop'), c = F.elements, mal = $('#mal'); let tocado = false, cierre = null, vez = 0;
-  const num1 = s => { s = s.trim().replace(/\s/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); return /^\d*\.?\d+$|^\d+\.$/.test(s) ? +s : NaN; };
+  const F = $('#fop'), c = F.elements, mal = $('#mal'); let cierre = null, vez = 0;
   const cual = () => { const v = c.t.value.trim(), m = v.match(/\(([^()]+)\)$/); return porT.get((m ? m[1] : v).toUpperCase()) || (v.length > 2 ? encuentra(v)[0] : null); };
-  const rellena = async () => {
-    const x = cual(), f = c.f.value, k = ++vez; cierre = null; $('#mon').textContent = x ? ` (${x.mon === 'GBp' ? 'peniques' : x.mon})` : '';
-    if (!x || !f) return;
-    try { const p = ultimo(await cierresDe(x.t), f); if (k !== vez) return; cierre = p; if (p && !tocado) c.p.value = String(p).replace('.', ','); } catch {}
+  const pon = async () => {
+    const x = cual(), f = c.f.value, k = ++vez; cierre = null;
+    $('#qp').textContent = c.k.value === 'c' ? 'Precio de compra' : 'Precio de venta';
+    $('#mon').textContent = x ? ` (${x.mon === 'GBp' ? 'peniques' : { EUR: '€', USD: '$' }[x.mon] || x.mon})` : '';
+    if (x && f) try { const p = ultimo(await cierresDe(x.t), f); if (k === vez) { cierre = p; if (p && !c.p.value) c.p.value = String(p).replace('.', ','); } } catch {}
   };
-  c.t.onchange = () => { const x = cual(); if (x) c.t.value = `${x.nom} (${x.t})`; tocado = false; c.p.value = ''; rellena(); };
-  c.f.onchange = rellena; c.p.oninput = () => { tocado = c.p.value !== ''; };
+  c.t.onchange = () => { const x = cual(); if (x) c.t.value = `${x.nom} (${x.t})`; pon(); };
+  c.f.onchange = pon; F.querySelectorAll('[name=k]').forEach(r => r.onchange = pon);
   F.onsubmit = e => {
     e.preventDefault();
-    const x = cual(), n = num1(c.n.value), p = num1(c.p.value), f = c.f.value, k = c.k.value, di = s => { mal.textContent = s; mal.hidden = false; };
+    const x = cual(), n = numero(c.n.value), p = numero(c.p.value), sf = !c.f.value, f = c.f.value || hoyISO(), k = c.k.value, di = s => { mal.textContent = s; mal.hidden = false; };
     if (!x) return di('No encuentro esa empresa. Elige una de la lista.');
-    if (!(n > 0)) return di('Escribe cuántas acciones son.');
     if (!(p > 0)) return di('Escribe el precio por acción.');
+    if (!(n > 0)) return di('Escribe cuántas acciones son.');
     if (f > hoyISO()) return di('La fecha no puede ser futura.');
-    if (k === 'v' && n > disponibles(ops, x.t, f) + 1e-9) return di(`En esa fecha solo tienes ${nf(Math.max(0, disponibles(ops, x.t, f)), 4).replace(/,?0+$/, '') || 0} acciones de ${x.nom} para vender.`);
+    const hay = Math.max(0, disponibles(ops, x.t, f));
+    if (k === 'v' && n > hay + 1e-9) return di(`${sf ? 'Solo' : 'En esa fecha solo'} tienes ${hay.toLocaleString('es-ES', { maximumFractionDigits: 4 })} acciones de ${x.nom} para vender.`);
     if (cierre && (p / cierre > 1.6 || p / cierre < .6) && !confirm(`Ese día cerró a ${dinero(cierre, x.mon)}, muy lejos de lo que has puesto. Si después dividió sus acciones (split), usa el precio y el número de acciones de ahora. ¿Guardar igualmente?`)) return;
-    Cuenta.pon('ops', [...ops, { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), t: x.t, k, f, n, p }]);
+    Cuenta.pon('ops', [...ops, { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), t: x.t, k, f, n, p, ...(sf && { sf: true }) }]);
     if (location.hash !== '#/cuenta') location.hash = '#/cuenta'; else ruta();
   };
-  rellena();
+  pon();
 }
