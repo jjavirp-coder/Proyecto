@@ -42,6 +42,7 @@ let D = [], IND = [], porT = new Map(), G = null;
 let memoria = {};
 const lee = (k, x) => { try { return JSON.parse(localStorage.getItem('bolsa-' + k)) ?? memoria[k] ?? x; } catch { return memoria[k] ?? x; } };
 const guarda = (k, v) => { memoria[k] = v; try { localStorage.setItem('bolsa-' + k, JSON.stringify(v)); } catch {} };
+const leeLocal = lee;
 const favs = () => lee('fav', []);
 
 // La dirección visible de cada empresa es t/TICKER/, para que al pasarla se vea cuál es (la página la crea compartir.py).

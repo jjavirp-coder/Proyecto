@@ -195,6 +195,7 @@ ${Cuenta.fallo ? `<p class="aviso" role="alert">${esc(Cuenta.fallo)}</p>` : ''}
 <label><span class="et">Número de acciones</span><input name="n" inputmode="decimal" required placeholder="10"></label>
 <details class="ancha"><summary class="enl">Añadir la fecha (opcional)</summary><input name="f" type="date" min="2006-01-01" max="${hoyISO()}" aria-label="Fecha"><p class="nota">Con la fecha, la gráfica empieza ese día y usa el cambio de moneda de entonces. Sin ella, empieza hoy.</p></details><p class="aviso ancha" id="mal" role="alert" hidden></p>
 <button class="btn p ancha">Guardar</button></form></details>
+${Degiro.html}
 ${ops.length ? `<details><summary class="btn">Ver operaciones (${ops.length})</summary><ul class="ops">${orden(ops).reverse().map(o => `<li><span>${o.k === 'c' ? 'Compra' : 'Venta'} de <b>${esc(o.t)}</b><small>${o.sf ? 'Apuntada el ' : ''}${new Date(o.f).toLocaleDateString('es-ES')} · ${nf(o.n, Number.isInteger(o.n) ? 0 : 4)} × ${esc(dinero(o.p, porT.get(o.t)?.mon))}</small></span><button class="btn" data-id="${esc(o.id)}" aria-label="Borrar ${o.k === 'c' ? 'compra' : 'venta'} de ${esc(o.t)}">Borrar</button></li>`).join('')}</ul></details>` : ''}
 <h2>Mis favoritas</h2>${xs.length ? `<ul class="seg">${xs.map(x => `<li class="${alcanza(x, per[x.t]) ? 'ya' : ''}"><div><a href="${url(x.t)}"><b>${esc(x.nom)}</b><small>${esc(x.t)} · ${esc(dinero(x.p, x.mon))} · PER ${veces(x.per)}${x.perh ? `, su mediana ${veces(x.perh)}` : ''}</small></a><button class="btn" data-quita="${esc(x.t)}" aria-label="Quitar de favoritas ${esc(x.nom)}">Quitar</button></div>${campoPer(x)}</li>`).join('')}</ul>` : '<p>Aún no tienes ninguna. Busca una empresa y pulsa «☆ Favorita».</p>'}
 <div class="avi"><h3>Avisos por correo</h3>${u ? `<fieldset><legend class="oculto">De qué empresas quieres avisos</legend>${[['fav', 'Favoritas'], ['todas', 'Todas'], ['', 'Ninguno']].map(([v, t]) => `<label><input type="radio" name="avi" value="${v}" ${v === avisos ? 'checked' : ''}><span>${t}</span></label>`).join('')}</fieldset><p id="tavi" role="status"></p><p class="nota">Como mucho un correo por noche a ${esc(u.email)}, tras el cierre de Nueva York.</p>` : E === 'fuera' ? '<p>Entra en tu cuenta para recibir un correo cuando una favorita entre en «Momento óptimo» o baje al PER que le pongas.</p>' : '<p>De momento, los avisos de PER salen en esta página.</p>'}</div>
@@ -230,7 +231,7 @@ ${u ? `<details style="margin-top:2.4rem"><summary class="btn">Borrar mi cuenta<
     if (o.k === 'c' && disponibles(resto, o.t, '0') < -1e-9) return alert('Hay una venta que depende de esta compra. Borra antes la venta.');
     if (confirm(`¿Borrar esta ${o.k === 'c' ? 'compra' : 'venta'} de ${o.t}?`)) { Cuenta.pon('ops', resto); ruta(); }
   });
-  formulario(ops);
+  formulario(ops); Degiro.monta();
   if (ops.length) calcula(ops).then(r => { if (n === turno && $('#res')) resumen(r, ops); }).catch(e => { console.error(e); if (n === turno && $('#res')) $('#res').innerHTML = '<p class="aviso">No se han podido cargar los precios. Recarga la página.</p>'; });
 }
 
