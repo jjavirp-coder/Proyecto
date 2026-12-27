@@ -119,6 +119,12 @@ const velas = s => s.trim().split('\n').map(l => { const [d, o, h, w, c, v] = l.
 const RANGO = { '1M': ['d', 21], '6M': ['d', 126], '1A': ['d', 252], '2A': ['d', 504], '5A': ['s', 261], '10A': ['s', 522], 'Máx': ['m', 0] };
 const CAPA = [['ma20', 'Media 20', '#ffd447'], ['ma50', 'Media 50', '#29e0ff'], ['ma200', 'Media 200', '#c77dff'], ['bol', 'Bollinger', '#7f8cff'], ['vol', 'Volumen', '#1ff0b5'], ['rsi', 'RSI', '#c77dff'], ['macd', 'MACD', '#29e0ff'], ['per', 'PER', '#ff9d5c']];
 
+// PER de cada vela con el último beneficio ya publicado. `d`: milisegundos de la fecha de la vela a la de su cierre.
+function conPer(vs, e, d = 0) {
+  const f = e.map(a => [Date.parse(a[0]), a[1]]); let j = -1;
+  return vs.map(v => { const t = v.t + d; while (j + 1 < f.length && f[j + 1][0] <= t) j++; const p = j >= 0 && f[j][1] > 0 && t - f[j][0] < 420 * 864e5 ? v.c / f[j][1] : null; return { ...v, per: p && p < 150 ? p : null }; });
+}
+
 function montaGrafico(x) {
   const op = { tipo: 'velas', log: false, vol: true, ma50: true, per: !!x.perh, ...lee('graf', {}) };
   if (!x.perh) op.per = false;
@@ -132,8 +138,7 @@ function montaGrafico(x) {
   caja.querySelector('select').value = op.tipo;
   const cache = {}; let int, bpa;
   const carga = i => cache[i] ||= Promise.all([pideTxt(`datos/${i}/${encodeURIComponent(x.t)}.txt`), bpa ||= fetch(`${RAIZ}datos/e/${encodeURIComponent(x.t)}.json`).then(r => r.json()).catch(() => [])]).then(([t, e]) => {
-    const f = e.map(a => [Date.parse(a[0]), a[1]]); let j = -1;
-    return velas(t).map(v => { while (j + 1 < f.length && f[j + 1][0] <= v.t) j++; const p = j >= 0 && f[j][1] > 0 && v.t - f[j][0] < 420 * 864e5 ? v.c / f[j][1] : null; return { ...v, per: p && p < 150 ? p : null }; });
+    return conPer(velas(t), e);
   }).catch(e => { delete cache[i]; throw e; });
   const marca = (a, v) => caja.querySelectorAll(`[data-${a}]`).forEach(q => q.setAttribute('aria-pressed', q.dataset[a] === v));
   const muestra = async (i, n, r) => {
@@ -157,20 +162,54 @@ function montaGrafico(x) {
 
 function bloquePer(x) {
   if (!x.perh || !x.per) return `<h2>PER histórico</h2><p class="nota">${x.per ? `PER actual: ${veces(x.per)}. ` : ''}No hay suficientes años de beneficios fiables para comparar.</p>`;
-  const q = Math.round(x.perq * 100), r = x.perr, lo = r ? r[0][1] : 0, hi = r ? r[1][1] : 2 * Math.max(x.per, x.perh), en = v => Math.max(0, Math.min(100, (v - lo) / (hi - lo || 1) * 100)).toFixed(1), pos = en(x.per), med = en(x.perh), mes = f => new Date(f).toLocaleDateString('es-ES', { month: 'short', year: 'numeric' });
-  return `<h2>PER histórico</h2><div class="per"><p>${x.per <= x.perh ? `Hoy cotiza <b>más barata</b> que el ${q} % del tiempo` : `Hoy cotiza <b>más cara</b> que el ${100 - q} % del tiempo`}${r ? `, de ${mes(r[2][0])} a ${mes(r[3][0])}` : ` en los últimos ${x.pera} años`}.</p>
-<div class="pista" style="--m:${med}%"><u></u><i style="left:${pos}%"></i><b style="left:${Math.max(14, Math.min(86, pos))}%">Hoy ${veces(x.per)}</b></div>
-<div class="tres"><span>Mínimo<b>${r ? veces(r[0][1]) : '–'}</b>${r ? mes(r[0][0]) : ''}</span><span>▲ Mediana<b>${veces(x.perh)}</b>valor central</span><span>Máximo<b>${r ? veces(r[1][1]) : '–'}</b>${r ? mes(r[1][0]) : ''}</span></div>
-<div id="anos"></div>
-<p class="nota">La barra va del PER mínimo al máximo, en proporción. ${x.fte === 'trimestral' ? 'Se usa el beneficio por acción ajustado de cada trimestre, en la fecha en que se publicó.' : 'Se usan las cuentas anuales, así que es menos preciso.'}${r?.[4] ? ' No cuentan los días con PER de 150× o más, cuando el beneficio era casi nulo.' : ''}</p></div>`;
+  const q = Math.round(x.perq * 100), r = x.perr;
+  return `<h2>PER histórico</h2><div class="per"><p>${x.per <= x.perh ? `Hoy cotiza <b>más barata</b> que el ${q} % del tiempo` : `Hoy cotiza <b>más cara</b> que el ${100 - q} % del tiempo`}${r ? `, de ${mesDe(r[2][0])} a ${mesDe(r[3][0])}` : ` en los últimos ${x.pera} años`}.</p>
+<div id="gper"><p class="nota">Cargando la gráfica…</p></div></div>`;
 }
-function pintaAnos(x) {
+const mesDe = f => new Date(f).toLocaleDateString('es-ES', { month: 'short', year: 'numeric' });
+function pintaPer(x) {
   if (!x.perh || !x.per) return;
-  fetch(`${RAIZ}datos/a/${encodeURIComponent(x.t)}.json`).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(a => {
-    const c = $('#anos'); if (!c || actual() !== url(x.t) || !a.length) return;
-    const lo = Math.min(...a.map(v => v[1])), hi = Math.max(...a.map(v => v[3])), p = v => (v - lo) / (hi - lo || 1) * 100;
-    c.innerHTML = `<table><caption>PER de cada año</caption><thead><tr><th scope="col">Año</th><th scope="col">Mín.</th><th scope="col">Media</th><th scope="col">Máx.</th><th scope="col"><span class="oculto">Rango</span></th></tr></thead><tbody>${a.reverse().map(([y, m, d, M]) => `<tr><th scope="row">${y}</th><td>${nf(m, 1)}</td><td><b>${nf(d, 1)}</b></td><td>${nf(M, 1)}</td><td><span class="ran" aria-hidden="true"><i style="left:${p(m)}%;right:${100 - p(M)}%"></i><u style="left:${p(d)}%"></u></span></td></tr>`).join('')}</tbody></table>`;
-  }).catch(() => {});
+  const n = encodeURIComponent(x.t), vivo = () => actual() === url(x.t) && $('#gper');
+  Promise.all([pideTxt(`datos/s/${n}.txt`), fetch(`${RAIZ}datos/e/${n}.json`).then(r => { if (!r.ok) throw r.status; return r.json(); })]).then(([t, e]) => {
+    const caja = vivo(); if (!caja) return;
+    let d = conPer(velas(t), e, 4 * 864e5).map(v => [v.t + 4 * 864e5, v.per]);
+    d = d.slice(Math.max(0, d.findIndex(v => v[1])));
+    d[d.length - 1] = [Date.parse(x.f), x.per];
+    graficaPer(caja, d, x);
+  }).catch(e => { console.error(e); if (vivo()) $('#gper').innerHTML = '<p class="nota">No se ha podido cargar la gráfica. Recarga la página.</p>'; });
+}
+// Línea del PER con todo el histórico: verde por debajo de su mediana, rosa por encima.
+function graficaPer(caja, d, x) {
+  const W = Math.max(260, Math.round(caja.clientWidth)), H = 220, R = 36, B = 24, T = 12, val = d.filter(v => v[1]), ord = val.map(v => v[1]).sort((a, b) => a - b), md = x.perh;
+  // Los extremos salen de los cierres semanales; si el cálculo diario tiene uno mayor, manda ese.
+  let mn = val.reduce((a, b) => b[1] < a[1] ? b : a), mx = val.reduce((a, b) => b[1] > a[1] ? b : a);
+  if (x.perr) { const [a, b] = x.perr.map(v => [Date.parse(v[0]), v[1]]); if (a[1] <= mn[1]) mn = a; if (b[1] >= mx[1]) mx = b; }
+  const p98 = ord[Math.floor((ord.length - 1) * .98)], tope = Math.max(p98 * 1.3, md * 1.3, x.per < 150 ? x.per * 1.1 : 0), corta = mx[1] > tope * 1.1, hi = corta ? tope : Math.max(mx[1], md) * 1.05, lo = Math.max(0, Math.min(mn[1], md) - (hi - mn[1]) * .08);
+  const t0 = d[0][0], t1 = d[d.length - 1][0], X = t => (t - t0) / (t1 - t0 || 1) * (W - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B), ym = Y(md);
+  let linea = '', area = '', tramo = [], huecos = false;
+  const cierra = () => { if (tramo.length) { const l = tramo.map(v => `${X(v[0]).toFixed(1)} ${Y(v[1]).toFixed(1)}`).join('L'); linea += `M${l}`; area += `M${X(tramo[0][0]).toFixed(1)} ${ym}L${l}L${X(tramo[tramo.length - 1][0]).toFixed(1)} ${ym}Z`; } tramo = []; };
+  d.forEach(v => { if (v[1]) tramo.push(v); else { huecos = true; cierra(); } }); cierra();
+  const paso = [1, 2, 5, 10, 20, 25, 50].find(p => (hi - lo) / p <= 5) || 50, ys = []; for (let v = Math.ceil(lo / paso) * paso; v <= hi; v += paso) ys.push(v);
+  const a0 = new Date(t0).getFullYear() + 1, a1 = new Date(t1).getFullYear(), pa = Math.max(1, Math.ceil((a1 - a0 + 1) / Math.floor((W - R) / 52))), as = []; for (let a = a1; a >= a0; a -= pa) as.push(a);
+  const xa = a => X(Date.UTC(a, 0, 1)), hoyX = X(t1), hoyY = Y(x.per);
+  caja.innerHTML = `<p class="gl" aria-live="off"></p><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="PER desde ${mesDe(t0)}: mínimo ${veces(mn[1])}, mediana ${veces(md)}, máximo ${veces(mx[1])}, hoy ${veces(x.per)}">
+<defs><clipPath id="pcara"><rect x="0" y="${T}" width="${W}" height="${Math.max(0, ym - T)}"/></clipPath><clipPath id="pbar"><rect x="0" y="${ym}" width="${W}" height="${Math.max(0, H - B - ym)}"/></clipPath></defs>
+${ys.map(v => `<line x1="0" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="rej"/><text x="${W}" y="${Y(v) + 4}" text-anchor="end">${v}×</text>`).join('')}
+${as.map(a => `<text x="${xa(a)}" y="${H - 5}" text-anchor="${xa(a) < 16 ? 'start' : 'middle'}">${a}</text>`).join('')}
+<g clip-path="url(#pcara)" class="cara"><path d="${area}"/><path d="${linea}" class="l"/></g><g clip-path="url(#pbar)" class="bar"><path d="${area}"/><path d="${linea}" class="l"/></g>
+<line x1="0" x2="${W - R}" y1="${ym}" y2="${ym}" class="med"/><g class="cur" hidden><line y1="${T}" y2="${H - B}"/></g><circle class="pt" r="5" cx="${hoyX}" cy="${hoyY}"/></svg>
+<p class="ley"><span class="v">Más barata que su mediana</span><span class="r">Más cara</span></p>
+<div class="tres"><span>Mínimo<b>${veces(mn[1])}</b>${mesDe(mn[0])}</span><span>Mediana<b>${veces(md)}</b>en ${x.pera} años</span><span>Máximo<b>${veces(mx[1])}</b>${mesDe(mx[0])}</span></div>
+<p class="nota">${x.fte === 'trimestral' ? 'Cierre de cada semana entre el beneficio por acción de doce meses que ya se había publicado.' : 'Se usan las cuentas anuales, así que es menos preciso.'}${huecos ? ' Los huecos son épocas con pérdidas, con beneficio casi nulo o sin datos.' : ''}${corta ? ` Los picos por encima de ${nf(hi, 0)}× se salen de la gráfica.` : ''}</p>`;
+  const svg = caja.querySelector('svg'), gl = caja.querySelector('.gl'), cur = caja.querySelector('.cur'), pt = caja.querySelector('.pt');
+  const pon = v => {
+    const fin = v === d[d.length - 1], cx = X(v[0]);
+    gl.innerHTML = `${fin ? 'Hoy' : new Date(v[0]).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}: <b class="${v[1] <= md ? 'sube' : 'cara'}">PER ${veces(v[1])}</b>`;
+    pt.setAttribute('cx', cx); pt.setAttribute('cy', Math.max(T, Y(v[1]))); cur.toggleAttribute('hidden', fin); cur.setAttribute('transform', `translate(${cx} 0)`);
+  };
+  const ve = e => { const b = svg.getBoundingClientRect(), t = t0 + (e.clientX - b.left) / (W - R) * (t1 - t0); pon(val.reduce((a, c) => Math.abs(c[0] - t) < Math.abs(a[0] - t) ? c : a)); };
+  svg.onpointerdown = svg.onpointermove = ve; svg.onpointerleave = () => pon(d[d.length - 1]);
+  pon(d[d.length - 1]);
 }
 
 function ficha(t) {
@@ -197,7 +236,7 @@ ${pares.length ? `<h2>Las que más cumplen en su sector</h2>${reja(pares)}` : ''
     try { if (navigator.share) return await navigator.share({ title: `${x.t} · ${x.nom}`, url: enlace(x.t) }); await navigator.clipboard.writeText(enlace(x.t)); b.textContent = 'Enlace copiado'; }
     catch (err) { if (err.name !== 'AbortError') prompt('Copia este enlace:', enlace(x.t)); }
   };
-  montaGrafico(x); pintaAnos(x);
+  montaGrafico(x); pintaPer(x);
 }
 
 function todas(par) {
