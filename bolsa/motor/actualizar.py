@@ -114,7 +114,14 @@ def pon_sector(empresas):
 
 
 def publicados(filas, cuentas):
-    """[[fecha, BPA, previsto o null, 1 si cierra el año]] de cada publicación de resultados."""
+    """[[fecha, BPA, previsto o null, 1 si cierra el año]] de cada publicación de resultados.
+    Si Yahoo no las da (casi todo el Reino Unido y parte de Francia y España), el BPA de cada ejercicio: [[cierre, BPA, null, 2]]."""
+    if not filas or (date.today() - filas[-1][0]).days > 400:
+        anual = {}
+        for fuente in ("sec", "yahoo"):  # manda Yahoo
+            anual.update(cuentas.get(fuente, {}).get("Diluted EPS", {}))
+        if len(anual) >= 2 and (date.today() - max(anual)).days < 730:
+            return [[str(f), round(v, 4), None, 2] for f, v in sorted(anual.items())]
     fines = [f for fuente in cuentas.values() for c in fuente.values() for f in c]
     fin, sal, visto = max(fines, default=None), [], set()
     for f, v, e in filas:

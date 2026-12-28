@@ -136,7 +136,7 @@ function montaGrafico(x) {
   const corto = v => nf(v, v < 10 ? 2 : v < 1000 ? 1 : 0), claveL = 'lin-' + x.t;
   G = new Velas(caja.querySelector('.lienzo'), { precio: v => dinero(v, x.mon), corto, alDibujar: l => guarda(claveL, l) });
   const g = G; g.lineas = lee(claveL, []); g.pon({ ...op, mediana: x.perh });
-  pideRes(x.t).then(rs => { if (g === G) g.marcas(rs.map(r => ({ t: r.t, c: r.q[2], s: r.tipo[0], txt: r.est == null ? `BPA ${nf(r.bpa, 2)}, sin previsión` : `BPA ${nf(r.bpa, 2)} · previsto ${nf(r.est, 2)}${r.dif == null ? '' : ` · ${pct(r.dif, 1)}`}` }))); });
+  pideRes(x.t).then(rs => { if (g === G) g.marcas(rs.map(r => ({ t: r.t, c: r.q[2], s: r.tipo[0], txt: r.anios ? `Año cerrado el ${new Date(r.f).toLocaleDateString('es-ES')}: BPA ${nf(r.bpa, 2)}${r.dif == null ? '' : ` · ${pct(r.dif, 1)}`}` : r.est == null ? `BPA ${nf(r.bpa, 2)}, sin previsión` : `BPA ${nf(r.bpa, 2)} · previsto ${nf(r.est, 2)}${r.dif == null ? '' : ` · ${pct(r.dif, 1)}`}` }))); });
   caja.querySelector('select').value = op.tipo;
   const cache = {}; let int, bpa;
   const carga = i => cache[i] ||= Promise.all([pideTxt(`datos/${i}/${encodeURIComponent(x.t)}.txt`), bpa ||= fetch(`${RAIZ}datos/e/${encodeURIComponent(x.t)}.json`).then(r => r.json()).catch(() => [])]).then(([t, e]) => {
@@ -167,6 +167,10 @@ const NOTA = { si: ['✓', 'Supera', '#1ff0b5'], igual: ['=', 'En línea', '#ffd
 const resT = {};
 function pideRes(t) {
   return resT[t] ||= fetch(`${RAIZ}datos/r/${encodeURIComponent(t)}.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).catch(() => []).then(l => l.map(([f, bpa, est, anual], i) => {
+    if (anual === 2) { // solo hay cuentas anuales: se compara con el año anterior
+      const p = l[i - 1], ant = p && Date.parse(f) - Date.parse(p[0]) < 400 * 864e5 ? p[1] : null, d = ant ? (bpa - ant) / Math.abs(ant) : null;
+      return { f, t: Date.parse(f), bpa, est: ant, anios: true, tipo: 'Año', dif: d, q: d == null ? NOTA.nada : d > .01 ? ['▲', 'Sube', NOTA.si[2]] : d < -.01 ? ['▼', 'Baja', NOTA.no[2]] : ['=', 'Igual', NOTA.igual[2]] };
+    }
     const a = l[i - 1] || l[i + 1], sem = a && Math.abs(Date.parse(f) - Date.parse(a[0])) > 150 * 864e5; // hay empresas que publican cada seis meses
     const d = est == null ? null : bpa - est, margen = est == null ? 0 : Math.max(.005, Math.abs(est) * .01);
     return { f, t: Date.parse(f), bpa, est, tipo: anual ? 'Año completo' : sem ? 'Semestre' : 'Trimestre', dif: d == null || Math.abs(est) < .02 ? null : d / Math.abs(est), q: NOTA[d == null ? 'nada' : Math.abs(d) <= margen + 1e-9 ? 'igual' : d > 0 ? 'si' : 'no'] };
@@ -175,6 +179,12 @@ function pideRes(t) {
 function pintaRes(x) {
   pideRes(x.t).then(rs => {
     const caja = $('#resu'); if (!caja || actual() !== url(x.t)) return;
+    if (rs[0]?.anios) {
+      caja.innerHTML = `<h2>Resultados</h2><div class="per"><p>La fuente de datos no da los trimestres ni las previsiones de esta empresa. Este es su beneficio de cada año.</p>
+<table class="tres2"><thead><tr><th>Cierre del año</th><th>BPA</th><th>Frente al año anterior</th></tr></thead><tbody>${rs.slice(-10).reverse().map(r => `<tr><td>${new Date(r.f).toLocaleDateString('es-ES', { month: 'short', year: 'numeric' })}</td><td><b>${nf(r.bpa, 2)}</b></td><td style="color:${r.q[2]}">${r.dif == null ? '–' : `<b>${r.q[0]} ${Math.abs(r.dif) > 3 ? 'más del 300 %' : pct(r.dif, 1)}</b>`}</td></tr>`).join('')}</tbody></table>
+<p class="nota">BPA: beneficio por acción, en la moneda de sus cuentas. En la gráfica, <b>A</b> marca el día en que cerró cada año, no el día en que se publicó. Verde, gana más que el año anterior; rojo, gana menos.</p></div>`;
+      return;
+    }
     if (!rs.length || Date.now() - rs[rs.length - 1].t > 400 * 864e5) { caja.innerHTML = `<h2>Resultados</h2><p class="nota">${rs.length ? `La fuente de datos no da los resultados de esta empresa desde ${mesDe(rs[rs.length - 1].f)}.` : 'La fuente de datos no da los resultados de esta empresa.'}</p>`; return; }
     const u = rs.slice(-8).reverse(), con = u.filter(r => r.est != null), si = con.filter(r => r.q === NOTA.si).length, ig = con.filter(r => r.q === NOTA.igual).length;
     const fila = r => `<tr><td>${new Date(r.f).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}<small>${r.tipo}</small></td><td>${r.est == null ? '–' : nf(r.est, 2)}</td><td><b>${nf(r.bpa, 2)}</b></td><td style="color:${r.q[2]}"><b>${r.q[0]} ${r.dif == null ? '' : Math.abs(r.dif) > 3 ? (r.dif > 0 ? 'más de +300 %' : 'más de −300 %') : pct(r.dif, 1)}</b><small>${r.q[1]}</small></td></tr>`;
