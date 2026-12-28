@@ -10,7 +10,7 @@ ESQUEMA = """
 CREATE TABLE IF NOT EXISTS precios(t TEXT, f TEXT, a REAL, x REAL, n REAL, c REAL, v REAL, PRIMARY KEY(t, f)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS fichas(t TEXT PRIMARY KEY, f TEXT, info TEXT, f_cuentas TEXT, f_bpa TEXT);
 CREATE TABLE IF NOT EXISTS cuentas(t TEXT, fin TEXT, concepto TEXT, fuente TEXT, valor REAL, PRIMARY KEY(t, fin, concepto, fuente)) WITHOUT ROWID;
-CREATE TABLE IF NOT EXISTS resultados(t TEXT, f TEXT, bpa REAL, PRIMARY KEY(t, f)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS resultados(t TEXT, f TEXT, bpa REAL, est REAL, PRIMARY KEY(t, f)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS diario(t TEXT, f TEXT, precio REAL, per REAL, per_previsto REAL, objetivo REAL, analistas INTEGER, capitalizacion REAL, negocio INTEGER, precio_ok INTEGER, evaluados INTEGER, estado TEXT, PRIMARY KEY(t, f)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS avisos(t TEXT, f TEXT, PRIMARY KEY(t, f)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS sec(t TEXT PRIMARY KEY, f TEXT);
@@ -26,6 +26,10 @@ class Base:
     def __init__(self, ruta):
         self.db = sqlite3.connect(ruta)
         self.db.executescript(ESQUEMA)
+        if "est" not in [c[1] for c in self.db.execute("PRAGMA table_info(resultados)")]:
+            with self.db:  # bases anteriores a guardar lo previsto: se añade y se vuelve a pedir todo una vez
+                self.db.execute("ALTER TABLE resultados ADD COLUMN est REAL")
+                self.db.execute("UPDATE fichas SET f_bpa=NULL")
 
     # --- precios ---
     def ultimas(self):
@@ -86,20 +90,27 @@ class Base:
         return r
 
     def guarda_resultados(self, t, filas):
-        """Yahoo recalcula el BPA antiguo tras un split. Si lo común ya no coincide, manda lo nuevo."""
+        """filas: [(fecha, BPA, BPA previsto o None)]. Yahoo recalcula el BPA antiguo tras un split. Si lo común ya no coincide, manda lo nuevo."""
         viejo = dict(self.db.execute("SELECT f, bpa FROM resultados WHERE t=?", (t,)))
-        nuevo = {str(f): v for f, v in filas}
+        nuevo = {str(f): v for f, v, _ in filas}
         comun = [k for k in nuevo if k in viejo]
         igual = comun and sum(abs(nuevo[k] - viejo[k]) <= .02 + .02 * abs(viejo[k]) for k in comun) >= .8 * len(comun)
         with self.db:
             if not igual:
                 self.db.execute("DELETE FROM resultados WHERE t=?", (t,))
-            self.db.executemany("INSERT OR REPLACE INTO resultados VALUES(?,?,?)", [(t, k, v) for k, v in nuevo.items()])
+            self.db.executemany("INSERT OR REPLACE INTO resultados(t, f, bpa, est) VALUES(?,?,?,?)", [(t, str(f), v, e) for f, v, e in filas])
 
     def resultados(self):
         r = {}
-        for t, f, v in self.db.execute("SELECT * FROM resultados ORDER BY t, f"):
+        for t, f, v in self.db.execute("SELECT t, f, bpa FROM resultados ORDER BY t, f"):
             r.setdefault(t, []).append((date.fromisoformat(f), v))
+        return r
+
+    def previstos(self):
+        """{ticker: [(fecha, BPA, BPA previsto o None)]}"""
+        r = {}
+        for t, f, v, e in self.db.execute("SELECT t, f, bpa, est FROM resultados ORDER BY t, f"):
+            r.setdefault(t, []).append((date.fromisoformat(f), v, e))
         return r
 
     def guarda_diario(self, empresas):

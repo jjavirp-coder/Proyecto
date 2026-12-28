@@ -3,6 +3,7 @@
  *   const g = new Velas(elemento, { precio: v => v.toFixed(2) + ' €' });
  *   g.datos([{ t, o, h, l, c, v, per }, …]);        // t en milisegundos, de antiguo a reciente
  *   g.pon({ tipo: 'velas', log: true, ma20: true, rsi: true });
+ *   g.marcas([{ t, c, s, txt }, …]);              // señales bajo las velas: color, letra y texto al tocarlas
  *   g.ver(120);                                     // últimas 120 velas; g.ver() las muestra todas
  *
  * tipo: velas | huecas | barras | linea | area
@@ -42,7 +43,14 @@
     datos(d) {
       this.d = d; const c = d.map(b => b.c);
       this.i = { ma20: calc.sma(c, 20), ma50: calc.sma(c, 50), ma200: calc.sma(c, 200), bol: calc.bol(c), rsi: calc.rsi(c), macd: calc.macd(c), per: d.map(b => b.per ?? null) };
-      this.cruz = null; return this.ver(Math.min(this.n, d.length));
+      this.cruz = null; this._situa(); return this.ver(Math.min(this.n, d.length));
+    }
+    marcas(m) { this.mk = m; this._situa(); this.pinta(); return this; }
+    // Cada marca, en su vela: el mismo día (o la siguiente sesión) en diario; la vela que la contiene en semanal y mensual.
+    _situa() {
+      const d = this.d; this.ms = []; if (!d.length || !this.mk) return;
+      const largo = d.length > 1 && (d[d.length - 1].t - d[0].t) / (d.length - 1) > 4 * 864e5; let i = 0;
+      for (const m of this.mk) { if (m.t < d[0].t) continue; while (i < d.length && d[i].t < m.t) i++; const j = i < d.length && d[i].t === m.t ? i : largo ? i - 1 : i; if (j >= 0 && j < d.length) this.ms.push({ ...m, i: j }); }
     }
     pon(o) { Object.assign(this.o, o); this.pinta(); return this; }
     ver(n) { this.n = lim(n || this.d.length, 8, Math.max(8, this.d.length)); this.fin = this.d.length; this.pinta(); return this; }
@@ -105,6 +113,12 @@
       }
       for (const m of ['ma20', 'ma50', 'ma200']) if (o[m]) linea(i => this.i[m][i], Y, col[m]);
 
+      // Marcas: con letra si caben; si no, un punto
+      if (o.res && this.ms?.length) {
+        const vis = this.ms.filter(m => m.i >= i0 && m.i <= i1), hueco = pw / Math.max(1, vis.length), r = hueco >= 21 ? 8 : hueco >= 10 ? 4 : 2.5, y = mh - 11;
+        for (const m of vis) { x.fillStyle = m.c; x.strokeStyle = col.fondo; x.lineWidth = r > 4 ? 2 : 1; x.beginPath(); x.arc(X(m.i), y, r, 0, 7); x.stroke(); x.fill(); if (r === 8) txt(m.s, X(m.i), y + .5, '#050615', 'center', 700); }
+      }
+
       // Líneas de tendencia: guardadas por fecha y precio, valen en cualquier intervalo
       const deT = t => { let lo = 0, hi = d.length - 1; if (t <= d[0].t) return 0; while (lo < hi) { const m = (lo + hi + 1) >> 1; d[m].t <= t ? lo = m : hi = m - 1; } return lo; };
       const raya = (p, q) => { x.strokeStyle = col.dibujo; x.lineWidth = 2; x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); x.stroke(); };
@@ -147,6 +161,10 @@
       const cifra = z => z.toLocaleString('es-ES', { maximumFractionDigits: z < 10 ? 3 : z < 1000 ? 2 : 0 });
       for (const [k, z] of ley) { txt(k, q, 13, col.texto); q += x.measureText(k).width + 4; txt(cifra(z), q, 13, cc); q += x.measureText(cifra(z)).width + 9; }
       if (q < pw - 40) txt((v >= 0 ? '+' : '−') + Math.abs(v * 100).toLocaleString('es-ES', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + ' %', q, 13, cc);
+      if (o.res && cur != null && this.ms?.length) {
+        const m = this.ms.reduce((a, c) => Math.abs(c.i - cur) < Math.abs(a.i - cur) ? c : a);
+        if (Math.abs(m.i - cur) * bw <= 9) { x.font = `600 ${f}px ${this.fuente}`; const w = Math.min(pw - 8, x.measureText(m.txt).width + 16), q = lim(X(m.i) - w / 2, 4, pw - w - 4), y = mh - 46; x.fillStyle = m.c; x.beginPath(); x.roundRect(q, y, w, 22, 6); x.fill(); txt(m.txt, q + 8, y + 11.5, '#050615', 'left', 600); }
+      }
       this.cv.setAttribute('aria-label', `Gráfico de precio, ${i1 - i0 + 1} velas visibles. Mínimo ${this.precio(lo)}, máximo ${this.precio(hi)}, último ${this.precio(u.c)}.`);
     }
 

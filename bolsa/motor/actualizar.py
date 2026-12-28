@@ -113,6 +113,22 @@ def pon_sector(empresas):
     return medianas
 
 
+def publicados(filas, cuentas):
+    """[[fecha, BPA, previsto o null, 1 si cierra el año]] de cada publicación de resultados."""
+    fines = [f for fuente in cuentas.values() for c in fuente.values() for f in c]
+    fin, sal, visto = max(fines, default=None), [], set()
+    for f, v, e in filas:
+        anual = 0
+        if fin:
+            # Último cierre de ejercicio antes de publicar: la primera publicación tras él es la del año completo.
+            cierre = max(c for a in (f.year - 1, f.year) if (c := date(a, fin.month, min(fin.day, 28))) < f)
+            if (f - cierre).days <= 130 and cierre not in visto:
+                visto.add(cierre)
+                anual = 1
+        sal.append([str(f), round(v, 4), None if e is None else round(e, 4), anual])
+    return sal
+
+
 def orden_total(e):
     return e["c"][0] + e["m"][0], (e["c"][0] + e["m"][0]) / max(1, e["c"][1] + e["m"][1]), e["c"][2] + e["m"][2]
 
@@ -362,8 +378,8 @@ def main():
                 pass
         if nuevo or dias(sale["f_bpa"]) >= 14:
             try:
-                r = y.get_earnings_dates(limit=100)["Reported EPS"].dropna()
-                sale["res"] = [(d.date(), float(x)) for d, x in r.items()]
+                r = y.get_earnings_dates(limit=100).dropna(subset=["Reported EPS"])
+                sale["res"] = [(d.date(), float(x), num(e)) for d, x, e in zip(r.index, r["Reported EPS"], r["EPS Estimate"])]
                 sale["f_bpa"] = str(hoy)
             except Exception:
                 pass
@@ -388,7 +404,7 @@ def main():
             if d["res"]:
                 base.guarda_resultados(t, d["res"])
     print("fichas que Yahoo no ha dado:", len(guardados), guardados[:15])
-    fichas, cuentas, resultados = base.fichas(), base.cuentas(), base.resultados()
+    fichas, cuentas, resultados, previstos = base.fichas(), base.cuentas(), base.resultados(), base.previstos()
 
     def una(t):
         if t not in fichas:
@@ -425,6 +441,8 @@ def main():
         if (hoy - fechas[-1]).days > 7 or (hoy - f_ficha).days > 45:
             e["e"], e["viejo"] = "sin", 1  # se enseña lo último guardado, pero no se recomienda
         (DATOS / "a" / f"{t}.json").write_text(js(mper.por_anos(mper.serie_per(bpa, fechas[-2520:], cierres[-2520:]))))
+        (DATOS / "r").mkdir(exist_ok=True)
+        (DATOS / "r" / f"{t}.json").write_text(js(publicados(previstos.get(t, []), cuentas.get(t, {}))))
         (DATOS / "e" / f"{t}.json").write_text(js([[str(f), v] for f, v in bpa]))
         return t, e, None
 

@@ -118,7 +118,7 @@ function senales(tit, n, ss) {
 const pideTxt = r => fetch(RAIZ + r).then(q => { if (!q.ok) throw q.status; return q.text(); });
 const velas = s => s.trim().split('\n').map(l => { const [d, o, h, w, c, v] = l.split(','); return { t: Date.UTC(+d.slice(0, 4), d.slice(4, 6) - 1, +d.slice(6)), o: +o, h: +h, l: +w, c: +c, v: +v }; });
 const RANGO = { '1M': ['d', 21], '6M': ['d', 126], '1A': ['d', 252], '2A': ['d', 504], '5A': ['s', 261], '10A': ['s', 522], 'Máx': ['m', 0] };
-const CAPA = [['ma20', 'Media 20', '#ffd447'], ['ma50', 'Media 50', '#29e0ff'], ['ma200', 'Media 200', '#c77dff'], ['bol', 'Bollinger', '#7f8cff'], ['vol', 'Volumen', '#1ff0b5'], ['rsi', 'RSI', '#c77dff'], ['macd', 'MACD', '#29e0ff'], ['per', 'PER', '#ff9d5c']];
+const CAPA = [['ma20', 'Media 20', '#ffd447'], ['ma50', 'Media 50', '#29e0ff'], ['ma200', 'Media 200', '#c77dff'], ['bol', 'Bollinger', '#7f8cff'], ['vol', 'Volumen', '#1ff0b5'], ['rsi', 'RSI', '#c77dff'], ['macd', 'MACD', '#29e0ff'], ['per', 'PER', '#ff9d5c'], ['res', 'Resultados', '#f1f3ff']];
 
 // PER de cada vela con el último beneficio ya publicado. `d`: milisegundos de la fecha de la vela a la de su cierre.
 function conPer(vs, e, d = 0) {
@@ -127,7 +127,7 @@ function conPer(vs, e, d = 0) {
 }
 
 function montaGrafico(x) {
-  const op = { tipo: 'velas', log: false, vol: true, ma50: true, per: !!x.perh, ...lee('graf', {}) };
+  const op = { tipo: 'velas', log: false, vol: true, ma50: true, per: !!x.perh, res: true, ...lee('graf', {}) };
   if (!x.perh) op.per = false;
   const caja = $('#graf'), b = (a, v, t, on, est = '') => `<button type="button" data-${a}="${v}" aria-pressed="${!!on}" ${est}>${t}</button>`;
   caja.innerHTML = `<div class="barra" role="toolbar" aria-label="Periodo y velas">${Object.keys(RANGO).map(r => b('r', r, r)).join('')}<span></span>${b('i', 'd', 'Día')}${b('i', 's', 'Semana')}${b('i', 'm', 'Mes')}</div>
@@ -136,6 +136,7 @@ function montaGrafico(x) {
   const corto = v => nf(v, v < 10 ? 2 : v < 1000 ? 1 : 0), claveL = 'lin-' + x.t;
   G = new Velas(caja.querySelector('.lienzo'), { precio: v => dinero(v, x.mon), corto, alDibujar: l => guarda(claveL, l) });
   const g = G; g.lineas = lee(claveL, []); g.pon({ ...op, mediana: x.perh });
+  pideRes(x.t).then(rs => { if (g === G) g.marcas(rs.map(r => ({ t: r.t, c: r.q[2], s: r.tipo[0], txt: r.est == null ? `BPA ${nf(r.bpa, 2)}, sin previsión` : `BPA ${nf(r.bpa, 2)} · previsto ${nf(r.est, 2)}${r.dif == null ? '' : ` · ${pct(r.dif, 1)}`}` }))); });
   caja.querySelector('select').value = op.tipo;
   const cache = {}; let int, bpa;
   const carga = i => cache[i] ||= Promise.all([pideTxt(`datos/${i}/${encodeURIComponent(x.t)}.txt`), bpa ||= fetch(`${RAIZ}datos/e/${encodeURIComponent(x.t)}.json`).then(r => r.json()).catch(() => [])]).then(([t, e]) => {
@@ -159,6 +160,30 @@ function montaGrafico(x) {
   };
   caja.querySelector('select').onchange = e => { op.tipo = e.target.value; g.pon({ tipo: op.tipo }); guarda('graf', op); };
   muestra(...RANGO['1A'], '1A');
+}
+
+// ---------- Resultados publicados: beneficio por acción (BPA) real frente al previsto ----------
+const NOTA = { si: ['✓', 'Supera', '#1ff0b5'], igual: ['=', 'En línea', '#ffd447'], no: ['✕', 'No llega', '#ff6b8a'], nada: ['–', 'Sin previsión', '#a3abd6'] };
+const resT = {};
+function pideRes(t) {
+  return resT[t] ||= fetch(`${RAIZ}datos/r/${encodeURIComponent(t)}.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).catch(() => []).then(l => l.map(([f, bpa, est, anual], i) => {
+    const a = l[i - 1] || l[i + 1], sem = a && Math.abs(Date.parse(f) - Date.parse(a[0])) > 150 * 864e5; // hay empresas que publican cada seis meses
+    const d = est == null ? null : bpa - est, margen = est == null ? 0 : Math.max(.005, Math.abs(est) * .01);
+    return { f, t: Date.parse(f), bpa, est, tipo: anual ? 'Año completo' : sem ? 'Semestre' : 'Trimestre', dif: d == null || Math.abs(est) < .02 ? null : d / Math.abs(est), q: NOTA[d == null ? 'nada' : Math.abs(d) <= margen + 1e-9 ? 'igual' : d > 0 ? 'si' : 'no'] };
+  }));
+}
+function pintaRes(x) {
+  pideRes(x.t).then(rs => {
+    const caja = $('#resu'); if (!caja || actual() !== url(x.t)) return;
+    if (!rs.length) { caja.innerHTML = '<h2>Resultados</h2><p class="nota">No hay resultados publicados con datos de beneficio por acción.</p>'; return; }
+    const u = rs.slice(-8).reverse(), con = u.filter(r => r.est != null), si = con.filter(r => r.q === NOTA.si).length, ig = con.filter(r => r.q === NOTA.igual).length;
+    const fila = r => `<tr><td>${new Date(r.f).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}<small>${r.tipo}</small></td><td>${r.est == null ? '–' : nf(r.est, 2)}</td><td><b>${nf(r.bpa, 2)}</b></td><td style="color:${r.q[2]}"><b>${r.q[0]} ${r.dif == null ? '' : pct(r.dif, 1)}</b><small>${r.q[1]}</small></td></tr>`;
+    const tabla = l => l.map(fila).join('');
+    caja.innerHTML = `<h2>Resultados</h2><div class="per">${con.length ? `<p>Ha superado lo previsto en <b>${si} de las ${con.length}</b> últimas publicaciones${ig ? ` y ha quedado en línea en ${ig}` : ''}.</p>` : '<p>No hay previsiones de analistas para compararlos.</p>'}
+<table class="tres2"><thead><tr><th>Publicado</th><th>Previsto</th><th>Real</th><th>Resultado</th></tr></thead><tbody>${tabla(u)}</tbody></table>${rs.length > 8 ? '<button type="button" class="enl" id="masres">Ver anteriores</button>' : ''}
+<p class="nota">Beneficio por acción (BPA) frente a la media de los analistas. En la gráfica: ${[...new Set(rs.map(r => r.tipo))].map(t => `<b>${t[0]}</b>, ${t.toLowerCase()}`).join('; ')}. Verde, supera lo previsto; amarillo, en línea; rojo, no llega. Aunque se publique el año completo, se compara solo el último periodo.</p></div>`;
+    if ($('#masres')) $('#masres').onclick = e => { caja.querySelector('tbody').innerHTML = tabla(rs.slice().reverse().slice(0, 40)); e.target.remove(); };
+  });
 }
 
 function bloquePer(x) {
@@ -221,9 +246,10 @@ function ficha(t) {
   V.innerHTML = `<div class="fcab">${rueda(x, 92)}<div><h1>${esc(x.nom)}</h1><p class="nota">${esc([x.t, notaSec(x)].filter(Boolean).join(' · '))}</p></div></div>
 <div class="fpre"><b>${esc(dinero(x.p, x.mon))}</b><span class="${signo(x.d1)}">${pct(x.d1, 1)} en el día</span><span class="${signo(x.a1)}">${pct(x.a1, 1)} en un año</span></div>
 <p class="nota">Cierre del ${new Date(x.f).toLocaleDateString('es-ES')}${x.res && x.res >= new Date().toISOString().slice(0, 10) ? ` · Próximos resultados: ${new Date(x.res).toLocaleDateString('es-ES')}` : ''}</p>
-<div class="vered ${x.e}"><strong>${ESTADO[x.e][0]}</strong><p>${x.dud ? 'El precio no coincide con otras fuentes: en revisión.' : x.viejo ? 'No llegan datos nuevos: se enseña lo último guardado y no se recomienda hasta que se actualice.' : ESTADO[x.e][1]}</p></div>
+<div class="vered ${x.e}"><strong>${ESTADO[x.e][0]}</strong><p>${x.dud ? 'El precio no coincide con otras fuentes: en revisión.' : x.viejo ? 'No llegan datos nuevos: se enseña lo último guardado y no se puntúa hasta que se actualice.' : ESTADO[x.e][1]}</p></div>
 <div id="graf" class="graf"></div>
 <p style="margin-top:.9rem"><button class="btn" id="fav" aria-pressed="${fav}">${fav ? '★ Favorita' : '☆ Favorita'}</button> <a class="btn" href="#/cuenta?t=${encodeURIComponent(x.t)}">Añadir a mi cartera</a> <button class="btn" id="pasa">Compartir</button></p><div id="lper">${fav ? campoPer(x) : ''}</div>
+<div id="resu"></div>
 ${bloquePer(x)}
 <div class="dos">${senales('Negocio', x.c, x.sc)}${senales('Precio', x.m, x.sm)}</div>
 <h2>Datos clave</h2><dl>${[['Capitalización', grande(x.cap, x.mon)], ['PER', veces(x.per)], ['PER medio de 5 años', veces(x.per5)], ['PER previsto', veces(x.perf)], ['Precio objetivo', dinero(x.obj, x.mon)], ['Analistas', x.an || '–'], ['Máximo anual', dinero(x.max, x.mon)], ['Mínimo anual', dinero(x.min, x.mon)]].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
@@ -237,7 +263,7 @@ ${pares.length ? `<h2>Las que más cumplen en su sector</h2>${reja(pares)}` : ''
     try { if (navigator.share) return await navigator.share({ title: `${x.t} · ${x.nom}`, url: enlace(x.t) }); await navigator.clipboard.writeText(enlace(x.t)); b.textContent = 'Enlace copiado'; }
     catch (err) { if (err.name !== 'AbortError') prompt('Copia este enlace:', enlace(x.t)); }
   };
-  montaGrafico(x); pintaPer(x);
+  montaGrafico(x); pintaRes(x); pintaPer(x);
 }
 
 function todas(par) {
