@@ -79,13 +79,14 @@ const SENALP = {
   v: ['Volumen alto', 'En las últimas cuatro semanas ha subido alguna con un volumen un 50 % mayor de lo normal.'],
   ds: ['Doble suelo', 'Tras caer, ha rebotado dos veces en un precio parecido y ha cerrado por encima del pico de en medio.'],
   ta: ['Taza con asa', 'Cayó en forma de taza, volvió al mismo nivel, descansó un poco (el asa) y ha cerrado por encima.'],
+  tf: ['Taza en formación', 'Tiene la forma de taza y el asa, pero todavía no ha roto.'],
 };
 const susSenales = x => x.pa ? [x.pa.f && 'f', x.pa.v && 'v', x.pa.p?.k].filter(Boolean) : [];
 const chips = x => susSenales(x).map(k => `<span class="chip">${SENALP[k][0]}</span>`).join('');
 function bloqueSenales(x) {
   const ks = susSenales(x), p = x.pa?.p;
-  return `<h2>Señales del precio</h2><div class="per">${ks.length ? `<ul class="sep">${ks.map(k => `<li><b>${SENALP[k][0]}</b> ${SENALP[k][1]}${p && k === p.k ? ` Lo rompió en la semana del ${new Date(p.r).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}, al pasar de ${esc(dinero(p.n, x.mon))}. <button type="button" class="enl" id="verpat">Verlo en la gráfica</button>` : ''}</li>`).join('')}</ul>` : '<p>Ahora mismo no hay ninguna: ni fuerza, ni volumen alto, ni doble suelo o taza con asa recientes.</p>'}
-<p class="nota">Solo informan y no cuentan para «Óptima». Probadas con los precios desde 2006, estas señales no dieron mejor resultado que la media en los tres meses siguientes. <a href="#/metodo">Más información</a></p></div>`;
+  return `<h2>Señales del precio</h2><div class="per">${ks.length ? `<ul class="sep">${ks.map(k => `<li><b>${SENALP[k][0]}</b> ${SENALP[k][1]}${p && k === p.k ? `${k === 'tf' ? ` Rompería con un cierre semanal por encima de ${esc(dinero(p.n, x.mon))}.` : ` Lo rompió en la semana del ${new Date(p.r).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}, al pasar de ${esc(dinero(p.n, x.mon))}.`} <button type="button" class="enl" id="verpat">Verlo en la gráfica</button>` : ''}</li>`).join('')}</ul>` : '<p>Ahora mismo no hay ninguna: ni fuerza, ni volumen alto, ni doble suelo o taza con asa recientes.</p>'}
+<p class="nota">Solo informan y no cuentan para «Óptima». Probadas con los precios desde 2006, estas señales no dieron mejor resultado que la media en los tres meses siguientes, y las tazas quedaron algo peor. <a href="#/metodo">Más información</a></p></div>`;
 }
 
 const carta = x => `<a class="carta ${x.e}" href="${url(x.t)}">${rueda(x)}<span><span class="tk">${esc(x.t)}</span><span class="nm">${esc(x.nom)}</span>${st(x.e)}</span>
@@ -151,7 +152,7 @@ function montaGrafico(x) {
   const corto = v => nf(v, v < 10 ? 2 : v < 1000 ? 1 : 0), claveL = 'lin-' + x.t;
   G = new Velas(caja.querySelector('.lienzo'), { precio: v => dinero(v, x.mon), corto, alDibujar: l => guarda(claveL, l) });
   const g = G; g.lineas = lee(claveL, []); g.pon({ ...op, mediana: x.perh });
-  if (x.pa?.p) g.patron({ curva: x.pa.p.k === 'ta', n: x.pa.p.n, txt: SENALP[x.pa.p.k][0], x: x.pa.p.x.map(([f, p]) => [Date.parse(f), p]) });
+  if (x.pa?.p) g.patron({ curva: x.pa.p.k !== 'ds', n: x.pa.p.n, txt: SENALP[x.pa.p.k][0], x: x.pa.p.x.map(([f, p]) => [Date.parse(f), p]) });
   pideRes(x.t).then(rs => { if (g === G) g.marcas(rs.map(r => ({ t: r.t, c: r.q[2], s: r.tipo[0], txt: r.anios ? `Año cerrado el ${new Date(r.f).toLocaleDateString('es-ES')}: BPA ${nf(r.bpa, 2)}${r.dif == null ? '' : ` · ${pct(r.dif, 1)}`}` : r.est == null ? `BPA ${nf(r.bpa, 2)}, sin previsión` : `BPA ${nf(r.bpa, 2)} · previsto ${nf(r.est, 2)}${r.dif == null ? '' : ` · ${pct(r.dif, 1)}`}` }))); });
   caja.querySelector('select').value = op.tipo;
   const cache = {}; let int, bpa;
@@ -326,7 +327,7 @@ function metodo() {
 <h2>Cuándo sale «Óptima»</h2><ul><li>Cumple al menos el 85 % de los factores que se le pueden medir: 15 de 17, o 12 de 14.</li><li>Cumple al menos el 70 % de los factores de negocio y el 55 % de los de precio.</li><li>Está barata por PER (frente a su mediana o a su media de 5 años) o por PEG.</li><li>No ha caído más de un 10 % en el último mes.</li></ul>
 <h2>Negocio</h2>${l(K.slice(0, 9))}<h2>Precio</h2>${l(K.slice(9))}
 <h2>El PER histórico</h2><p>Se divide el precio de cada día entre el beneficio por acción de los doce meses anteriores que ya se conocía ese día. Se compara el PER de hoy con la mediana de hasta diez años.</p>
-<h2>Señales del precio</h2><p>Se calculan con velas semanales, solo informan y <b>no cuentan para «Óptima»</b>.</p><ul>${Object.values(SENALP).map(s => `<li><b>${s[0]}.</b> ${s[1]}</li>`).join('')}</ul><p>Se han probado con los precios desde 2006 de las empresas que hoy están en la web: en los tres meses siguientes, la acción quedó por encima de la media entre el 45 y el 47 % de las veces. Es decir, por sí solas no han servido para acertar. Un patrón se enseña durante ocho semanas desde que rompe, y desaparece si el precio vuelve a caer por debajo.</p>
+<h2>Señales del precio</h2><p>Se calculan con velas semanales, solo informan y <b>no cuentan para «Óptima»</b>.</p><ul>${Object.values(SENALP).map(s => `<li><b>${s[0]}.</b> ${s[1]}</li>`).join('')}</ul><p>Se han probado con los precios desde 2006 de las empresas que hoy están en la web: en los tres meses siguientes, la acción quedó por encima de la media entre el 44 y el 47 % de las veces. Es decir, por sí solas no han servido para acertar. De las tazas en formación, el 58 % llegó a romper en las siete semanas siguientes. La taza clásica sale tras una subida; aquí también se marcan las que salen tras una caída. Un patrón que ya ha roto se enseña durante ocho semanas desde que rompe, y desaparece si el precio vuelve a caer por debajo.</p>
 <h2>Qué debes saber</h2><p>Si falta un dato, ese factor no entra en el total: por eso unas empresas salen sobre 17 y otras sobre 14. En bancos y aseguradoras no se miran la deuda ni la caja libre.</p>
 <p>Los umbrales son una elección razonable, no una fórmula probada: no se ha comprobado que ganen al mercado. Una acción «Óptima» puede bajar.</p>\n<p><b>No es una recomendación.</b> «Óptima» solo quiere decir que hoy cumple casi todos los factores de esta página. La web no conoce tu situación y no te dice que compres, vendas o mantengas nada. Su autor, Javier Rodríguez Pérez, puede tener acciones de las empresas que aparecen.</p>
 <p>Cuidado con las cíclicas, como memorias, mineras o petroleras: suelen parecer más baratas justo cuando sus beneficios están en el pico.</p>
