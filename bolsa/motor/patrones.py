@@ -45,25 +45,42 @@ def doble_suelo(h, l, c, desde):
 
 
 def taza(h, l, c, desde):
-    """Caída redondeada del 12 al 40 %, vuelta al mismo nivel, un descanso corto (el asa) y cierre por encima."""
+    """Caída redondeada del 12 al 40 %, vuelta al mismo nivel (±5 %) y un descanso corto, el asa.
+
+    El borde izquierdo puede ser un pico o un punto dentro de una caída (posible giro).
+    Rota si una semana cierra por encima del borde derecho; si no, «en formación» mientras siga cerca."""
     n = len(c)
-    altos = [i for i in range(max(K, desde - 70), n - 1) if h[i] == max(h[i - K:i + 2])]
-    for r in reversed(altos):
-        for a in reversed([x for x in altos if 7 <= r - x <= 52]):
-            if abs(h[r] / h[a] - 1) > .05 or max(h[a + 1:r]) > max(h[a], h[r]) * 1.01:
-                continue
+    for r in range(n - 3, max(60, desde - 8), -1):
+        if h[r] < max(h[r - K:r + 2]):
+            continue
+        # El borde izquierdo más cercano al nivel del derecho, sin nada más alto en medio.
+        izq = [a for a in range(r - 7, r - 53, -1) if abs(h[r] / h[a] - 1) <= .05 and max(h[a + 1:r]) <= max(h[a], h[r]) * 1.01]
+        for a in sorted(izq, key=lambda a: abs(h[r] / h[a] - 1)):
             q = min(range(a, r + 1), key=lambda i: l[i])
             if not .12 <= 1 - l[q] / h[a] <= .4 or not .2 <= (q - a) / (r - a) <= .8:
                 continue
-            for t in range(r + 2, min(n, r + 8)):
+            rota = None
+            for t in range(r + 1, min(n, r + 8)):
                 f = min(l[r + 1:t + 1])
                 if f < (l[q] + h[r]) / 2 or 1 - f / h[r] > .15:
                     break
                 if c[t] > h[r]:
-                    asa = min(range(r + 1, t), key=lambda i: l[i])
-                    if t >= desde and 1 - l[asa] / h[r] >= .03:
-                        return {"k": "ta", "n": h[r], "r": t, "x": [(a, "h"), (q, "l"), (r, "h"), (asa, "l"), (t, "c")]}
+                    rota = t
                     break
+            else:
+                t = n - 1
+                if n - 1 - r > 7:
+                    continue
+            if rota is None and t < n - 1 or rota is None and f < (l[q] + h[r]) / 2:
+                continue
+            asa = min(range(r + 1, t + (rota is None)), key=lambda i: l[i], default=None)
+            if asa is None or 1 - l[asa] / h[r] < .03:
+                continue
+            x = [(a, "h"), (q, "l"), (r, "h"), (asa, "l")]
+            if rota is not None and t >= desde:
+                return {"k": "ta", "n": h[r], "r": t, "x": x + [(t, "c")]}
+            if rota is None and 1 - f / h[r] <= .15 and c[-1] >= h[r] * .93:
+                return {"k": "tf", "n": h[r], "r": n - 1, "x": x + ([(n - 1, "c")] if asa < n - 1 else [])}
     return None
 
 
@@ -79,9 +96,9 @@ def de(semanas, dias):
         sal["f"] = 1
     if any(c[i] > c[i - 1] and v[i] > 1.5 * media(v, i - 1, 10) > 0 for i in range(n - 4, n)):
         sal["v"] = 1
-    hay = [p for p in (doble_suelo(h, l, c, n - VIGE), taza(h, l, c, n - VIGE)) if p and c[-1] >= p["n"] * .97]
+    hay = [p for p in (doble_suelo(h, l, c, n - VIGE), taza(h, l, c, n - VIGE)) if p and (p["k"] == "tf" or c[-1] >= p["n"] * .97)]
     if hay:
-        p = max(hay, key=lambda x: x["r"])
+        p = max(hay, key=lambda x: (x["k"] != "tf", x["r"]))  # antes lo que ya ha roto
 
         def punto(i, que, precio=None):
             # El día exacto dentro de la semana, si hay velas diarias.
