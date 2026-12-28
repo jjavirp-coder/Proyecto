@@ -175,9 +175,9 @@ function pideRes(t) {
 function pintaRes(x) {
   pideRes(x.t).then(rs => {
     const caja = $('#resu'); if (!caja || actual() !== url(x.t)) return;
-    if (!rs.length) { caja.innerHTML = '<h2>Resultados</h2><p class="nota">No hay resultados publicados con datos de beneficio por acción.</p>'; return; }
+    if (!rs.length || Date.now() - rs[rs.length - 1].t > 400 * 864e5) { caja.innerHTML = `<h2>Resultados</h2><p class="nota">${rs.length ? `La fuente de datos no da los resultados de esta empresa desde ${mesDe(rs[rs.length - 1].f)}.` : 'La fuente de datos no da los resultados de esta empresa.'}</p>`; return; }
     const u = rs.slice(-8).reverse(), con = u.filter(r => r.est != null), si = con.filter(r => r.q === NOTA.si).length, ig = con.filter(r => r.q === NOTA.igual).length;
-    const fila = r => `<tr><td>${new Date(r.f).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}<small>${r.tipo}</small></td><td>${r.est == null ? '–' : nf(r.est, 2)}</td><td><b>${nf(r.bpa, 2)}</b></td><td style="color:${r.q[2]}"><b>${r.q[0]} ${r.dif == null ? '' : pct(r.dif, 1)}</b><small>${r.q[1]}</small></td></tr>`;
+    const fila = r => `<tr><td>${new Date(r.f).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}<small>${r.tipo}</small></td><td>${r.est == null ? '–' : nf(r.est, 2)}</td><td><b>${nf(r.bpa, 2)}</b></td><td style="color:${r.q[2]}"><b>${r.q[0]} ${r.dif == null ? '' : Math.abs(r.dif) > 3 ? (r.dif > 0 ? 'más de +300 %' : 'más de −300 %') : pct(r.dif, 1)}</b><small>${r.q[1]}</small></td></tr>`;
     const tabla = l => l.map(fila).join('');
     caja.innerHTML = `<h2>Resultados</h2><div class="per">${con.length ? `<p>Ha superado lo previsto en <b>${si} de las ${con.length}</b> últimas publicaciones${ig ? ` y ha quedado en línea en ${ig}` : ''}.</p>` : '<p>No hay previsiones de analistas para compararlos.</p>'}
 <table class="tres2"><thead><tr><th>Publicado</th><th>Previsto</th><th>Real</th><th>Resultado</th></tr></thead><tbody>${tabla(u)}</tbody></table>${rs.length > 8 ? '<button type="button" class="enl" id="masres">Ver anteriores</button>' : ''}
