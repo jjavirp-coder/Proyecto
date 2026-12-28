@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-import compartir, contraste, per as mper, sec
+import compartir, contraste, patrones, per as mper, sec
 from base import Base, CONCEPTOS
 
 RAIZ = Path(__file__).resolve().parent
@@ -446,7 +446,7 @@ def main():
                 bpa.append((pub, round(actual, 4)))
         e = analizar(t, info, tabla, fechas, cierres, bpa, fuente if bpa else None)
         if (hoy - fechas[-1]).days > 7 or (hoy - f_ficha).days > 45:
-            e["e"], e["viejo"] = "sin", 1  # se enseña lo último guardado, pero no se recomienda
+            e["e"], e["viejo"] = "sin", 1  # se enseña lo último guardado, pero no se puntúa
         (DATOS / "a" / f"{t}.json").write_text(js(mper.por_anos(mper.serie_per(bpa, fechas[-2520:], cierres[-2520:]))))
         (DATOS / "r").mkdir(exist_ok=True)
         (DATOS / "r" / f"{t}.json").write_text(js(publicados(previstos.get(t, []), cuentas.get(t, {}))))
@@ -468,6 +468,11 @@ def main():
     if len(empresas) < .6 * len(tickers):
         sys.exit(f"Solo {len(empresas)} de {len(tickers)}: se conservan los datos anteriores")
     print("ventas por sector:", {k: round(v, 3) for k, v in pon_sector(empresas).items()})
+    for e in empresas:
+        pa = patrones.de(*((DATOS / d / f"{e['t']}.txt").read_text() for d in "sd"))
+        e.pop("pa", None)
+        if pa and not e.get("viejo"):
+            e["pa"] = pa
     empresas.sort(key=orden_total, reverse=True)
     orden = [e["t"] for e in empresas if e["e"] == "optimo"] + [e["t"] for e in empresas if e["e"] != "optimo"]
     malas = contraste.dudosas(series, orden)
