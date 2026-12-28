@@ -73,8 +73,23 @@ function chispa(c, W = 110, H = 34) {
 }
 const barato = x => x.perq != null && x.perh ? `PER ${veces(x.per)}, su mediana ${veces(x.perh)}` : x.per ? `PER ${veces(x.per)}` : notaSec(x);
 const notaSec = x => SECTOR[x.sec] || x.sec || '';
+// ---------- Señales de precio: solo informan, no cuentan para «Óptima» ----------
+const SENALP = {
+  f: ['Con fuerza', 'El precio está por encima de sus medias de 10 y 40 semanas, y la de 10 sube.'],
+  v: ['Volumen alto', 'En las últimas cuatro semanas ha subido alguna con un volumen un 50 % mayor de lo normal.'],
+  ds: ['Doble suelo', 'Tras caer, ha rebotado dos veces en un precio parecido y ha cerrado por encima del pico de en medio.'],
+  ta: ['Taza con asa', 'Cayó en forma de taza, volvió al mismo nivel, descansó un poco (el asa) y ha cerrado por encima.'],
+};
+const susSenales = x => x.pa ? [x.pa.f && 'f', x.pa.v && 'v', x.pa.p?.k].filter(Boolean) : [];
+const chips = x => susSenales(x).map(k => `<span class="chip">${SENALP[k][0]}</span>`).join('');
+function bloqueSenales(x) {
+  const ks = susSenales(x), p = x.pa?.p;
+  return `<h2>Señales del precio</h2><div class="per">${ks.length ? `<ul class="sep">${ks.map(k => `<li><b>${SENALP[k][0]}</b> ${SENALP[k][1]}${p && k === p.k ? ` Lo rompió en la semana del ${new Date(p.r).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}, al pasar de ${esc(dinero(p.n, x.mon))}. <button type="button" class="enl" id="verpat">Verlo en la gráfica</button>` : ''}</li>`).join('')}</ul>` : '<p>Ahora mismo no hay ninguna: ni fuerza, ni volumen alto, ni doble suelo o taza con asa recientes.</p>'}
+<p class="nota">Solo informan y no cuentan para «Óptima». Probadas con los precios desde 2006, estas señales no dieron mejor resultado que la media en los tres meses siguientes. <a href="#/metodo">Más información</a></p></div>`;
+}
+
 const carta = x => `<a class="carta ${x.e}" href="${url(x.t)}">${rueda(x)}<span><span class="tk">${esc(x.t)}</span><span class="nm">${esc(x.nom)}</span>${st(x.e)}</span>
-<span class="der">${esc(dinero(x.p, x.mon))}<small class="${signo(x.d1)}">${pct(x.d1, 1)}</small></span><span class="pie"><span>${esc(barato(x))}</span>${chispa(x.sp)}</span></a>`;
+<span class="der">${esc(dinero(x.p, x.mon))}<small class="${signo(x.d1)}">${pct(x.d1, 1)}</small></span>${chips(x) ? `<span class="chs">${chips(x)}</span>` : ''}<span class="pie"><span>${esc(barato(x))}</span>${chispa(x.sp)}</span></a>`;
 const reja = xs => `<div class="reja">${xs.map(carta).join('')}</div>`;
 
 const CORTO = { Technology: 'Tecnología', Healthcare: 'Salud', 'Financial Services': 'Finanzas', 'Consumer Cyclical': 'C. cíclico', 'Consumer Defensive': 'C. básico', Industrials: 'Industria', Energy: 'Energía', Utilities: 'Servicios', 'Real Estate': 'Inmob.', 'Basic Materials': 'Materiales', 'Communication Services': 'Comunic.' };
@@ -118,7 +133,7 @@ function senales(tit, n, ss) {
 const pideTxt = r => fetch(RAIZ + r).then(q => { if (!q.ok) throw q.status; return q.text(); });
 const velas = s => s.trim().split('\n').map(l => { const [d, o, h, w, c, v] = l.split(','); return { t: Date.UTC(+d.slice(0, 4), d.slice(4, 6) - 1, +d.slice(6)), o: +o, h: +h, l: +w, c: +c, v: +v }; });
 const RANGO = { '1M': ['d', 21], '6M': ['d', 126], '1A': ['d', 252], '2A': ['d', 504], '5A': ['s', 261], '10A': ['s', 522], 'Máx': ['m', 0] };
-const CAPA = [['ma20', 'Media 20', '#ffd447'], ['ma50', 'Media 50', '#29e0ff'], ['ma200', 'Media 200', '#c77dff'], ['bol', 'Bollinger', '#7f8cff'], ['vol', 'Volumen', '#1ff0b5'], ['rsi', 'RSI', '#c77dff'], ['macd', 'MACD', '#29e0ff'], ['per', 'PER', '#ff9d5c'], ['res', 'Resultados', '#f1f3ff']];
+const CAPA = [['ma20', 'Media 20', '#ffd447'], ['ma50', 'Media 50', '#29e0ff'], ['ma200', 'Media 200', '#c77dff'], ['bol', 'Bollinger', '#7f8cff'], ['vol', 'Volumen', '#1ff0b5'], ['rsi', 'RSI', '#c77dff'], ['macd', 'MACD', '#29e0ff'], ['per', 'PER', '#ff9d5c'], ['res', 'Resultados', '#f1f3ff'], ['pat', 'Patrón', '#ffffff']];
 
 // PER de cada vela con el último beneficio ya publicado. `d`: milisegundos de la fecha de la vela a la de su cierre.
 function conPer(vs, e, d = 0) {
@@ -127,15 +142,16 @@ function conPer(vs, e, d = 0) {
 }
 
 function montaGrafico(x) {
-  const op = { tipo: 'velas', log: false, vol: true, ma50: true, per: !!x.perh, res: true, ...lee('graf', {}) };
+  const op = { tipo: 'velas', log: false, vol: true, ma50: true, per: !!x.perh, res: true, pat: true, ...lee('graf', {}) };
   if (!x.perh) op.per = false;
   const caja = $('#graf'), b = (a, v, t, on, est = '') => `<button type="button" data-${a}="${v}" aria-pressed="${!!on}" ${est}>${t}</button>`;
   caja.innerHTML = `<div class="barra" role="toolbar" aria-label="Periodo y velas">${Object.keys(RANGO).map(r => b('r', r, r)).join('')}<span></span>${b('i', 'd', 'Día')}${b('i', 's', 'Semana')}${b('i', 'm', 'Mes')}</div>
-<div class="barra" role="toolbar" aria-label="Tipo de gráfico e indicadores"><select aria-label="Tipo de gráfico"><option value="velas">Velas</option><option value="huecas">Velas huecas</option><option value="barras">Barras</option><option value="linea">Línea</option><option value="area">Área</option></select>${CAPA.filter(c => c[0] !== 'per' || x.perh).map(c => b('c', c[0], c[1], op[c[0]], `style="--c:${c[2]}"`)).join('')}${b('c', 'log', 'Escala log', op.log)}</div>
+<div class="barra" role="toolbar" aria-label="Tipo de gráfico e indicadores"><select aria-label="Tipo de gráfico"><option value="velas">Velas</option><option value="huecas">Velas huecas</option><option value="barras">Barras</option><option value="linea">Línea</option><option value="area">Área</option></select>${CAPA.filter(c => c[0] === 'per' ? x.perh : c[0] === 'pat' ? x.pa?.p : true).map(c => b('c', c[0], c[1], op[c[0]], `style="--c:${c[2]}"`)).join('')}${b('c', 'log', 'Escala log', op.log)}</div>
 <div class="lienzo"></div><div class="barra" role="toolbar" aria-label="Herramientas"><button type="button" data-z=".7" aria-label="Acercar">+</button><button type="button" data-z="1.43" aria-label="Alejar">−</button><span></span>${b('h', 'linea', 'Dibujar línea')}<button type="button" data-h="borra">Borrar líneas</button>${caja.requestFullscreen ? '<button type="button" data-h="todo">Pantalla completa</button>' : ''}</div>`;
   const corto = v => nf(v, v < 10 ? 2 : v < 1000 ? 1 : 0), claveL = 'lin-' + x.t;
   G = new Velas(caja.querySelector('.lienzo'), { precio: v => dinero(v, x.mon), corto, alDibujar: l => guarda(claveL, l) });
   const g = G; g.lineas = lee(claveL, []); g.pon({ ...op, mediana: x.perh });
+  if (x.pa?.p) g.patron({ curva: x.pa.p.k === 'ta', n: x.pa.p.n, txt: SENALP[x.pa.p.k][0], x: x.pa.p.x.map(([f, p]) => [Date.parse(f), p]) });
   pideRes(x.t).then(rs => { if (g === G) g.marcas(rs.map(r => ({ t: r.t, c: r.q[2], s: r.tipo[0], txt: r.anios ? `Año cerrado el ${new Date(r.f).toLocaleDateString('es-ES')}: BPA ${nf(r.bpa, 2)}${r.dif == null ? '' : ` · ${pct(r.dif, 1)}`}` : r.est == null ? `BPA ${nf(r.bpa, 2)}, sin previsión` : `BPA ${nf(r.bpa, 2)} · previsto ${nf(r.est, 2)}${r.dif == null ? '' : ` · ${pct(r.dif, 1)}`}` }))); });
   caja.querySelector('select').value = op.tipo;
   const cache = {}; let int, bpa;
@@ -159,6 +175,8 @@ function montaGrafico(x) {
     else if (s.h === 'todo') document.fullscreenElement ? document.exitFullscreen() : caja.requestFullscreen();
   };
   caja.querySelector('select').onchange = e => { op.tipo = e.target.value; g.pon({ tipo: op.tipo }); guarda('graf', op); };
+  // Acerca la gráfica al patrón, con algo de margen antes.
+  g.alPatron = () => muestra('d', Math.min(500, Math.max(60, Math.round((Date.parse(x.f) - Date.parse(x.pa.p.x[0][0])) / 864e5 * .69 * 1.35))), '');
   muestra(...RANGO['1A'], '1A');
 }
 
@@ -259,6 +277,7 @@ function ficha(t) {
 <div class="vered ${x.e}"><strong>${ESTADO[x.e][0]}</strong><p>${x.dud ? 'El precio no coincide con otras fuentes: en revisión.' : x.viejo ? 'No llegan datos nuevos: se enseña lo último guardado y no se puntúa hasta que se actualice.' : ESTADO[x.e][1]}</p></div>
 <div id="graf" class="graf"></div>
 <p style="margin-top:.9rem"><button class="btn" id="fav" aria-pressed="${fav}">${fav ? '★ Favorita' : '☆ Favorita'}</button> <a class="btn" href="#/cuenta?t=${encodeURIComponent(x.t)}">Añadir a mi cartera</a> <button class="btn" id="pasa">Compartir</button></p><div id="lper">${fav ? campoPer(x) : ''}</div>
+${bloqueSenales(x)}
 <div id="resu"></div>
 ${bloquePer(x)}
 <div class="dos">${senales('Negocio', x.c, x.sc)}${senales('Precio', x.m, x.sm)}</div>
@@ -274,6 +293,7 @@ ${pares.length ? `<h2>Las que más cumplen en su sector</h2>${reja(pares)}` : ''
     catch (err) { if (err.name !== 'AbortError') prompt('Copia este enlace:', enlace(x.t)); }
   };
   montaGrafico(x); pintaRes(x); pintaPer(x);
+  if ($('#verpat')) $('#verpat').onclick = () => { const g = $('#graf'), p = g.querySelector('[data-c=pat]'); if (p.getAttribute('aria-pressed') !== 'true') p.click(); G.alPatron(); g.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
 }
 
 function todas(par) {
@@ -282,14 +302,15 @@ function todas(par) {
 <label>Mínimo de factores: <b id="fv"></b><input type="range" id="fm" min="0" max="17" value="0"></label>
 <label>Estado<select id="fe"><option value="">Todos</option>${Object.keys(ESTADO).map(e => `<option value="${e}">${ESTADO[e][0]}</option>`).join('')}</select></label>
 <label>PER<select id="fp"><option value="">Cualquiera</option><option value="1">Por debajo de su media</option><option value="2">Por debajo y su sector vende más</option></select></label>
+<label>Señal del precio<select id="fq"><option value="">Cualquiera</option>${Object.entries(SENALP).map(([k, s]) => `<option value="${k}">${s[0]}</option>`).join('')}</select></label>
 <label>Sector<select id="fs"><option value="">Todos</option>${secs.map(s => `<option value="${esc(s)}">${esc(SECTOR[s] || s)}</option>`).join('')}</select></label>
 <label>Ordenar por<select id="fo"><option value="">Factores cumplidos</option><option value="perq">Más baratas frente a su PER histórico</option><option value="a1">Subida en un año</option><option value="caida">Caída en un año</option></select></label></div>
 <p class="nota" id="n" aria-live="polite" style="margin-bottom:.8rem"></p><div id="r"></div>`;
   $('#fe').value = ESTADO[par.get('e')] ? par.get('e') : '';
   let tope = 30;
   const pinta = () => {
-    const e = $('#fe').value, s = $('#fs').value, o = $('#fo').value, p = $('#fp').value, mn = +$('#fm').value; $('#fv').textContent = mn;
-    let xs = D.filter(x => (!e || x.e === e) && (!s || x.sec === s) && si(x) >= mn && (!p || x.sm.some(k => k.k === 'per5' && k.ok)) && (p !== '2' || x.sc.some(k => k.k === 'vsec' && k.ok)));
+    const e = $('#fe').value, s = $('#fs').value, o = $('#fo').value, p = $('#fp').value, q = $('#fq').value, mn = +$('#fm').value; $('#fv').textContent = mn;
+    let xs = D.filter(x => (!e || x.e === e) && (!s || x.sec === s) && si(x) >= mn && (!q || susSenales(x).includes(q)) && (!p || x.sm.some(k => k.k === 'per5' && k.ok)) && (p !== '2' || x.sc.some(k => k.k === 'vsec' && k.ok)));
     if (o) xs = xs.sort((a, b) => o === 'caida' ? a.a1 - b.a1 : (b[o] ?? -9) - (a[o] ?? -9));
     $('#n').textContent = xs.length === 1 ? '1 empresa' : `${xs.length} empresas`;
     $('#r').innerHTML = (xs.length ? reja(xs.slice(0, tope)) : '<p>Ninguna cumple esos filtros.</p>') + (xs.length > tope ? '<p style="margin-top:1rem"><button class="btn" id="mas">Ver más</button></p>' : '');
@@ -305,6 +326,7 @@ function metodo() {
 <h2>Cuándo sale «Óptima»</h2><ul><li>Cumple al menos el 85 % de los factores que se le pueden medir: 15 de 17, o 12 de 14.</li><li>Cumple al menos el 70 % de los factores de negocio y el 55 % de los de precio.</li><li>Está barata por PER (frente a su mediana o a su media de 5 años) o por PEG.</li><li>No ha caído más de un 10 % en el último mes.</li></ul>
 <h2>Negocio</h2>${l(K.slice(0, 9))}<h2>Precio</h2>${l(K.slice(9))}
 <h2>El PER histórico</h2><p>Se divide el precio de cada día entre el beneficio por acción de los doce meses anteriores que ya se conocía ese día. Se compara el PER de hoy con la mediana de hasta diez años.</p>
+<h2>Señales del precio</h2><p>Se calculan con velas semanales, solo informan y <b>no cuentan para «Óptima»</b>.</p><ul>${Object.values(SENALP).map(s => `<li><b>${s[0]}.</b> ${s[1]}</li>`).join('')}</ul><p>Se han probado con los precios desde 2006 de las empresas que hoy están en la web: en los tres meses siguientes, la acción quedó por encima de la media entre el 45 y el 47 % de las veces. Es decir, por sí solas no han servido para acertar. Un patrón se enseña durante ocho semanas desde que rompe, y desaparece si el precio vuelve a caer por debajo.</p>
 <h2>Qué debes saber</h2><p>Si falta un dato, ese factor no entra en el total: por eso unas empresas salen sobre 17 y otras sobre 14. En bancos y aseguradoras no se miran la deuda ni la caja libre.</p>
 <p>Los umbrales son una elección razonable, no una fórmula probada: no se ha comprobado que ganen al mercado. Una acción «Óptima» puede bajar.</p>\n<p><b>No es una recomendación.</b> «Óptima» solo quiere decir que hoy cumple casi todos los factores de esta página. La web no conoce tu situación y no te dice que compres, vendas o mantengas nada. Su autor, Javier Rodríguez Pérez, puede tener acciones de las empresas que aparecen.</p>
 <p>Cuidado con las cíclicas, como memorias, mineras o petroleras: suelen parecer más baratas justo cuando sus beneficios están en el pico.</p>

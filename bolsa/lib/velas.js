@@ -4,6 +4,7 @@
  *   g.datos([{ t, o, h, l, c, v, per }, …]);        // t en milisegundos, de antiguo a reciente
  *   g.pon({ tipo: 'velas', log: true, ma20: true, rsi: true });
  *   g.marcas([{ t, c, s, txt }, …]);              // señales bajo las velas: color, letra y texto al tocarlas
+ *   g.patron({ curva, n, txt, x: [[t, precio], …] });  // figura dibujada sobre el precio; `n`, nivel que rompe
  *   g.ver(120);                                     // últimas 120 velas; g.ver() las muestra todas
  *
  * tipo: velas | huecas | barras | linea | area
@@ -46,6 +47,7 @@
       this.cruz = null; this._situa(); return this.ver(Math.min(this.n, d.length));
     }
     marcas(m) { this.mk = m; this._situa(); this.pinta(); return this; }
+    patron(p) { this.pat = p; this.pinta(); return this; }
     // Cada marca, en su vela: el mismo día (o la siguiente sesión) en diario; la vela que la contiene en semanal y mensual.
     _situa() {
       const d = this.d; this.ms = []; if (!d.length || !this.mk) return;
@@ -123,6 +125,16 @@
       const deT = t => { let lo = 0, hi = d.length - 1; if (t <= d[0].t) return 0; while (lo < hi) { const m = (lo + hi + 1) >> 1; d[m].t <= t ? lo = m : hi = m - 1; } return lo; };
       const raya = (p, q) => { x.strokeStyle = col.dibujo; x.lineWidth = 2; x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); x.stroke(); };
       const pt = l => [X(deT(l[0])), Y(l[1])];
+      if (o.pat && this.pat && this.pat.x[this.pat.x.length - 1][0] > d[0].t) {
+        const q = this.pat, P = q.x.map(pt), z = P[P.length - 1]; x.save(); x.lineJoin = 'round';
+        x.strokeStyle = '#fff'; x.setLineDash([5, 5]); x.lineWidth = 1; x.globalAlpha = .7; x.beginPath(); x.moveTo(P[0][0], Y(q.n)); x.lineTo(z[0], Y(q.n)); x.stroke(); x.setLineDash([]); x.globalAlpha = 1;
+        x.beginPath(); x.moveTo(...P[0]);
+        for (let i = 1; i < P.length; i++) { const [a0, b0] = P[i - 1], [a1, b1] = P[i]; if (q.curva && i < 3) for (let k = 1; k <= 16; k++) { const w = k / 16; x.lineTo(a0 + (a1 - a0) * w, b0 + (b1 - b0) * (i === 1 ? Math.sin(w * Math.PI / 2) : 1 - Math.cos(w * Math.PI / 2))); } else x.lineTo(a1, b1); }
+        x.strokeStyle = col.fondo; x.lineWidth = 6; x.stroke(); x.strokeStyle = '#fff'; x.lineWidth = 2.5; x.stroke();
+        x.fillStyle = '#fff'; for (const p of P.slice(0, -1)) { x.beginPath(); x.arc(p[0], p[1], 3, 0, 7); x.fill(); }
+        x.font = `700 ${f}px ${this.fuente}`; const w = x.measureText(q.txt).width + 14, bx = lim((P[0][0] + z[0]) / 2 - w / 2, 4, pw - w - 4), alto = Math.min(...P.map(p => p[1])), by = alto - 30 > top ? alto - 30 : lim(Math.max(...P.map(p => p[1])) + 10, top, bot - 44);
+        x.beginPath(); x.roundRect(bx, by, w, 20, 6); x.fill(); txt(q.txt, bx + 7, by + 10.5, '#050615', 'left', 700); x.restore();
+      }
       this.lineas.forEach(l => raya(pt(l[0]), pt(l[1])));
       if (this.medio) { const p = pt(this.medio); x.fillStyle = col.dibujo; x.beginPath(); x.arc(p[0], p[1], 5, 0, 7); x.fill(); if (this.cruz) raya(p, [this.cruz.x, this.cruz.y]); }
       x.restore();
