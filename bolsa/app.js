@@ -35,6 +35,11 @@ const SENAL = {
   rsi: ['RSI de 14 días', '60 o menos: no está recalentada', v => nf(v)],
   mes: ['Último mes', 'Ha dejado de caer', v => pct(v, 1)],
 };
+// Bolsa en la que cotiza cada acción, según el sufijo de su ticker (sin sufijo, EE. UU.): bandera, país y mercado.
+const BOLSA = { '': ['🇺🇸', 'EE. UU.', 'NYSE o Nasdaq'], TO: ['🇨🇦', 'Canadá', 'Toronto'], MC: ['🇪🇸', 'España', 'Madrid'], L: ['🇬🇧', 'Reino Unido', 'Londres'], PA: ['🇫🇷', 'Francia', 'París'], DE: ['🇩🇪', 'Alemania', 'Xetra'], AS: ['🇳🇱', 'Países Bajos', 'Ámsterdam'], SW: ['🇨🇭', 'Suiza', 'Zúrich'], MI: ['🇮🇹', 'Italia', 'Milán'], ST: ['🇸🇪', 'Suecia', 'Estocolmo'], LS: ['🇵🇹', 'Portugal', 'Lisboa'], BR: ['🇧🇪', 'Bélgica', 'Bruselas'], CO: ['🇩🇰', 'Dinamarca', 'Copenhague'] };
+const bolsaDe = t => { const s = t.includes('.') ? t.split('.').pop() : ''; return BOLSA[s] || ['', s, s]; };
+const bandera = t => `<span aria-hidden="true">${bolsaDe(t)[0]}</span>`;
+const sello = t => `<span class="bol" title="Bolsa: ${esc(bolsaDe(t)[2])}"><span class="oculto">Cotiza en </span>${bandera(t)} ${esc(bolsaDe(t)[1])}</span>`;
 // Nombres por los que la gente busca y que Yahoo no usa.
 const ALIAS = { 'ITX.MC': 'inditex zara', 'FTK.DE': 'degiro flatex ftk', GOOGL: 'google youtube', GOOG: 'google', META: 'facebook instagram whatsapp', 'MC.PA': 'lvmh louis vuitton', 'IAG.MC': 'iberia vueling', 'CIE.MC': 'cie automotive', 'MTS.MC': 'arcelor', 'RMS.PA': 'hermes', 'VOW3.DE': 'vw', 'BRK-B': 'buffett', 'NOVO-B.CO': 'ozempic', 'ABI.BR': 'budweiser', 'NTGY.MC': 'gas natural', 'RED.MC': 'red electrica ree' };
 let D = [], IND = [], porT = new Map(), G = null;
@@ -89,7 +94,7 @@ function bloqueSenales(x) {
 <p class="nota">Solo informan y no cuentan para «Óptima». Probadas con los precios desde 2006, estas señales no dieron mejor resultado que la media en los tres meses siguientes, y las tazas quedaron algo peor. <a href="#/metodo">Más información</a></p></div>`;
 }
 
-const carta = x => `<a class="carta ${x.e}" href="${url(x.t)}">${rueda(x)}<span><span class="tk">${esc(x.t)}</span><span class="nm">${esc(x.nom)}</span>${st(x.e)}</span>
+const carta = x => `<a class="carta ${x.e}" href="${url(x.t)}">${sello(x.t)}${rueda(x)}<span><span class="tk">${esc(x.t)}</span><span class="nm">${esc(x.nom)}</span>${st(x.e)}</span>
 <span class="der">${esc(dinero(x.p, x.mon))}<small class="${signo(x.d1)}">${pct(x.d1, 1)}</small></span>${chips(x) ? `<span class="chs">${chips(x)}</span>` : ''}<span class="pie"><span>${esc(barato(x))}</span>${chispa(x.sp)}</span></a>`;
 const reja = xs => `<div class="reja">${xs.map(carta).join('')}</div>`;
 
@@ -272,7 +277,7 @@ function ficha(t) {
   if (!x) { V.innerHTML = `<h1>${esc(t)} no está en el radar</h1><p class="lead">Se analizan ${D.length} empresas de EE. UU., Canadá y Europa. Prueba con el nombre o con el sufijo del mercado, como ITX.MC.</p>`; return; }
   document.title = `${x.t} · CuevasRadar`;
   const fav = favs().includes(x.t), pares = unicas(D.filter(d => d.sec && d.sec === x.sec && d.nom !== x.nom)).slice(0, 3);
-  V.innerHTML = `<div class="fcab">${rueda(x, 92)}<div><h1>${esc(x.nom)}</h1><p class="nota">${esc([x.t, notaSec(x)].filter(Boolean).join(' · '))}</p></div></div>
+  V.innerHTML = `<div class="fcab">${rueda(x, 92)}<div><h1>${esc(x.nom)}</h1><p class="nota">${esc([x.t, notaSec(x)].filter(Boolean).join(' · '))}</p><p class="nota">${bandera(x.t)} Bolsa: ${esc(bolsaDe(x.t)[1])} (${esc(bolsaDe(x.t)[2])})</p></div></div>
 <div class="fpre"><b>${esc(dinero(x.p, x.mon))}</b><span class="${signo(x.d1)}">${pct(x.d1, 1)} en el día</span><span class="${signo(x.a1)}">${pct(x.a1, 1)} en un año</span></div>
 <p class="nota">Cierre del ${new Date(x.f).toLocaleDateString('es-ES')}${x.res && x.res >= new Date().toISOString().slice(0, 10) ? ` · Próximos resultados: ${new Date(x.res).toLocaleDateString('es-ES')}` : ''}</p>
 <div class="vered ${x.e}"><strong>${ESTADO[x.e][0]}</strong><p>${x.dud ? 'El precio no coincide con otras fuentes: en revisión.' : x.viejo ? 'No llegan datos nuevos: se enseña lo último guardado y no se puntúa hasta que se actualice.' : ESTADO[x.e][1]}</p></div>
@@ -361,7 +366,7 @@ function busca() {
   const q = llano(Q.value.trim()); sel = -1;
   if (!q) return cierra();
   res = encuentra(Q.value);
-  S.innerHTML = res.length ? res.map((x, i) => `<li role="option" id="s${i}" data-i="${i}" aria-selected="false"><span class="tk">${esc(x.t)}</span><span class="nm">${esc(x.nom)}</span>${st(x.e)}</li>`).join('') : '<li>No está en el radar</li>';
+  S.innerHTML = res.length ? res.map((x, i) => `<li role="option" id="s${i}" data-i="${i}" aria-selected="false"><span class="tk"><span role="img" aria-label="${esc(bolsaDe(x.t)[1])}">${bolsaDe(x.t)[0]}</span> ${esc(x.t)}</span><span class="nm">${esc(x.nom)}</span>${st(x.e)}</li>`).join('') : '<li>No está en el radar</li>';
   S.hidden = false; Q.setAttribute('aria-expanded', 'true');
 }
 Q.oninput = busca; Q.onfocus = busca;
