@@ -129,10 +129,27 @@ function inicio() {
 ${op.length ? `<h2>Las que más factores cumplen</h2>${reja(op.slice(0, 12))}` : ''}${vi.length ? `<h2>Pasan en negocio y se quedan a medias en precio</h2>${reja(vi)}` : ''}`;
 }
 
+// Evolución de cada factor de negocio, un valor por año: verde si mejora frente al anterior, rojo si empeora.
+const mesCorto = f => new Date(f + '-15').toLocaleDateString('es-ES', { month: 'short', year: '2-digit' });
+function barras(k, s) {
+  const an = 13, sep = 4, H = 34, W = s.length * (an + sep) - sep, v = s.map(a => a[1]), hi = Math.max(0, ...v), lo = Math.min(0, ...v), Y = x => (hi - x) / (hi - lo || 1) * H;
+  const cambio = v.map((x, i) => !i || Math.abs(x - v[i - 1]) <= .01 * Math.abs(v[i - 1]) ? 0 : x > v[i - 1] ? 1 : -1), ult = s.length - 1;
+  const lee = ['ventas3', 'bpa3'].includes(k) ? (x => k === 'bpa3' ? nf(x, 2) : grande(x, '').trim()) : x => pct(x);
+  return `<span class="evo"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.map(([f, x]) => `${mesCorto(f)}: ${lee(x)}`).join('; '))}">${v.map((x, i) => { const a = Math.min(Y(x), Y(0)), h = Math.max(2, Math.abs(Y(x) - Y(0))); return `<rect x="${i * (an + sep)}" y="${Math.min(a, H - h).toFixed(1)}" width="${an}" height="${h.toFixed(1)}" rx="2" class="${['ig', 'sb', 'bj'].at(cambio[i])}"/>`; }).join('')}</svg><span aria-hidden="true">${mesCorto(s[0][0])} – ${mesCorto(s[ult][0])}</span></span>`;
+}
+function pintaEvo(x) {
+  fetch(`${RAIZ}datos/h/${encodeURIComponent(x.t)}.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(h => {
+    if (actual() !== url(x.t)) return;
+    let hay = 0;
+    for (const [k, s] of Object.entries(h)) { const li = V.querySelector(`.sen li[data-k="${k}"]`); if (li) { li.classList.add('con'); li.insertAdjacentHTML('beforeend', barras(k, s)); hay = 1; } }
+    if (hay) V.querySelector('.sen').insertAdjacentHTML('beforebegin', '<p class="nota evon"><i class="sb"></i>Mejora frente al año anterior <i class="bj"></i>Empeora. Cada barra son doce meses; la cifra es el dato más reciente.</p>');
+  });
+}
+
 function senales(tit, n, ss) {
   return `<section><h2>${tit}: ${n[0]} de ${n[1]}</h2><ul class="sen">${ss.map(s => {
     const [nom, crit, f] = SENAL[s.k], i = s.ok == null ? ['–', 'no', 'Sin dato'] : s.ok ? ['✓', 'optimo', 'Cumple'] : ['✕', 'esperar', 'No cumple'];
-    return `<li><i class="${i[1]}" role="img" aria-label="${i[2]}">${i[0]}</i><span>${nom}</span><b>${s.v == null ? 'Sin dato' : f(s.v)}</b><small>${crit}</small></li>`;
+    return `<li data-k="${s.k}"><i class="${i[1]}" role="img" aria-label="${i[2]}">${i[0]}</i><span>${nom}</span><b>${s.v == null ? 'Sin dato' : f(s.v)}</b><small>${crit}</small></li>`;
   }).join('')}</ul></section>`;
 }
 
@@ -298,7 +315,7 @@ ${pares.length ? `<h2>Las que más cumplen en su sector</h2>${reja(pares)}` : ''
     try { if (navigator.share) return await navigator.share({ title: `${x.t} · ${x.nom}`, url: enlace(x.t) }); await navigator.clipboard.writeText(enlace(x.t)); b.textContent = 'Enlace copiado'; }
     catch (err) { if (err.name !== 'AbortError') prompt('Copia este enlace:', enlace(x.t)); }
   };
-  montaGrafico(x); pintaRes(x); pintaPer(x);
+  montaGrafico(x); pintaRes(x); pintaPer(x); pintaEvo(x);
   if ($('#verpat')) $('#verpat').onclick = () => { const g = $('#graf'), p = g.querySelector('[data-c=pat]'); if (p.getAttribute('aria-pressed') !== 'true') p.click(); G.alPatron(); g.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
 }
 

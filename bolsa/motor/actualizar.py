@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-import compartir, contraste, patrones, per as mper, sec
+import compartir, contraste, evolucion, patrones, per as mper, sec
 from base import Base, CONCEPTOS
 
 RAIZ = Path(__file__).resolve().parent
@@ -306,7 +306,7 @@ def main():
     hoy = ahora.date()
     base = Base(BASE)
     print("base al empezar:", base.resumen())
-    for sub in "dsmea":
+    for sub in "dsmeah":
         (DATOS / sub).mkdir(parents=True, exist_ok=True)
     pares = {d: f"{d}USD=X" for d in DIVISAS}
     frescas = precios(base, yf, list(dict.fromkeys([*tickers, *INDICES, *pares.values()])), hoy)
@@ -451,6 +451,7 @@ def main():
         (DATOS / "r").mkdir(exist_ok=True)
         (DATOS / "r" / f"{t}.json").write_text(js(publicados(previstos.get(t, []), cuentas.get(t, {}))))
         (DATOS / "e" / f"{t}.json").write_text(js([[str(f), v] for f, v in bpa]))
+        (DATOS / "h" / f"{t}.json").write_text(js(evolucion.de(cuentas.get(t, {}), bpa, {s["k"]: s["v"] for s in e["sc"]})))
         return t, e, None
 
     def segura(t):
@@ -490,7 +491,7 @@ def main():
 
     # Fuera los ficheros de empresas que ya no están.
     vivos = {e["t"] for e in empresas}
-    for sub in "dsmea":
+    for sub in "dsmeah":
         for f in (DATOS / sub).iterdir():
             if f.stem not in vivos:
                 f.unlink()

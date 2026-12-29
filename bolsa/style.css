@@ -95,6 +95,9 @@ main{padding-block:1.4rem 2rem;min-height:65vh}
 .sen small{grid-column:2/-1;color:var(--suave);font-size:.86rem}
 .sen i{font-style:normal;font-weight:700;color:var(--e)}
 .sen b{text-align:right;font-weight:600}
+.sen .con small{grid-column:2}.evo{grid-column:3;display:grid;justify-items:end;gap:.15rem;margin-top:.3rem;font-size:.74rem;color:var(--suave);white-space:nowrap}.evo svg{display:block}
+.sb{fill:var(--verde);background:var(--verde)}.bj{fill:var(--rojo);background:var(--rojo)}.ig{fill:#6f79b8}
+.evon{margin-bottom:.8rem}.evon i{display:inline-block;width:.7rem;height:.7rem;border-radius:3px;margin:0 .35rem 0 0}.evon .bj{margin-left:.7rem}
 .per{background:var(--papel);border:1px solid var(--linea);border-radius:18px;padding:1.1rem}
 .tres{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;font-size:.86rem;color:var(--suave);margin:.9rem 0 1.2rem}
 .tres span:nth-child(2){text-align:center}.tres span:last-child{text-align:right}
