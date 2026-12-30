@@ -306,7 +306,7 @@ def main():
     hoy = ahora.date()
     base = Base(BASE)
     print("base al empezar:", base.resumen())
-    for sub in "dsmeah":
+    for sub in "dvsmeah":
         (DATOS / sub).mkdir(parents=True, exist_ok=True)
     pares = {d: f"{d}USD=X" for d in DIVISAS}
     frescas = precios(base, yf, list(dict.fromkeys([*tickers, *INDICES, *pares.values()])), hoy)
@@ -322,6 +322,8 @@ def main():
             continue
         series[t] = ([d.date() for d in x.index], [float(v) for v in x["Close"]])
         (DATOS / "d" / f"{t}.txt").write_text(filas(x[x.index >= desde]))
+        # Las diarias anteriores van aparte: no cambian cada noche y la web solo las pide para 5 años o más.
+        (DATOS / "v" / f"{t}.txt").write_text(filas(x[x.index < desde]) if x.index[0] < desde else "")
         (DATOS / "s" / f"{t}.txt").write_text(filas(x, "W"))
         (DATOS / "m" / f"{t}.txt").write_text(filas(x, "M"))
     fx = {d: x for d, p in pares.items() if len(x := base.tabla(p)["Close"])}
@@ -491,7 +493,7 @@ def main():
 
     # Fuera los ficheros de empresas que ya no están.
     vivos = {e["t"] for e in empresas}
-    for sub in "dsmeah":
+    for sub in "dvsmeah":
         for f in (DATOS / sub).iterdir():
             if f.stem not in vivos:
                 f.unlink()

@@ -103,11 +103,13 @@
       if (o.vol) { let vm = 0; for (let i = i0; i <= i1; i++) vm = Math.max(vm, d[i].v || 0); if (vm) for (let i = i0; i <= i1; i++) { const h = (d[i].v || 0) / vm * mh * .16; x.fillStyle = (d[i].c >= d[i].o ? col.sube : col.baja) + '40'; x.fillRect(X(i) - bw * .36, mh - h, Math.max(1, bw * .72), h); } }
       if (o.bol) { const B = this.i.bol; x.beginPath(); let p = []; for (let i = i0; i <= i1; i++) if (B[i]) p.push(i); p.forEach((i, j) => j ? x.lineTo(X(i), Y(B[i][1])) : x.moveTo(X(i), Y(B[i][1]))); p.reverse().forEach(i => x.lineTo(X(i), Y(B[i][0]))); x.fillStyle = col.bol + '1c'; x.fill(); linea(i => B[i]?.[0], Y, col.bol, 1); linea(i => B[i]?.[1], Y, col.bol, 1); }
 
+      // Con más velas que sitio, se dibujan juntas las que caen en el mismo hueco: apertura de la primera, cierre de la última y sus extremos.
+      const j1 = bw < 1 ? Math.ceil(2 / bw) : 1, junta = i => { const g = d.slice(i, i + j1); return { o: g[0].o, c: g[g.length - 1].c, h: Math.max(...g.map(b => b.h)), l: Math.min(...g.map(b => b.l)) }; };
       if (cie) {
         if (o.tipo === 'area') { const g = x.createLinearGradient(0, top, 0, mh); g.addColorStop(0, col.acento + '66'); g.addColorStop(1, col.acento + '00'); x.beginPath(); x.moveTo(X(i0), mh); for (let i = i0; i <= i1; i++) x.lineTo(X(i), Y(d[i].c)); x.lineTo(X(i1), mh); x.fillStyle = g; x.fill(); }
         x.shadowColor = col.acento; x.shadowBlur = 10; linea(i => d[i].c, Y, col.acento, 2.2); x.shadowBlur = 0;
-      } else for (let i = i0; i <= i1; i++) {
-        const b = d[i], up = b.c >= b.o, p = Math.round(X(i)) + .5, w = Math.max(1, Math.floor(bw * .7)), y1 = Y(Math.max(b.o, b.c)), y2 = Y(Math.min(b.o, b.c));
+      } else for (let i = i0 - i0 % j1; i <= i1; i += j1) {
+        const b = j1 > 1 ? junta(i) : d[i], up = b.c >= b.o, p = Math.round(X(i + (j1 - 1) / 2)) + .5, w = Math.max(1, Math.floor(bw * j1 * .7)), y1 = Y(Math.max(b.o, b.c)), y2 = Y(Math.min(b.o, b.c));
         x.strokeStyle = x.fillStyle = up ? col.sube : col.baja; x.lineWidth = 1;
         if (o.tipo === 'barras') { x.lineWidth = bw > 8 ? 2 : 1; x.beginPath(); x.moveTo(p, Y(b.h)); x.lineTo(p, Y(b.l)); x.moveTo(p - w / 2, Y(b.o)); x.lineTo(p, Y(b.o)); x.moveTo(p, Y(b.c)); x.lineTo(p + w / 2, Y(b.c)); x.stroke(); continue; }
         x.beginPath(); x.moveTo(p, Y(b.h)); x.lineTo(p, y1); x.moveTo(p, y2); x.lineTo(p, Y(b.l)); x.stroke();

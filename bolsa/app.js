@@ -171,7 +171,7 @@ function montaGrafico(x) {
   const caja = $('#graf'), b = (a, v, t, on, est = '') => `<button type="button" data-${a}="${v}" aria-pressed="${!!on}" ${est}>${t}</button>`;
   caja.innerHTML = `<div class="barra" role="toolbar" aria-label="Periodo y velas">${Object.keys(RANGO).map(r => b('r', r, r)).join('')}<span></span>${b('i', 'd', 'Día')}${b('i', 's', 'Semana')}${b('i', 'm', 'Mes')}</div>
 <div class="barra" role="toolbar" aria-label="Tipo de gráfico e indicadores"><select aria-label="Tipo de gráfico"><option value="velas">Velas</option><option value="huecas">Velas huecas</option><option value="barras">Barras</option><option value="linea">Línea</option><option value="area">Área</option></select>${CAPA.filter(c => c[0] === 'per' ? x.perh : c[0] === 'pat' ? x.pa?.p : true).map(c => b('c', c[0], c[1], op[c[0]], `style="--c:${c[2]}"`)).join('')}${b('c', 'log', 'Escala log', op.log)}</div>
-<div class="lienzo"></div><p class="nota tope" role="status"></p><div class="barra" role="toolbar" aria-label="Herramientas"><button type="button" data-z=".7" aria-label="Acercar">+</button><button type="button" data-z="1.43" aria-label="Alejar">−</button><span></span>${b('h', 'linea', 'Dibujar línea')}<button type="button" data-h="borra">Borrar líneas</button>${caja.requestFullscreen ? '<button type="button" data-h="todo">Pantalla completa</button>' : ''}</div>`;
+<div class="lienzo"></div><div class="barra" role="toolbar" aria-label="Herramientas"><button type="button" data-z=".7" aria-label="Acercar">+</button><button type="button" data-z="1.43" aria-label="Alejar">−</button><span></span>${b('h', 'linea', 'Dibujar línea')}<button type="button" data-h="borra">Borrar líneas</button>${caja.requestFullscreen ? '<button type="button" data-h="todo">Pantalla completa</button>' : ''}</div>`;
   const corto = v => nf(v, v < 10 ? 2 : v < 1000 ? 1 : 0), claveL = 'lin-' + x.t;
   G = new Velas(caja.querySelector('.lienzo'), { precio: v => dinero(v, x.mon), corto, alDibujar: l => guarda(claveL, l) });
   const g = G; g.lineas = lee(claveL, []); g.pon({ ...op, mediana: x.perh });
@@ -179,15 +179,15 @@ function montaGrafico(x) {
   pideRes(x.t).then(rs => { if (g === G) g.marcas(rs.map(r => ({ t: r.t, c: r.q[2], s: r.tipo[0], txt: r.anios ? `Año cerrado el ${new Date(r.f).toLocaleDateString('es-ES')}: BPA ${nf(r.bpa, 2)}${r.dif == null ? '' : ` · ${pct(r.dif, 1)}`}` : r.est == null ? `BPA ${nf(r.bpa, 2)}, sin previsión` : `BPA ${nf(r.bpa, 2)} · previsto ${nf(r.est, 2)}${r.dif == null ? '' : ` · ${pct(r.dif, 1)}`}` }))); });
   caja.querySelector('select').value = op.tipo;
   const cache = {}; let int = 'd', ran = '1A', bpa;
-  const carga = i => cache[i] ||= Promise.all([pideTxt(`datos/${i}/${encodeURIComponent(x.t)}.txt`), bpa ||= fetch(`${RAIZ}datos/e/${encodeURIComponent(x.t)}.json`).then(r => r.json()).catch(() => [])]).then(([t, e]) => {
+  // Las velas diarias van en dos ficheros: `d`, las de los últimos años, y `v`, las anteriores, que solo se piden si hacen falta (`dv`).
+  const trozo = i => pideTxt(`datos/${i}/${encodeURIComponent(x.t)}.txt`);
+  const carga = i => cache[i] ||= Promise.all([i === 'dv' ? Promise.all([trozo('v'), trozo('d')]).then(a => a.join('')) : trozo(i), bpa ||= fetch(`${RAIZ}datos/e/${encodeURIComponent(x.t)}.json`).then(r => r.json()).catch(() => [])]).then(([t, e]) => {
     return conPer(velas(t), e);
   }).catch(e => { delete cache[i]; throw e; });
   const marca = (a, v) => caja.querySelectorAll(`[data-${a}]`).forEach(q => q.setAttribute('aria-pressed', q.dataset[a] === v));
   const muestra = async (i, n, r) => {
-    int = i; ran = r; marca('i', i); marca('r', r); caja.querySelector('.tope').textContent = '';
-    try { const d = await carga(i); if (g !== G || int !== i || ran !== r) return; g.datos(d).ver(n || d.length);
-      // Las velas diarias que se publican son solo las de los últimos años (menos de 700 velas: la empresa cotiza desde hace poco).
-      if (i === 'd' && r && d.length > 700 && (!n || n > d.length)) caja.querySelector('.tope').textContent = `En Día hay datos desde ${new Date(d[0].t).toLocaleDateString('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' })}. Para ver más atrás, pulsa Semana o Mes.`; }
+    int = i; ran = r; marca('i', i); marca('r', r);
+    try { const d = await carga(i === 'd' && (cache.dv || r && (!n || n > 700)) ? 'dv' : i); if (g !== G || int !== i || ran !== r) return; g.datos(d).ver(n || d.length); }
     catch (e) { console.error(e); if (g === G) caja.querySelector('.lienzo').innerHTML = '<p class="nota" style="padding:1rem">No se ha podido cargar el gráfico. Recarga la página.</p>'; }
   };
   caja.onclick = e => {
@@ -414,5 +414,7 @@ fetch(RAIZ + 'datos/empresas.json', { cache: 'no-cache' }).then(r => { if (!r.ok
   $('#fecha').textContent = 'Datos actualizados el ' + new Date(j.fecha).toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' }) + '.';
   let vista;
   const cambia = e => { if (location.href !== vista) { ruta(e); vista = location.href; } };
+  // Un enlace a la página en la que ya estás no cambia la dirección: al menos sube al principio.
+  addEventListener('click', e => { const l = e.target.closest?.('a[href^="#/"]'); if (l && l.href === location.href && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); scrollTo(0, 0); V.focus({ preventScroll: true }); } });
   addEventListener('hashchange', cambia); addEventListener('popstate', cambia); ruta(); vista = location.href; Cuenta.arranca();
 }).catch(e => { console.error(e); V.innerHTML = '<h1>No se han podido cargar los datos</h1><p class="lead">Recarga la página en un momento.</p>'; });
