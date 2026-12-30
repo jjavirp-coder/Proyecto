@@ -155,7 +155,8 @@ function senales(tit, n, ss) {
 
 const pideTxt = r => fetch(RAIZ + r).then(q => { if (!q.ok) throw q.status; return q.text(); });
 const velas = s => s.trim().split('\n').map(l => { const [d, o, h, w, c, v] = l.split(','); return { t: Date.UTC(+d.slice(0, 4), d.slice(4, 6) - 1, +d.slice(6)), o: +o, h: +h, l: +w, c: +c, v: +v }; });
-const RANGO = { '1M': ['d', 21], '6M': ['d', 126], '1A': ['d', 252], '2A': ['d', 504], '5A': ['s', 261], '10A': ['s', 522], 'Máx': ['m', 0] };
+// Velas que ocupa cada horizonte según el intervalo. El horizonte nunca cambia el intervalo: así la media de 200 es siempre la misma.
+const RANGO = { '1M': { d: 21, s: 5, m: 1 }, '6M': { d: 126, s: 26, m: 6 }, '1A': { d: 252, s: 52, m: 12 }, '2A': { d: 504, s: 104, m: 24 }, '5A': { d: 1260, s: 261, m: 60 }, '10A': { d: 2520, s: 522, m: 120 }, 'Máx': { d: 0, s: 0, m: 0 } };
 const CAPA = [['ma20', 'Media 20', '#ffd447'], ['ma50', 'Media 50', '#29e0ff'], ['ma200', 'Media 200', '#c77dff'], ['bol', 'Bollinger', '#7f8cff'], ['vol', 'Volumen', '#1ff0b5'], ['rsi', 'RSI', '#c77dff'], ['macd', 'MACD', '#29e0ff'], ['per', 'PER', '#ff9d5c'], ['res', 'Resultados', '#f1f3ff'], ['pat', 'Patrón', '#ffffff']];
 
 // PER de cada vela con el último beneficio ya publicado. `d`: milisegundos de la fecha de la vela a la de su cierre.
@@ -170,27 +171,29 @@ function montaGrafico(x) {
   const caja = $('#graf'), b = (a, v, t, on, est = '') => `<button type="button" data-${a}="${v}" aria-pressed="${!!on}" ${est}>${t}</button>`;
   caja.innerHTML = `<div class="barra" role="toolbar" aria-label="Periodo y velas">${Object.keys(RANGO).map(r => b('r', r, r)).join('')}<span></span>${b('i', 'd', 'Día')}${b('i', 's', 'Semana')}${b('i', 'm', 'Mes')}</div>
 <div class="barra" role="toolbar" aria-label="Tipo de gráfico e indicadores"><select aria-label="Tipo de gráfico"><option value="velas">Velas</option><option value="huecas">Velas huecas</option><option value="barras">Barras</option><option value="linea">Línea</option><option value="area">Área</option></select>${CAPA.filter(c => c[0] === 'per' ? x.perh : c[0] === 'pat' ? x.pa?.p : true).map(c => b('c', c[0], c[1], op[c[0]], `style="--c:${c[2]}"`)).join('')}${b('c', 'log', 'Escala log', op.log)}</div>
-<div class="lienzo"></div><div class="barra" role="toolbar" aria-label="Herramientas"><button type="button" data-z=".7" aria-label="Acercar">+</button><button type="button" data-z="1.43" aria-label="Alejar">−</button><span></span>${b('h', 'linea', 'Dibujar línea')}<button type="button" data-h="borra">Borrar líneas</button>${caja.requestFullscreen ? '<button type="button" data-h="todo">Pantalla completa</button>' : ''}</div>`;
+<div class="lienzo"></div><p class="nota tope" role="status"></p><div class="barra" role="toolbar" aria-label="Herramientas"><button type="button" data-z=".7" aria-label="Acercar">+</button><button type="button" data-z="1.43" aria-label="Alejar">−</button><span></span>${b('h', 'linea', 'Dibujar línea')}<button type="button" data-h="borra">Borrar líneas</button>${caja.requestFullscreen ? '<button type="button" data-h="todo">Pantalla completa</button>' : ''}</div>`;
   const corto = v => nf(v, v < 10 ? 2 : v < 1000 ? 1 : 0), claveL = 'lin-' + x.t;
   G = new Velas(caja.querySelector('.lienzo'), { precio: v => dinero(v, x.mon), corto, alDibujar: l => guarda(claveL, l) });
   const g = G; g.lineas = lee(claveL, []); g.pon({ ...op, mediana: x.perh });
   if (x.pa?.p) g.patron({ curva: x.pa.p.k !== 'ds', n: x.pa.p.n, txt: SENALP[x.pa.p.k][0], x: x.pa.p.x.map(([f, p]) => [Date.parse(f), p]) });
   pideRes(x.t).then(rs => { if (g === G) g.marcas(rs.map(r => ({ t: r.t, c: r.q[2], s: r.tipo[0], txt: r.anios ? `Año cerrado el ${new Date(r.f).toLocaleDateString('es-ES')}: BPA ${nf(r.bpa, 2)}${r.dif == null ? '' : ` · ${pct(r.dif, 1)}`}` : r.est == null ? `BPA ${nf(r.bpa, 2)}, sin previsión` : `BPA ${nf(r.bpa, 2)} · previsto ${nf(r.est, 2)}${r.dif == null ? '' : ` · ${pct(r.dif, 1)}`}` }))); });
   caja.querySelector('select').value = op.tipo;
-  const cache = {}; let int, bpa;
+  const cache = {}; let int = 'd', ran = '1A', bpa;
   const carga = i => cache[i] ||= Promise.all([pideTxt(`datos/${i}/${encodeURIComponent(x.t)}.txt`), bpa ||= fetch(`${RAIZ}datos/e/${encodeURIComponent(x.t)}.json`).then(r => r.json()).catch(() => [])]).then(([t, e]) => {
     return conPer(velas(t), e);
   }).catch(e => { delete cache[i]; throw e; });
   const marca = (a, v) => caja.querySelectorAll(`[data-${a}]`).forEach(q => q.setAttribute('aria-pressed', q.dataset[a] === v));
   const muestra = async (i, n, r) => {
-    int = i; marca('i', i); marca('r', r);
-    try { const d = await carga(i); if (g !== G || int !== i) return; g.datos(d).ver(n || d.length); }
+    int = i; ran = r; marca('i', i); marca('r', r); caja.querySelector('.tope').textContent = '';
+    try { const d = await carga(i); if (g !== G || int !== i || ran !== r) return; g.datos(d).ver(n || d.length);
+      // Las velas diarias que se publican son solo las de los últimos años (menos de 700 velas: la empresa cotiza desde hace poco).
+      if (i === 'd' && r && d.length > 700 && (!n || n > d.length)) caja.querySelector('.tope').textContent = `En Día hay datos desde ${new Date(d[0].t).toLocaleDateString('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' })}. Para ver más atrás, pulsa Semana o Mes.`; }
     catch (e) { console.error(e); if (g === G) caja.querySelector('.lienzo').innerHTML = '<p class="nota" style="padding:1rem">No se ha podido cargar el gráfico. Recarga la página.</p>'; }
   };
   caja.onclick = e => {
     const q = e.target.closest('button'), s = q?.dataset; if (!s) return;
-    if (s.r) muestra(...RANGO[s.r], s.r);
-    else if (s.i) muestra(s.i, { d: 126, s: 156, m: 120 }[s.i]);
+    if (s.r) muestra(int, RANGO[s.r][int], s.r);
+    else if (s.i) { const r = ran || '1A'; muestra(s.i, RANGO[r][s.i], r); }
     else if (s.c) { op[s.c] = !op[s.c]; q.setAttribute('aria-pressed', op[s.c]); g.pon({ [s.c]: op[s.c] }); guarda('graf', op); }
     else if (s.z) g.amplia(+s.z, g._pw());
     else if (s.h === 'linea') { const on = !g.modo; g.dibujar(on); q.setAttribute('aria-pressed', on); q.textContent = on ? 'Toca dos puntos' : 'Dibujar línea'; }
@@ -200,7 +203,7 @@ function montaGrafico(x) {
   caja.querySelector('select').onchange = e => { op.tipo = e.target.value; g.pon({ tipo: op.tipo }); guarda('graf', op); };
   // Acerca la gráfica al patrón, con algo de margen antes.
   g.alPatron = () => muestra('d', Math.min(500, Math.max(60, Math.round((Date.parse(x.f) - Date.parse(x.pa.p.x[0][0])) / 864e5 * .69 * 1.35))), '');
-  muestra(...RANGO['1A'], '1A');
+  muestra('d', RANGO['1A'].d, '1A');
 }
 
 // ---------- Resultados publicados: beneficio por acción (BPA) real frente al previsto ----------
