@@ -294,12 +294,12 @@ function ficha(t) {
   if (!x) { V.innerHTML = `<h1>${esc(t)} no está en el radar</h1><p class="lead">Se analizan ${D.length} empresas de EE. UU., Canadá y Europa. Prueba con el nombre o con el sufijo del mercado, como ITX.MC.</p>`; return; }
   document.title = `${x.t} · CuevasRadar`;
   const fav = favs().includes(x.t), pares = unicas(D.filter(d => d.sec && d.sec === x.sec && d.nom !== x.nom)).slice(0, 3);
-  V.innerHTML = `<div class="fcab">${rueda(x, 92)}<div><h1>${esc(x.nom)}</h1><p class="nota">${esc([x.t, notaSec(x)].filter(Boolean).join(' · '))}</p><p class="nota">${bandera(x.t)} Bolsa: ${esc(bolsaDe(x.t)[1])} (${esc(bolsaDe(x.t)[2])})</p></div></div>
+  V.innerHTML = `<div class="fcab">${rueda(x, 92)}<div><h1>${esc(x.nom)}</h1><p class="nota">${esc([x.t, notaSec(x)].filter(Boolean).join(' · '))}</p><p class="nota">${bandera(x.t)} Bolsa: ${esc(bolsaDe(x.t)[1])} (${esc(bolsaDe(x.t)[2])})</p></div><button class="btn pasa" id="pasa" aria-label="Compartir ${esc(x.t)}" title="Compartir"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button></div><p class="nota copiado" id="copiado" role="status"></p>
 <div class="fpre"><b>${esc(dinero(x.p, x.mon))}</b><span class="${signo(x.d1)}">${pct(x.d1, 1)} en el día</span><span class="${signo(x.a1)}">${pct(x.a1, 1)} en un año</span></div>
 <p class="nota">Cierre del ${new Date(x.f).toLocaleDateString('es-ES')}${x.res && x.res >= new Date().toISOString().slice(0, 10) ? ` · Próximos resultados: ${new Date(x.res).toLocaleDateString('es-ES')}` : ''}</p>
 <div class="vered ${x.e}"><strong>${ESTADO[x.e][0]}</strong><p>${x.dud ? 'El precio no coincide con otras fuentes: en revisión.' : x.viejo ? 'No llegan datos nuevos: se enseña lo último guardado y no se puntúa hasta que se actualice.' : ESTADO[x.e][1]}</p></div>
 <div id="graf" class="graf"></div>
-<p style="margin-top:.9rem"><button class="btn" id="fav" aria-pressed="${fav}">${fav ? '★ Favorita' : '☆ Favorita'}</button> <a class="btn" href="#/cuenta?t=${encodeURIComponent(x.t)}">Añadir a mi cartera</a> <button class="btn" id="pasa">Compartir</button></p><div id="lper">${fav ? campoPer(x) : ''}</div>
+<p style="margin-top:.9rem"><button class="btn" id="fav" aria-pressed="${fav}">${fav ? '★ Favorita' : '☆ Favorita'}</button> <a class="btn" href="#/cuenta?t=${encodeURIComponent(x.t)}">Añadir a mi cartera</a></p><div id="lper">${fav ? campoPer(x) : ''}</div>
 ${bloqueSenales(x)}
 <div id="resu"></div>
 ${bloquePer(x)}
@@ -310,9 +310,9 @@ ${pares.length ? `<h2>Las que más cumplen en su sector</h2>${reja(pares)}` : ''
     const on = !favs().includes(x.t); sigue(x.t, on);
     e.target.setAttribute('aria-pressed', on); e.target.textContent = on ? '★ Favorita' : '☆ Favorita'; $('#lper').innerHTML = on ? campoPer(x) : '';
   };
-  $('#pasa').onclick = async e => {
-    const b = e.currentTarget;
-    try { if (navigator.share) return await navigator.share({ title: `${x.t} · ${x.nom}`, url: enlace(x.t) }); await navigator.clipboard.writeText(enlace(x.t)); b.textContent = 'Enlace copiado'; }
+  $('#pasa').onclick = async () => {
+    const b = $('#copiado');
+    try { if (navigator.share) return await navigator.share({ title: `${x.t} · ${x.nom}`, url: enlace(x.t) }); await navigator.clipboard.writeText(enlace(x.t)); b.textContent = 'Enlace copiado'; setTimeout(() => { b.textContent = ''; }, 2500); }
     catch (err) { if (err.name !== 'AbortError') prompt('Copia este enlace:', enlace(x.t)); }
   };
   montaGrafico(x); pintaRes(x); pintaPer(x); pintaEvo(x);
