@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS cuentas(t TEXT, fin TEXT, concepto TEXT, fuente TEXT,
 CREATE TABLE IF NOT EXISTS resultados(t TEXT, f TEXT, bpa REAL, est REAL, PRIMARY KEY(t, f)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS diario(t TEXT, f TEXT, precio REAL, per REAL, per_previsto REAL, objetivo REAL, analistas INTEGER, capitalizacion REAL, negocio INTEGER, precio_ok INTEGER, evaluados INTEGER, estado TEXT, PRIMARY KEY(t, f)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS avisos(t TEXT, f TEXT, PRIMARY KEY(t, f)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS dentro(t TEXT PRIMARY KEY, d INTEGER);
 CREATE TABLE IF NOT EXISTS sec(t TEXT PRIMARY KEY, f TEXT);
 """
 # De la ficha solo se guarda lo que se usa.
@@ -119,11 +120,31 @@ class Base:
             self.db.executemany("INSERT OR REPLACE INTO diario VALUES(?,?,?,?,?,?,?,?,?,?,?,?)", [
                 (e["t"], e["f"], e["p"], e["per"], e["perf"], e["obj"], e["an"], e["cap"], e["c"][0], e["m"][0], e["c"][1] + e["m"][1], e["e"]) for e in empresas])
 
-    def entradas(self, antes, empresas, hoy):
-        """Las que pasan a «optimo» y no estaban. No repite una empresa en 14 días aunque entre y salga."""
-        hechos = {t for t, in self.db.execute("SELECT t FROM avisos WHERE f > date(?, '-14 day')", (str(hoy),))}
-        e = [x for x in empresas if x["e"] == "optimo" and antes.get(x["t"], "optimo") != "optimo" and x["t"] not in hechos]
+    def prepara_dentro(self, publicado):
+        """La primera vez, parte de lo publicado, que es del último cierre. publicado: {ticker: estado}."""
+        if not publicado or self.db.execute("SELECT count(*) FROM dentro").fetchone()[0]:
+            return
         with self.db:
+            self.db.executemany("INSERT INTO dentro VALUES(?,?)", [(t, int(e == "optimo")) for t, e in publicado.items()])
+            # El 30/12/2026 se avisó de Autodesk con un precio a media sesión y al cierre ya no era óptima: que pueda volver a avisar.
+            if publicado.get("ADSK") != "optimo":
+                self.db.execute("DELETE FROM avisos WHERE t='ADSK' AND f='2026-12-30'")
+
+    def entradas(self, empresas, hoy, margen=-.09):
+        """Las que pasan a «optimo» desde el último cierre. Solo se llama con precios de cierre.
+        Para entrar, la caída del último mes tiene que ser menor del 9 % (la web admite hasta el 10 %): así no entra y sale por décimas.
+        Una vez dentro, sigue dentro mientras sea óptima. No repite una empresa en 14 días."""
+        antes = dict(self.db.execute("SELECT t, d FROM dentro"))
+        hechos = {t for t, in self.db.execute("SELECT t FROM avisos WHERE f > date(?, '-14 day')", (str(hoy),))}
+        ahora = {}
+        for x in empresas:
+            if x["e"] == "sin" and x["t"] in antes:  # hoy faltan datos: se deja como estaba
+                continue
+            mes = next(s["v"] for s in x["sm"] if s["k"] == "mes")
+            ahora[x["t"]] = int(x["e"] == "optimo" and (antes.get(x["t"], 1) == 1 or mes is None or mes > margen))
+        e = [x for x in empresas if ahora.get(x["t"]) and antes.get(x["t"], 1) == 0 and x["t"] not in hechos]
+        with self.db:
+            self.db.executemany("INSERT OR REPLACE INTO dentro VALUES(?,?)", list(ahora.items()))
             self.db.executemany("INSERT OR REPLACE INTO avisos VALUES(?,?)", [(x["t"], str(hoy)) for x in e])
         return e
 

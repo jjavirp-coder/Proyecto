@@ -194,6 +194,10 @@ def main():
     if falta:
         print("Avisos sin configurar. Faltan los secretos:", ", ".join(falta))
         sys.exit(1 if prueba else 0)
+    f = Path(os.environ.get("ENTRADAS") or "entradas.json")
+    if not prueba and not f.exists():  # actualizar.py solo lo escribe con precios de cierre
+        print("Sin precios de cierre: no se avisa")
+        return
     todas = json.loads((Path(__file__).resolve().parent.parent / "datos/empresas.json").read_text())["empresas"]
     empresas, personas, enviados, nube = {x["t"]: x for x in todas}, {}, {}, None
     if cuenta:
@@ -207,8 +211,7 @@ def main():
         print("usuarios registrados:", len(personas))
         envios = [(None, de, [x for x in todas if x["e"] == "optimo"][:2], [{**x, "lim": round(x["per"] + 1)} for x in todas if x["per"]][:1], None)]
     else:
-        f = Path(os.environ["ENTRADAS"])
-        nuevas = json.loads(f.read_text()) if f.exists() else []
+        nuevas = json.loads(f.read_text())
         if not cuenta and nuevas:  # aún sin usuarios: solo se avisa al dueño, en su propio correo
             envios = [(None, de, nuevas, [], None)]
         for uid, d in personas.items():

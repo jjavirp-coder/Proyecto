@@ -25,7 +25,7 @@ jobs:
       - run: python bolsa/motor/actualizar.py
         env:
           BASE_DATOS: ${{ runner.temp }}/bolsa.db
-          ENTRADAS: ${{ github.ref_name == 'main' && format('{0}/entradas.json', runner.temp) || '' }}
+          ENTRADAS: ${{ github.ref_name == 'main' && github.event_name == 'schedule' && format('{0}/entradas.json', runner.temp) || '' }}
           CORREO_USUARIO: ${{ secrets.CORREO_USUARIO }}
           MASSIVE_KEY: ${{ secrets.MASSIVE_KEY }}
           FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }}
@@ -46,7 +46,7 @@ jobs:
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push
       - name: Avisar por correo
-        if: github.ref_name == 'main'
+        if: github.ref_name == 'main' && github.event_name == 'schedule' # solo de noche, con precios de cierre
         env:
           ENTRADAS: ${{ runner.temp }}/entradas.json
           FIREBASE_CUENTA: ${{ secrets.FIREBASE_CUENTA }}

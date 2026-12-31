@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-import compartir, contraste, evolucion, patrones, per as mper, sec
+import compartir, contraste, evolucion, patrones, per as mper, rotacion, sec
 from base import Base, CONCEPTOS
 
 RAIZ = Path(__file__).resolve().parent
@@ -498,22 +498,27 @@ def main():
             if f.stem not in vivos:
                 f.unlink()
     (DATOS / "historico.json").unlink(missing_ok=True)
-    # Avisos por correo: qué ha entrado hoy en momento óptimo respecto a lo publicado.
+    # Avisos por correo: qué ha pasado a óptima desde el último cierre. Con las bolsas abiertas el precio es provisional y no se avisa.
+    try:
+        publicado = {e["t"]: e["e"] for e in json.loads((DATOS / "empresas.json").read_text())["empresas"]}
+    except (OSError, ValueError, KeyError):
+        publicado = {}
+    base.prepara_dentro(publicado)
     if os.environ.get("ENTRADAS"):
-        try:
-            antes = {e["t"]: e["e"] for e in json.loads((DATOS / "empresas.json").read_text())["empresas"]}
-        except (OSError, ValueError, KeyError):
-            antes = {}
-        e = base.entradas(antes, empresas, hoy)
-        Path(os.environ["ENTRADAS"]).write_text(js([{k: x[k] for k in ("t", "nom", "p", "mon", "c", "m", "per", "perh")} for x in e]))
-        print("entran en momento óptimo:", [x["t"] for x in e])
+        if ahora.weekday() < 5 and 7 <= ahora.hour < 21:
+            print("Bolsas abiertas: hoy no se avisa con precios provisionales")
+        else:
+            e = base.entradas(empresas, hoy)
+            Path(os.environ["ENTRADAS"]).write_text(js([{k: x[k] for k in ("t", "nom", "p", "mon", "c", "m", "per", "perh")} for x in e]))
+            print("entran en momento óptimo:", [x["t"] for x in e])
     # Euros por unidad de cada moneda, para las carteras.
     monedas = ["USD"] + sorted({"GBP" if e["mon"] == "GBp" else e["mon"] for e in empresas if e["mon"]} - {"EUR", "USD"})
     tab = pd.DataFrame({m: (fx[m] if m != "USD" else 1 + 0 * fx["EUR"]) for m in monedas if m == "USD" or m in fx})
     tab = tab.reindex(fx["EUR"].index).ffill().bfill().div(fx["EUR"], axis=0)
     tab = tab[(tab.index >= desde) | (tab.index.dayofweek == 4)]  # antes, solo los viernes
     (DATOS / "fx.txt").write_text("fecha," + ",".join(tab.columns) + "\n" + "".join(f"{d:%Y%m%d}," + ",".join(f"{v:.5g}" for v in r) + "\n" for d, r in zip(tab.index, tab.values)))
-    (DATOS / "empresas.json").write_text(js({"fecha": ahora.isoformat(timespec="minutes"), "indices": indices, "empresas": empresas}))
+    (DATOS / "empresas.json").write_text(js({"fecha": ahora.isoformat(timespec="minutes"), "indices": indices, "eur": {m: float(f"{v:.5g}") for m, v in tab.iloc[-1].items()},
+                                                    "sectores": rotacion.de(empresas, {t: c for t, (_, c) in series.items()}), "empresas": empresas}))
     try:
         compartir.escribe(empresas, DATOS.parent)
     except Exception as ex:  # que un fallo aquí no deje la web sin datos

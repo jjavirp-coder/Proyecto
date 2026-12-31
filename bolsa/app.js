@@ -42,7 +42,7 @@ const bandera = t => `<span aria-hidden="true">${bolsaDe(t)[0]}</span>`;
 const sello = t => `<span class="bol" title="Bolsa: ${esc(bolsaDe(t)[2])}"><span class="oculto">Cotiza en </span>${bandera(t)} ${esc(bolsaDe(t)[1])}</span>`;
 // Nombres por los que la gente busca y que Yahoo no usa.
 const ALIAS = { 'ITX.MC': 'inditex zara', 'FTK.DE': 'degiro flatex ftk', GOOGL: 'google youtube', GOOG: 'google', META: 'facebook instagram whatsapp', 'MC.PA': 'lvmh louis vuitton', 'IAG.MC': 'iberia vueling', 'CIE.MC': 'cie automotive', 'MTS.MC': 'arcelor', 'RMS.PA': 'hermes', 'VOW3.DE': 'vw', 'BRK-B': 'buffett', 'NOVO-B.CO': 'ozempic', 'ABI.BR': 'budweiser', 'NTGY.MC': 'gas natural', 'RED.MC': 'red electrica ree' };
-let D = [], IND = [], porT = new Map(), G = null;
+let D = [], IND = [], SECT = {}, EUR = {}, porT = new Map(), G = null;
 
 let memoria = {};
 const lee = (k, x) => { try { return JSON.parse(localStorage.getItem('bolsa-' + k)) ?? memoria[k] ?? x; } catch { return memoria[k] ?? x; } };
@@ -99,34 +99,111 @@ const carta = x => `<a class="carta ${x.e}" href="${url(x.t)}">${sello(x.t)}${ru
 const reja = xs => `<div class="reja">${xs.map(carta).join('')}</div>`;
 
 const CORTO = { Technology: 'Tecnología', Healthcare: 'Salud', 'Financial Services': 'Finanzas', 'Consumer Cyclical': 'C. cíclico', 'Consumer Defensive': 'C. básico', Industrials: 'Industria', Energy: 'Energía', Utilities: 'Servicios', 'Real Estate': 'Inmob.', 'Basic Materials': 'Materiales', 'Communication Services': 'Comunic.' };
+const nomSec = k => SECTOR[k] || k;
+const irSec = k => '#/?s=' + encodeURIComponent(k);
+// Capitalización en euros, para comparar empresas que cotizan en monedas distintas. En Londres viene en libras aunque el precio sea en peniques.
+const capE = x => x.cap && x.mon ? x.cap * (x.mon === 'EUR' ? 1 : EUR[x.mon === 'GBp' ? 'GBP' : x.mon] || 0) : 0;
+const RC = 200, RR = 158, punto = (a, r) => [RC + r * Math.sin(a), RC - r * Math.cos(a)];
+const arco = (a, b, r) => { const p = [punto(a, r), punto(b, r)].map(q => q.map(v => v.toFixed(1)).join(' ')); return `M${p[0]}A${r} ${r} 0 0 1 ${p[1]}`; };
+const fondoRadar = `<defs><radialGradient id="rg"><stop stop-color="#1ff0b5" stop-opacity=".28"/><stop offset=".45" stop-color="#29e0ff" stop-opacity=".08"/><stop offset="1" stop-color="#9d6bff" stop-opacity=".07"/></radialGradient></defs>
+<circle cx="200" cy="200" r="${RR}" fill="url(#rg)"/>${[.33, .66, 1].map(f => `<circle cx="200" cy="200" r="${RR * f}" fill="none" stroke="#3a4390"/>`).join('')}`;
+const falta = x => 1 - (si(x) + (x.c[2] + x.m[2]) / 200) / (de(x) + 1);
+const leyenda = extra => `<p class="ley">${['optimo', 'vigilar', 'esperar', 'no'].map(e => `<span class="${e}"><i></i>${ESTADO[e][0]}</span>`).join('')}</p>${extra}`;
+
+// ---------- Rotación: el sector frente al resto, ahora y en el tramo anterior ----------
+let tramo = '1';
+const TRAMO = { 1: ['1 mes', 'último mes', 'mes anterior', .01], 3: ['3 meses', 'últimos 3 meses', '3 meses anteriores', .02] };
+const puntos = v => (v > 0 ? '+' : '') + nf(v * 100, 1);
+function giro(k) { // [estado, texto, clase]
+  const v = SECT[tramo]?.[k], u = TRAMO[tramo][3];
+  if (!v) return null;
+  return v[1] >= u ? (v[0] >= u ? ['fuerte', 'Sigue fuerte', 'sube'] : ['gana', 'Gana fuerza', 'sube']) : v[1] <= -u ? (v[0] <= -u ? ['debil', 'Sigue débil', 'baja'] : ['pierde', 'Pierde fuerza', 'baja']) : ['igual', 'Como el resto', ''];
+}
+const enumera = xs => new Intl.ListFormat('es').format(xs);
+function rotacion() {
+  const T = SECT[tramo], [, ahora, antes] = TRAMO[tramo];
+  if (!T) return '';
+  const ks = Object.keys(T).sort((a, b) => T[b][1] - T[a][1]), de = e => ks.filter(k => giro(k)[0] === e).map(k => k === 'Utilities' ? 'Eléctricas y gas' : nomSec(k));
+  const tope = Math.max(.02, ...Object.values(T).flat().map(Math.abs)), X = v => (50 + v / tope * 46).toFixed(1);
+  const g = de('gana'), p = de('pierde').reverse(), f = de('fuerte');
+  const frase = [g.length && `Gana${g.length > 1 ? 'n' : ''} fuerza: <b class="sube">${esc(enumera(g))}</b>.`, p.length && `Pierde${p.length > 1 ? 'n' : ''} fuerza: <b class="baja">${esc(enumera(p))}</b>.`, f.length && `Sigue${f.length > 1 ? 'n' : ''} fuerte${f.length > 1 ? 's' : ''}: ${esc(enumera(f))}.`].filter(Boolean).join(' ');
+  return `<h2>¿Está rotando el mercado?</h2><div class="ran2" role="group" aria-label="Periodo">${Object.entries(TRAMO).map(([k, t]) => `<button class="btn" type="button" data-tr="${k}" aria-pressed="${k === tramo}">${t[0]}</button>`).join('')}</div>
+<p class="rfra" aria-live="polite">${g.length || p.length ? '' : 'No se ve un cambio claro entre sectores. '}${frase}</p>
+<p class="ley rley"><span><i class="ant"></i>${antes[0].toUpperCase() + antes.slice(1)}</span><span><i class="aho"></i>${ahora[0].toUpperCase() + ahora.slice(1)}</span></p>
+<ul class="rot">${ks.map(k => { const [a, b] = T[k], [, txt, cl] = giro(k); return `<li><a href="${irSec(k)}"><b>${esc(nomSec(k))}</b><span class="${cl}">${txt}</span><strong class="${cl}">${puntos(b)}</strong>
+<span class="pis" role="img" aria-label="${antes}: ${puntos(a)} puntos; ${ahora}: ${puntos(b)} puntos"><i class="lin ${b >= a ? 'sube' : 'baja'}" style="left:${Math.min(X(a), X(b))}%;width:${Math.abs(X(a) - X(b)).toFixed(1)}%"></i><i class="ant" style="left:${X(a)}%"></i><i class="aho ${b >= a ? 'sube' : 'baja'}" style="left:${X(b)}%"></i></span></a></li>`; }).join('')}</ul>
+<p class="nota">Puntos porcentuales por encima o por debajo de la empresa mediana de la web; la raya del centro es ir igual que el resto. Compara precios: no mide el dinero que entra o sale, ni dice qué hará el sector después.</p>`;
+}
+
 function radar() {
-  const ks = Object.keys(CORTO), C = 200, R = 162, seg = 2 * Math.PI / ks.length, P = (a, r) => [C + r * Math.sin(a), C - r * Math.cos(a)];
-  const pts = [];
+  const ks = Object.keys(CORTO), seg = 2 * Math.PI / ks.length, pts = [];
   ks.forEach((k, s) => {
-    const xs = D.filter(x => x.sec === k && x.c[1] + x.m[1] >= 10);
-    xs.forEach((x, i) => { // cerca del centro = más factores; el ángulo solo separa los puntos
-      const falta = 1 - (si(x) + (x.c[2] + x.m[2]) / 200) / (de(x) + 1), [a, b] = P((s + .08 + .84 * ((i * .618) % 1)) * seg, 12 + Math.min(1, falta / .85) * (R - 16));
+    D.filter(x => x.sec === k && de(x) >= 10).forEach((x, i) => { // cerca del centro = más factores; el ángulo solo separa los puntos
+      const [a, b] = punto((s + .08 + .84 * ((i * .618) % 1)) * seg, 12 + Math.min(1, falta(x) / .85) * (RR - 16));
       pts.push([x, a, b]);
     });
   });
   pts.sort((a, b) => (a[0].e === 'optimo') - (b[0].e === 'optimo'));
-  return `<div><div class="radar"><svg viewBox="0 0 400 400" role="group" aria-label="Radar de empresas: cuanto más cerca del centro, más factores cumplen">
-<defs><radialGradient id="rg"><stop stop-color="#1ff0b5" stop-opacity=".28"/><stop offset=".45" stop-color="#29e0ff" stop-opacity=".08"/><stop offset="1" stop-color="#9d6bff" stop-opacity=".07"/></radialGradient></defs>
-<circle cx="200" cy="200" r="${R}" fill="url(#rg)"/>${[.33, .66, 1].map(f => `<circle cx="200" cy="200" r="${R * f}" fill="none" stroke="#3a4390"/>`).join('')}
-${ks.map((k, i) => { const [a, b] = P(i * seg, R); return `<path d="M200 200L${a.toFixed(1)} ${b.toFixed(1)}" stroke="#272d63"/>`; }).join('')}
-${ks.map((k, i) => { const m = (i + .5) * seg, [a, b] = P(m, R + 13); return `<text x="${a.toFixed(1)}" y="${(b + 4).toFixed(1)}" text-anchor="middle" transform="rotate(${((m * 180 / Math.PI) + (Math.cos(m) < -.1 ? 180 : 0)).toFixed(1)} ${a.toFixed(1)} ${b.toFixed(1)})">${CORTO[k]}</text>`; }).join('')}
-${pts.map(([x, a, b]) => `<a class="${x.e}" href="${url(x.t)}" ${x.e === 'optimo' ? '' : 'tabindex="-1"'} aria-label="${esc(x.nom)}, ${si(x)} de ${de(x)} factores"><circle class="p" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${x.e === 'optimo' ? 4.5 : 2.6}" fill-opacity="${x.e === 'optimo' ? 1 : x.e === 'no' ? .4 : .75}"/><title>${esc(x.t)}: ${si(x)} de ${de(x)}</title></a>`).join('')}</svg></div>
-<p class="ley">${['optimo', 'vigilar', 'esperar', 'no'].map(e => `<span class="${e}"><i></i>${ESTADO[e][0]}</span>`).join('')}</p></div>`;
+  return `<div class="radar giro"><svg viewBox="0 0 400 400" role="group" aria-label="Radar de empresas por sectores: cuanto más cerca del centro, más factores cumplen">${fondoRadar}
+${ks.map((k, i) => { const [a, b] = punto(i * seg, RR); return `<path d="M200 200L${a.toFixed(1)} ${b.toFixed(1)}" stroke="#272d63"/>`; }).join('')}
+<g pointer-events="none">${pts.map(([x, a, b]) => `<g class="${x.e}"><circle class="p" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${x.e === 'optimo' ? 4.5 : 2.6}" fill-opacity="${x.e === 'optimo' ? 1 : x.e === 'no' ? .4 : .75}"/></g>`).join('')}</g>
+${ks.map((k, i) => { const m = (i + .5) * seg, [a, b] = punto(m, RR + 21), g = giro(k), fl = g?.[2] === 'sube' ? ' ▲' : g?.[2] === 'baja' ? ' ▼' : '';
+    return `<a class="sec ${g?.[2] || ''}" href="${irSec(k)}" aria-label="${esc(nomSec(k))}${g ? ': ' + g[1].toLowerCase() : ''}. Ampliar"><path class="cu" d="M200 200L${arco(i * seg, (i + 1) * seg, 199).slice(1)}Z"/>${g ? `<path class="aro" d="${arco((i + .04) * seg, (i + .96) * seg, RR + 6)}"/>` : ''}
+<text x="${a.toFixed(1)}" y="${(b + 4).toFixed(1)}" text-anchor="middle" transform="rotate(${((m * 180 / Math.PI) + (Math.cos(m) < -.1 ? 180 : 0)).toFixed(1)} ${a.toFixed(1)} ${b.toFixed(1)})">${CORTO[k]}${fl}</text></a>`; }).join('')}</svg></div>
+${leyenda(`<p class="nota rnota">Toca un sector para ampliarlo.${SECT[tramo] ? ` ▲ y aro verde: va mejor que el resto en ${tramo === '1' ? 'el último mes' : 'los últimos 3 meses'}. ▼ y rojo: peor.` : ''}</p>`)}`;
 }
 
-function inicio() {
+// ---------- Un sector ampliado: todo el círculo para él y el tamaño según lo que vale en bolsa ----------
+const grupo = k => unicas(D.filter(x => x.sec === k)).sort((a, b) => capE(b) - capE(a));
+let vistos = [];
+function radarSector(k) {
+  const xs = grupo(k).filter(x => de(x) >= 10), mx = capE(xs[0]) || 1, puesto = new Map([...xs].sort((a, b) => falta(a) - falta(b)).map((x, i) => [x, i])); // por orden: así llenan todo el círculo
+  vistos = xs.map((x, i) => { const [a, b] = punto(i * 2.39996 + .6, 16 + Math.sqrt(puesto.get(x) / xs.length) * (RR - 30)); return { x, a, b, r: 3 + 12 * Math.sqrt(capE(x) / mx) }; });
+  // Nombre de las diez mayores, donde quepa sin pisar otro nombre ni otra de las grandes.
+  const cajas = [], choca = c => cajas.some(d => c[0] < d[2] && c[2] > d[0] && c[1] < d[3] && c[3] > d[1]), noms = [];
+  vistos.slice(0, 10).forEach(p => cajas.push([p.a - p.r, p.b - p.r, p.a + p.r, p.b + p.r]));
+  vistos.slice(0, 10).forEach((p, i) => {
+    const w = p.x.t.length * 7.6 + 4, h = 13, op = [[p.a - w / 2, p.b - p.r - h - 1], [p.a - w / 2, p.b + p.r + 1], [p.a + p.r + 1, p.b - h / 2], [p.a - p.r - w - 1, p.b - h / 2]];
+    const q = op.find(([l, t]) => l > 38 && l + w < 362 && t > 38 && t + h < 362 && !choca([l, t, l + w, t + h]));
+    if (q) { cajas.push([q[0], q[1], q[0] + w, q[1] + h]); noms.push(`<text class="tkr" x="${(q[0] + w / 2).toFixed(1)}" y="${(q[1] + 10.5).toFixed(1)}" text-anchor="middle">${esc(p.x.t)}</text>`); }
+  });
+  return `<div class="radar zoom"><svg viewBox="36 36 328 328" role="img" aria-label="${esc(nomSec(k))}: ${xs.length} empresas. Cuanto más cerca del centro, más factores cumplen; cuanto más grande, más vale en bolsa. Las mayores están en la lista de abajo.">${fondoRadar}
+${[...vistos].map((p, i) => [p, i]).sort((m, n) => n[0].r - m[0].r).map(([p, i]) => `<g class="${p.x.e}"><circle class="p" data-i="${i}" cx="${p.a.toFixed(1)}" cy="${p.b.toFixed(1)}" r="${p.r.toFixed(1)}" fill-opacity="${p.x.e === 'no' ? .45 : .8}"/></g>`).join('')}${noms.join('')}</svg></div>
+<div id="pun" aria-live="polite"><p class="nota">Toca un punto para ver qué empresa es.</p></div>${leyenda('<p class="nota rnota">Más cerca del centro: más factores que las demás del sector. Más grande: vale más en bolsa.</p>')}`;
+}
+function lideres(k) {
+  const xs = grupo(k).filter(x => capE(x) > 0), mx = capE(xs[0] || {}) || 1, mes = x => x.sm.find(s => s.k === 'mes')?.v;
+  return `<h2>Líderes de ${esc(nomSec(k))} por capitalización</h2><ol class="lid">${xs.slice(0, 10).map((x, i) => `<li class="${x.e}"><a href="${url(x.t)}"><span class="pos">${i + 1}</span><span class="qn"><b>${bandera(x.t)} ${esc(x.t)}</b><small>${esc(x.nom)}</small></span><span class="cp"><b>${grande(capE(x), 'EUR')}</b><small>${st(x.e)}</small></span><span class="bar"><i style="width:${(capE(x) / mx * 100).toFixed(1)}%"></i></span><small class="me">Último mes <span class="${signo(mes(x))}">${pct(mes(x), 1)}</span> · ${si(x)} de ${de(x)} factores</small></a></li>`).join('')}</ol>
+<p class="nota">Lo que vale cada una en bolsa, pasado a euros para poder compararlas. Solo cuentan las empresas que están en la web.</p><p style="margin-top:1rem"><a class="btn" href="#/lista?s=${encodeURIComponent(k)}">Ver las ${D.filter(x => x.sec === k).length} de ${esc(nomSec(k))}</a></p>`;
+}
+const sectorDe = q => { const k = new URLSearchParams(q).get('s'); return CORTO[k] ? k : ''; };
+function pintaRadar(k) {
+  const g = k && giro(k);
+  $('#rad').innerHTML = k ? `<div class="zcab"><a class="btn" href="#/">← Todos</a><div><b>${esc(nomSec(k))}</b>${g ? `<span class="${g[2]}">${g[1]} (${puntos(SECT[tramo][k][1])} puntos en ${TRAMO[tramo][0]})</span>` : ''}</div></div>${radarSector(k)}` : radar();
+  $('#lid').innerHTML = k ? lideres(k) : '';
+  const v = $('#rad .zoom svg');
+  if (v) v.onclick = e => { // el punto más cercano al dedo
+    const c = v.getBoundingClientRect(), a = 36 + (e.clientX - c.left) / c.width * 328, b = 36 + (e.clientY - c.top) / c.height * 328;
+    const [d, p, i] = vistos.map((p, i) => [Math.hypot(p.a - a, p.b - b) - p.r, p, i]).sort((m, n) => m[0] - n[0])[0] || [99];
+    if (d > 22) return;
+    v.querySelectorAll('.p').forEach(o => o.classList.toggle('sel', +o.dataset.i === i));
+    $('#pun').innerHTML = `<a class="${p.x.e}" href="${url(p.x.t)}"><span><b>${bandera(p.x.t)} ${esc(p.x.t)}</b> ${esc(p.x.nom)}<small>${st(p.x.e)} · ${si(p.x)} de ${de(p.x)} · ${grande(capE(p.x), 'EUR')}</small></span><span class="ver">Ver ficha</span></a>`;
+  };
+}
+function pintaRotacion(k) {
+  $('#rota').innerHTML = rotacion();
+  $('#rota').querySelectorAll('[data-tr]').forEach(b => b.onclick = () => { tramo = b.dataset.tr; pintaRadar(k); pintaRotacion(k); $(`#rota [data-tr="${tramo}"]`).focus({ preventScroll: true }); });
+}
+
+function inicio(k = '') {
   const op = unicas(D.filter(x => x.e === 'optimo')), vi = unicas(D.filter(x => x.e === 'vigilar')).slice(0, 6);
   V.innerHTML = `<div class="cinta">${IND.map(i => `<div>${esc(i.nom)}<b>${nf(i.p, i.p < 10 ? 4 : 0)} <span class="${signo(i.d1)}" style="font-size:.85rem">${pct(i.d1, 1)}</span></b>${chispa(i.sp, 128, 26)}</div>`).join('')}</div>
 <div class="hero"><div><h1>Las acciones, <em>por sus números</em></h1>
 <p class="lema">Si estas empresas quiebran, solo nos quedan las cuevas.</p>
 <p class="lead">${op.length ? `El radar mira ${D.length} empresas. Hoy ${op.length === 1 ? 'hay 1' : `hay ${op.length}`} que cumplen casi todos los factores.` : `Hoy ninguna de las ${D.length} empresas pasa el filtro.`} Cuanto más cerca del centro, más factores cumplen.</p>
-<a class="btn p" href="#/lista?e=optimo">Ver todas las óptimas</a></div>${radar()}</div>
+<a class="btn p" href="#/lista?e=optimo">Ver todas las óptimas</a></div><div id="rad"></div></div><div id="lid"></div><div id="rota"></div>
 ${op.length ? `<h2>Las que más factores cumplen</h2>${reja(op.slice(0, 12))}` : ''}${vi.length ? `<h2>Pasan en negocio y se quedan a medias en precio</h2>${reja(vi)}` : ''}`;
+  pintaRadar(k); pintaRotacion(k);
 }
 
 // Evolución de cada factor de negocio, un valor por año: verde si mejora frente al anterior, rojo si empeora.
@@ -332,7 +409,7 @@ function todas(par) {
 <label>Sector<select id="fs"><option value="">Todos</option>${secs.map(s => `<option value="${esc(s)}">${esc(SECTOR[s] || s)}</option>`).join('')}</select></label>
 <label>Ordenar por<select id="fo"><option value="">Factores cumplidos</option><option value="perq">Más baratas frente a su PER histórico</option><option value="a1">Subida en un año</option><option value="caida">Caída en un año</option></select></label></div>
 <p class="nota" id="n" aria-live="polite" style="margin-bottom:.8rem"></p><div id="r"></div>`;
-  $('#fe').value = ESTADO[par.get('e')] ? par.get('e') : '';
+  $('#fe').value = ESTADO[par.get('e')] ? par.get('e') : ''; $('#fs').value = secs.includes(par.get('s')) ? par.get('s') : '';
   let tope = 30;
   const pinta = () => {
     const e = $('#fe').value, s = $('#fs').value, o = $('#fo').value, p = $('#fp').value, q = $('#fq').value, mn = +$('#fm').value; $('#fv').textContent = mn;
@@ -352,6 +429,8 @@ function metodo() {
 <h2>Cuándo sale «Óptima»</h2><ul><li>Cumple al menos el 85 % de los factores que se le pueden medir: 15 de 17, o 12 de 14.</li><li>Cumple al menos el 70 % de los factores de negocio y el 55 % de los de precio.</li><li>Está barata por PER (frente a su mediana o a su media de 5 años) o por PEG.</li><li>No ha caído más de un 10 % en el último mes.</li></ul>
 <h2>Negocio</h2>${l(K.slice(0, 9))}<h2>Precio</h2>${l(K.slice(9))}
 <h2>El PER histórico</h2><p>Se divide el precio de cada día entre el beneficio por acción de los doce meses anteriores que ya se conocía ese día. Se compara el PER de hoy con la mediana de hasta diez años.</p>
+<h2>Rotación entre sectores</h2><p>De cada sector se toma la subida de su empresa mediana y se le resta la de la empresa mediana de toda la web. Se hace para el último mes y para el anterior, o para los últimos tres meses y los tres anteriores. «Gana fuerza» es que ahora va mejor que el resto y antes no; «Pierde fuerza», lo contrario. A un mes cuenta a partir de 1 punto de diferencia, y a tres meses, de 2. Solo describe lo que ya ha pasado.</p>
+<h2>Avisos por correo</h2><p>Se mandan una vez al día, de noche y con precios de cierre. Para avisar de que una empresa pasa a «Óptima», su caída del último mes tiene que ser menor del 9 %, algo más exigente que en la web, y no se repite la misma en 14 días.</p>
 <h2>Señales del precio</h2><p>Se calculan con velas semanales, solo informan y <b>no cuentan para «Óptima»</b>.</p><ul>${Object.values(SENALP).map(s => `<li><b>${s[0]}.</b> ${s[1]}</li>`).join('')}</ul><p>Se han probado con los precios desde 2006 de las empresas que hoy están en la web: en los tres meses siguientes, la acción quedó por encima de la media entre el 44 y el 47 % de las veces. Es decir, por sí solas no han servido para acertar. De las tazas en formación, el 58 % llegó a romper en las siete semanas siguientes. La taza clásica sale tras una subida; aquí también se marcan las que salen tras una caída. Un patrón que ya ha roto se enseña durante ocho semanas desde que rompe, y desaparece si el precio vuelve a caer por debajo.</p>
 <p>Los precios de cada empresa se guardan en una base de datos propia. Cada noche, de lunes a viernes, un programa añade los nuevos y busca estas señales con reglas fijas, siempre las mismas. No interviene ninguna inteligencia artificial.</p>
 <details><summary class="btn">Ver las reglas exactas</summary><ul style="margin-top:1rem">
@@ -371,13 +450,20 @@ function metodo() {
 }
 
 function ruta(ev) {
-  const h = actual(), [r, q] = h.slice(2).split('?'), tk = r.startsWith('t/') && decodeURIComponent(r.slice(2)).toUpperCase();
+  const h = actual(), [r, q] = h.slice(2).split('?'), k = r ? '' : sectorDe(q), tk = r.startsWith('t/') && decodeURIComponent(r.slice(2)).toUpperCase();
   history.replaceState(history.state, '', tk && porT.has(tk) ? enlace(tk) : RAIZ + (h === '#/' ? '' : h));
+  if (ev && !r && $('#rad')) { // de la portada a un sector o al revés: solo cambia el radar, sin perder el sitio
+    pintaRadar(k); pintaRotacion(k);
+    const a = $('#rad'), t = a.getBoundingClientRect().top;
+    if (t < 110 || t > innerHeight * .5) scrollTo({ top: scrollY + t - 120, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    a.querySelector('a')?.focus({ preventScroll: true });
+    return;
+  }
   G?.destruye(); G = null;
   document.title = 'CuevasRadar: radar de acciones por factores';
   document.querySelectorAll('nav a').forEach(a => a.hash === '#/' + r || (!r && a.hash === '#/') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (r.startsWith('t/')) ficha(decodeURIComponent(r.slice(2)));
-  else ({ lista: () => todas(new URLSearchParams(q)), cuenta: () => cuenta(new URLSearchParams(q)), favoritas: () => cuenta(new URLSearchParams()), admin, metodo }[r] || inicio)();
+  else ({ lista: () => todas(new URLSearchParams(q)), cuenta: () => cuenta(new URLSearchParams(q)), favoritas: () => cuenta(new URLSearchParams()), admin, metodo }[r] || (() => inicio(k)))();
   if (ev) { scrollTo(0, 0); V.focus({ preventScroll: true }); }
 }
 
@@ -410,7 +496,7 @@ Q.onblur = cierra;
 $('.busca').onsubmit = e => { e.preventDefault(); busca(); const x = res[Math.max(sel, 0)]; if (Q.value.trim() && x) ve(x.t); };
 
 fetch(RAIZ + 'datos/empresas.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(j => {
-  D = j.empresas; IND = j.indices || []; porT = new Map(D.map(x => [x.t, x]));
+  D = j.empresas; IND = j.indices || []; SECT = j.sectores || {}; EUR = j.eur || {}; porT = new Map(D.map(x => [x.t, x]));
   $('#fecha').textContent = 'Datos actualizados el ' + new Date(j.fecha).toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' }) + '.';
   let vista;
   const cambia = e => { if (location.href !== vista) { ruta(e); vista = location.href; } };
