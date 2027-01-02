@@ -38,32 +38,6 @@ const quien = p => apuestas.filter(a => a.famosos.includes(p.id)).map(a => a.jug
 const elegidos = () => jugador ? gente.filter(p => quien(p).includes(jugador)) : gente;
 const vivos = () => elegidos().filter(p => !p.fallecido);
 
-// Dibujos por oficio, a línea, en una caja de 24 x 24
-const DIBUJOS = {
-  actor: "M3 9h18v11H3zM3 9l2-5 17 1-1 4M8 4.500 6.500 9M13.500 4.700 12 9M19 5l-1.500 4",
-  batuta: "M4 20 19 5M4 20l3.500-1-2.500-2.500zM13 19c2 1 5 0 6-3M15 16c1 .5 2 0 2.500-1",
-  micro: "M9 4a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7",
-  guitarra: "M14 10 20 4M18.500 2.500l3 3M13.500 9c-1.500-1.500-4-1-4.500 1-.3 1.300-1.300 1.700-2.500 1.900a4.600 4.600 0 1 0 5.600 5.600c.2-1.200.6-2.200 1.900-2.500 2-.5 2.500-3 1-4.500zM9 15h.01",
-  bateria: "M4 11c0-3.300 16-3.300 16 0s-16 3.300-16 0zM4 11v7c0 3.300 16 3.300 16 0v-7M4 3l7 7M20 3l-7 7",
-  piano: "M3 5h18v14H3zM8 5v14M12.500 13v6M16.500 5v14M7 5v8h2V5M11.500 5v8h2V5M15.500 5v8h2V5",
-  tele: "M3 8h18v12H3zM8 3l4 5 4-5M17 12h.01M17 16h.01M6.500 11.500h7v5h-7z",
-  radio: "M3 9h18v11H3zM6 9l11-6M8.500 17.500a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM15 12.500h3M15 16.500h3",
-  balon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8l4 3-1.500 4.500h-5L8 11zM12 8V3M16 11l4.700-1.500M14.500 15.500l3 4M9.500 15.500l-3 4M8 11 3.300 9.500",
-  casco: "M3 15c0-6 4-10 9.500-10S21 9 21 14v5H9c-3 0-6-1-6-4zM21 11h-8c-2 0-2 5 0 5h8",
-  monte: "M2 20 9 6l4.500 8 2.500-4 6 10zM6.500 11l2.500 1.500L11.500 11M9 6V2l4 1.500L9 5",
-  pesa: "M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12",
-  mando: "M7 7h10c4 0 5 10 3 11s-3.500-3-5-3H9c-1.500 0-3 4-5 3S3 7 7 7zM8 9.500v4M6 11.500h4M15.500 12.500h.01M17.500 10.500h.01",
-  corona: "M3 18 2 7l5.500 4L12 4l4.500 7L22 7l-1 11zM3 21h18",
-  atril: "M5 11h14l-1.500 10h-11zM12 11V7M12 7l4-3M9.500 15h5",
-  compas: "M12 6.500 6 21M12 6.500 18 21M12 6.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 14c4 4 10 4 14 0",
-  libro: "M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14",
-  paleta: "M12 3a9 9 0 1 0 0 18c2 0 2-1.500 1.500-2.500-.7-1.500.3-2.500 2-2.500H18c2 0 3-1.500 3-4 0-5-4-9-9-9zM7.500 11h.01M10.500 7.500h.01M15 7.500h.01M7.500 15h.01",
-  moneda: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 8.500C12 6.500 9 8 9 12s3 5.500 6 3.500M7.500 11H13M7.500 13.500H12",
-  capote: "M5 3h14M12 3C8 9 5 13 3 20c3 1.500 5-1 7 0s4 1 6 0 3 1 5 0C19 13 16 9 12 3zM12 3v16",
-  iglesia: "M12 2v7M9.500 4.500h5M6 21V13l6-4 6 4v8zM10 21v-4a2 2 0 0 1 4 0v4",
-  abanico: "M12 20 2.500 11C7 3 17 3 21.500 11zM12 20 7 6.500M12 20V5M12 20l5-13.500"
-};
-const dibujo = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${DIBUJOS[p.oficio] || DIBUJOS.actor}"/></svg>`;
 const ini = n => n.split(" ").map(t => t[0]).filter((_, i, l) => i === 0 || i === l.length - 1).join("");
 function vela(p) {
   const alto = p.fallecido ? 5 : 5 + 41 * (1 - prob(p)), y = 74 - alto;
@@ -126,21 +100,23 @@ function pintaCuantos() {
   $("#cuantos").innerHTML = d.slice(a, b + 1).map((v, i) => `<li class="${i + a === top ? "top" : ""}"><b>${num(v * 100, 0)}<small> %</small></b><i style="height:${(v / max * 130).toFixed(0)}px"></i><span>${i + a}</span></li>`).join("");
 }
 
-// Cada casilla: posición en la lista. Más claro, más puntos esperados (puntos x probabilidad)
+// De qué famosos salen los puntos esperados (puntos x probabilidad) de cada jugador
 function pintaMapa() {
-  const filas = ranking().map(x => apuestas.find(a => a.jugador === x.j)).filter(a => !jugador || a.jugador === jugador);
-  const val = (a, p) => p.fallecido ? 0 : puntos(a, p) * prob(p), max = Math.max(...apuestas.flatMap(a => a.famosos.map(id => val(a, gente.find(p => p.id === id)))));
-  $("#mapa").innerHTML = `<tr><th scope="col"><span class="oculto">Jugador</span></th>${[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map(n => `<th scope="col">${n}</th>`).join("")}</tr>` + filas.map(a => `<tr><th scope="row">${esc(a.jugador)}</th>${[...Array(10).keys()].map(i => {
-    const p = gente.find(g => g.id === a.famosos[i]);
-    if (!p) return `<td><span class="hueco" title="Falta su edad"></span></td>`;
-    const v = val(a, p), t = `${p.nombre}: ${num(v, 1)} puntos esperados`;
-    return `<td><button type="button" data-id="${esc(p.id)}" title="${esc(t)}" aria-label="${esc(t)}" class="${Math.sqrt(v / max) > .45 ? "luz" : ""}" style="--v:${Math.sqrt(v / max).toFixed(2)}">${dibujo(p)}</button></td>`;
-  }).join("")}</tr>`).join("");
+  const r = ranking(), tope = Math.max(...r.map(x => x.e)), cuantos = jugador ? 10 : 3;
+  $("#mapa").innerHTML = r.filter(x => !jugador || x.j === jugador).sort((a, b) => b.e - a.e).map(x => {
+    const a = apuestas.find(y => y.jugador === x.j);
+    const v = gente.filter(p => a.famosos.includes(p.id) && !p.fallecido).map(p => ({ p, v: puntos(a, p) * prob(p) })).sort((m, n) => n.v - m.v);
+    const ver = v.slice(0, cuantos), resto = v.slice(cuantos).reduce((t, m) => t + m.v, 0);
+    const fila = (n, y, c, id) => `<li><${id ? `button type="button" data-id="${esc(id)}"` : "div"} class="linea"><i class="c${c}"></i><span>${esc(n)}</span><b>${y < .05 ? "&lt; 0,1" : num(y, 1)}</b></${id ? "button" : "div"}></li>`;
+    return `<li><div class="cab"><strong>${esc(x.j)}</strong><b>${num(x.e, 1)} puntos</b></div>
+      <div class="tramos" style="width:${(x.e / tope * 100).toFixed(1)}%" aria-hidden="true">${ver.map((m, i) => `<i class="c${Math.min(i, 3)}" style="flex-grow:${m.v.toFixed(3)}"></i>`).join("")}${resto ? `<i class="c3" style="flex-grow:${resto.toFixed(3)}"></i>` : ""}</div>
+      <ul>${ver.map((m, i) => fila(m.p.nombre, m.v, Math.min(i, 3), m.p.id)).join("")}${resto ? fila(`Los otros ${v.length - cuantos}`, resto, 3) : ""}</ul></li>`;
+  }).join("");
 }
 
 function pintaRepetidos() {
   const v = vivos().map(p => ({ p, q: quien(p) })).filter(x => x.q.length > 1).sort((a, b) => b.q.length - a.q.length || prob(b.p) - prob(a.p));
-  $("#repetidos").innerHTML = v.map(({ p, q }) => `<li><button type="button" data-id="${esc(p.id)}"><span class="medalla mini ${p.sexo === "H" ? "h" : "m"}">${dibujo(p)}</span><span class="txt"><strong>${esc(p.nombre)}</strong><small>${esc(q.join(", "))}</small></span><span class="fichas" aria-label="${q.length} de ${apuestas.length} jugadores">${apuestas.map((_, i) => `<i class="${i < q.length ? "si" : ""}"></i>`).join("")}</span></button></li>`).join("") || `<li class="nota">Nadie más lleva a sus famosos.</li>`;
+  $("#repetidos").innerHTML = v.map(({ p, q }) => `<li><button type="button" data-id="${esc(p.id)}"><span class="medalla mini ${p.sexo === "H" ? "h" : "m"}" aria-hidden="true">${esc(ini(p.nombre))}</span><span class="txt"><strong>${esc(p.nombre)}</strong><small>${esc(q.join(", "))}</small></span><span class="fichas" aria-label="${q.length} de ${apuestas.length} jugadores">${apuestas.map((_, i) => `<i class="${i < q.length ? "si" : ""}"></i>`).join("")}</span></button></li>`).join("") || `<li class="nota">Nadie más lleva a sus famosos.</li>`;
 }
 
 function pintaMedios() {
@@ -152,7 +128,7 @@ function pintaMedios() {
 function pintaLista() {
   const orden = [...vivos().sort((a, b) => prob(b) - prob(a)), ...elegidos().filter(p => p.fallecido)];
   $("#lista").innerHTML = orden.map(p => `<li><button type="button" class="fila" data-id="${esc(p.id)}">${vela(p)}
-    <span><strong>${esc(p.nombre)}</strong><small class="oficio">${dibujo(p)}${esc(p.conocido)}</small><small>${p.fallecido ? "Falleció el " + fecha(p.fallecido) : edad(p) + " años"}${quien(p).length ? " · Apuesta de " + esc(quien(p).join(", ")) : ""}</small></span>
+    <span><strong>${esc(p.nombre)}</strong><small>${esc(p.conocido)}</small><small>${p.fallecido ? "Falleció el " + fecha(p.fallecido) : edad(p) + " años"}${quien(p).length ? " · Apuesta de " + esc(quien(p).join(", ")) : ""}</small></span>
     <span class="pct">${p.fallecido ? "D. E. P." : pct(prob(p))}</span></button></li>`).join("");
 }
 
@@ -251,7 +227,7 @@ function pintaFicha(p, cuantas = 10, salud = false) {
   const deSalud = buenas.filter(n => SALUD.test(n.t)), todas = salud ? deSalud : buenas;
   const lista = todas.slice(0, cuantas).map(n => `<li><a href="${esc(n.u)}" target="_blank" rel="noopener noreferrer"><span>${esc(n.t)}</span><small>${n.m ? esc(n.m) + ", " : ""}${fecha(n.f, { day: "numeric", month: "short", year: "numeric" })}</small></a></li>`).join("");
   const anios = esperanza(p), semana = (prensa.medios || {})[p.id];
-  $("#ficha").innerHTML = `<div class="dentro"><div class="arriba"><span class="medalla ${p.sexo === "H" ? "h" : "m"}" aria-hidden="true">${dibujo(p)}</span><div class="quien"><h2 id="f-nombre">${esc(p.nombre)}</h2><p>${esc(p.conocido)}</p>
+  $("#ficha").innerHTML = `<div class="dentro"><div class="arriba"><span class="medalla ${p.sexo === "H" ? "h" : "m"}" aria-hidden="true">${esc(ini(p.nombre))}</span><div class="quien"><h2 id="f-nombre">${esc(p.nombre)}</h2><p>${esc(p.conocido)}</p>
     <p class="nota">Nació el ${fecha(p.nacimiento + "T12:00")}. ${p.fallecido ? "Falleció el " + fecha(p.fallecido) + "." : "Tiene " + edad(p) + " años."}</p></div>
     <button type="button" class="cerrar" aria-label="Cerrar">×</button></div>
     ${p.fallecido ? "" : `<dl class="cifras"><div><dt>En un año</dt><dd>${pct(prob(p))}</dd></div><div><dt>De media</dt><dd>${num(anios, 1)} <small>años más</small></dd></div>${semana ? `<div><dt>Esta semana</dt><dd>${semana.tope ? "+" : ""}${semana.n} <small>${semana.n === 1 ? "titular" : "titulares"}</small></dd></div>` : ""}</dl>
