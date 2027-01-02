@@ -12,7 +12,7 @@
   {"id": "curro-romero", "nombre": "Curro Romero", "conocido": "Torero", "nacimiento": "1933-12-01", "sexo": "H", "busca": "\"Curro Romero\""},
   {"id": "jordi-pujol", "nombre": "Jordi Pujol", "conocido": "Expresidente de la Generalitat", "nacimiento": "1930-06-09", "sexo": "H", "busca": "\"Jordi Pujol\"", "foto": "fotos/jordi-pujol.jpg"},
   {"id": "george-soros", "nombre": "George Soros", "conocido": "Inversor y filántropo", "nacimiento": "1930-08-12", "sexo": "H", "busca": "\"George Soros\"", "ingles": true, "foto": "fotos/george-soros.jpg"},
-  {"id": "raul-castro", "nombre": "Raúl Castro", "conocido": "Expresidente de Cuba", "nacimiento": "1931-06-03", "sexo": "H", "busca": "\"Raúl Castro\""},
+  {"id": "raul-castro", "nombre": "Raúl Castro", "conocido": "Expresidente de Cuba", "nacimiento": "1931-06-03", "sexo": "H", "busca": "\"Raúl Castro\"", "foto": "fotos/raul-castro.jpg"},
   {"id": "jaime-penafiel", "nombre": "Jaime Peñafiel", "conocido": "Periodista de la realeza", "nacimiento": "1932-06-17", "sexo": "H", "busca": "\"Jaime Peñafiel\""},
   {"id": "andres-pajares", "nombre": "Andrés Pajares", "conocido": "Actor y humorista", "nacimiento": "1940-04-06", "sexo": "H", "busca": "\"Andrés Pajares\""},
   {"id": "juan-carlos-i", "nombre": "Juan Carlos I", "conocido": "Rey emérito", "nacimiento": "1938-01-05", "sexo": "H", "busca": "\"rey Juan Carlos\" OR \"Juan Carlos I\"", "claves": ["juan carlos"]},
