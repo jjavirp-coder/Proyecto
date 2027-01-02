@@ -1,10 +1,10 @@
 [
   {"jugador": "Javi", "fecha": "2027-01-02", "famosos": ["dick-van-dyke", "john-williams", "christopher-lloyd", "jeremy-irons", "coto-matamoros", "miguel-bose", "florentino-perez", "sophia-loren", "britney-spears", "amadeo-llados"], "foto": "fotos/jugadores/javi.jpg"},
   {"jugador": "Fer", "fecha": "2027-01-02", "famosos": ["curro-romero", "jordi-pujol", "george-soros", "raul-castro", "jaime-penafiel", "andres-pajares", "juan-carlos-i", "raphael", "phil-collins", "mohamed-vi"]},
-  {"jugador": "Marañón", "fecha": "2027-01-02", "famosos": ["raul-castro", "jordi-pujol", "raphael", "rouco-varela", "curro-albayzin", "alvaro-siza", "carlos-soria", "torres-hurtado", "de-la-morena", "saiko"]},
+  {"jugador": "Marañón", "fecha": "2027-01-02", "famosos": ["raul-castro", "jordi-pujol", "raphael", "rouco-varela", "curro-albayzin", "alvaro-siza", "carlos-soria", "torres-hurtado", "de-la-morena", "saiko"], "foto": "fotos/jugadores/maranon.jpg"},
   {"jugador": "Joseto", "fecha": "2027-01-02", "famosos": ["jordi-pujol", "dick-van-dyke", "john-williams", "joe-biden", "raul-castro", "curro-romero", "noam-chomsky", "yoko-ono", "alvaro-siza", "zelenski"], "foto": "fotos/jugadores/joseto.jpg"},
-  {"jugador": "Agu", "fecha": "2027-01-02", "famosos": ["jack-nicholson", "cher", "michael-schumacher", "megan-fox", "unzue", "jordi-pujol", "eduardo-garcia", "winona-ryder", "florentino-perez", "alonso-caparros"]},
+  {"jugador": "Agu", "fecha": "2027-01-02", "famosos": ["jack-nicholson", "cher", "michael-schumacher", "megan-fox", "unzue", "jordi-pujol", "eduardo-garcia", "winona-ryder", "florentino-perez", "alonso-caparros"], "foto": "fotos/jugadores/agu.jpg"},
   {"jugador": "Juanlu", "fecha": "2027-01-02", "famosos": ["dick-van-dyke", "joaquin-sabina", "juan-carlos-i", "keith-richards", "andres-de-inglaterra", "jose-luis-abalos", "elisa-mouliaa", "garcia-page", "pedro-sanchez"], "pendientes": ["Hustle Hard"]},
-  {"jugador": "Mati", "fecha": "2027-01-02", "famosos": ["dick-van-dyke", "joe-biden", "bernie-ecclestone", "jordi-pujol", "raphael", "john-williams", "ringo-starr", "giovanni-trapattoni", "luis-del-olmo", "maria-galiana"]},
-  {"jugador": "Carlos Vílchez", "fecha": "2027-01-02", "famosos": ["raphael", "dick-van-dyke", "julio-iglesias", "norman-foster", "elton-john", "joe-biden", "joaquin-sabina", "bibiana-fernandez", "nacho-vidal", "el-xokas"]}
+  {"jugador": "Mati", "fecha": "2027-01-02", "famosos": ["dick-van-dyke", "joe-biden", "bernie-ecclestone", "jordi-pujol", "raphael", "john-williams", "ringo-starr", "giovanni-trapattoni", "luis-del-olmo", "maria-galiana"], "foto": "fotos/jugadores/mati.jpg"},
+  {"jugador": "Carlos Vílchez", "fecha": "2027-01-02", "famosos": ["raphael", "dick-van-dyke", "julio-iglesias", "norman-foster", "elton-john", "joe-biden", "joaquin-sabina", "bibiana-fernandez", "nacho-vidal", "el-xokas"], "foto": "fotos/jugadores/carlos-vilchez.jpg"}
 ]
