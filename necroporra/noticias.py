@@ -58,9 +58,17 @@ def habla_de(p, titulo):
     return any(f" {palabras(c)} " in texto for c in p.get("claves", [p["nombre"].split()[-1]]))
 
 
+def semana(p):
+    """Titulares en español de los últimos 7 días: mide cuánto suena cada famoso. Google da 100 como mucho."""
+    q = urllib.parse.quote(f"({p['busca']}) when:7d")
+    todos = list(lee("google", f"https://news.google.com/rss/search?q={q}&hl=es&gl=ES&ceid=ES:es"))
+    return {"n": len({clave(n["t"]) for n in todos if habla_de(p, n["t"])}), "tope": len(todos) >= 95}
+
+
 def main():
     destino = AQUI / "noticias.json"
-    antes = json.loads(destino.read_text("utf-8"))["noticias"]
+    previo = json.loads(destino.read_text("utf-8"))
+    antes, medios = previo["noticias"], dict(previo.get("medios", {}))
     ahora, fallos, intentos = {}, 0, 0
     for p in json.loads((AQUI / "personas.json").read_text("utf-8")):
         vistas = {}
@@ -76,11 +84,15 @@ def main():
             time.sleep(1)
         lista = sorted(vistas.values(), key=lambda n: n["f"], reverse=True)[:MAXIMO]
         ahora[p["id"]] = lista or antes.get(p["id"], [])  # si no llega nada, se queda lo anterior
-        print(f"{p['nombre']}: {len(lista)} noticias")
+        try:
+            medios[p["id"]] = semana(p)
+        except Exception as e:
+            print(f"{p['nombre']}: no se ha podido medir la semana ({e})", file=sys.stderr)
+        print(f"{p['nombre']}: {len(lista)} noticias, {medios.get(p['id'])}")
     if fallos == intentos:
         sys.exit("No ha respondido ningún buscador")
     sello = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
-    destino.write_text(json.dumps({"actualizado": sello, "noticias": ahora}, ensure_ascii=False, indent=0), "utf-8")
+    destino.write_text(json.dumps({"actualizado": sello, "medios": medios, "noticias": ahora}, ensure_ascii=False, indent=0), "utf-8")
 
 
 if __name__ == "__main__":

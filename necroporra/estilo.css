@@ -115,3 +115,15 @@ details[open] summary::after{transform:translateY(2px) rotate(225deg)}
 .medalla{flex:none;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1.5rem;letter-spacing:-.02em;color:#2a1508;background:linear-gradient(140deg,var(--cera),var(--llama) 60%,#ff8f5a)}
 .medalla.m{color:#08222c;background:linear-gradient(140deg,var(--cera),var(--cielo))}
 @media(max-width:420px){.medalla{width:54px;height:54px;font-size:1.2rem}}
+
+.barras{list-style:none;padding:0;margin-top:.9rem;display:grid;gap:.35rem}
+.barra{width:100%;min-height:46px;display:grid;grid-template-columns:1fr auto;gap:.3rem .8rem;align-items:end;text-align:left;border:0;background:none;padding:.3rem 0}
+.barra span{font-weight:500;min-width:0}
+.barra b{font-weight:700;font-variant-numeric:tabular-nums}
+.barra i{grid-column:1/-1;height:10px;border-radius:0 5px 5px 0;background:linear-gradient(90deg,#ff9d61,var(--llama))}
+.azul .barra i{background:linear-gradient(90deg,#4fa9c4,var(--cielo))}
+.barra:hover span,.barra[aria-pressed=true] span{text-decoration:underline;text-underline-offset:4px}
+.barras:has([aria-pressed=true]) .barra[aria-pressed=false] i{opacity:.35}
+.cifras{grid-template-columns:repeat(auto-fit,minmax(6.2rem,1fr));gap:0 .8rem}
+.cifras dd small{display:block;font-size:.85rem;font-weight:400;letter-spacing:0;color:var(--suave)}
+@media(min-width:800px){.barras{grid-template-columns:1fr 1fr;column-gap:2rem;grid-auto-flow:row}}

@@ -10,25 +10,30 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230d1b26'/><path d='M16 4c4 5 4 7 0 10c-4-3-4-5 0-10' fill='%23ffc76b'/><rect x='11' y='16' width='10' height='12' rx='2' fill='%23f6ead6'/></svg>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=5">
+<link rel="stylesheet" href="estilo.css?v=6">
 </head>
 <body>
 <header class="cabecera">
   <h1>Necroporra</h1>
   <p id="resumen" class="resumen" aria-live="polite">Encendiendo las velas…</p>
-  <div class="plazo" role="group" aria-label="Plazo">
-    <button type="button" data-plazo="1" aria-pressed="true">1 año</button>
-    <button type="button" data-plazo="5" aria-pressed="false">5 años</button>
-    <button type="button" data-plazo="10" aria-pressed="false">10 años</button>
-  </div>
   <div id="filtro" class="jug" role="group" aria-label="Ver la apuesta de"></div>
 </header>
 <main>
+  <section class="cristal" aria-labelledby="t-carrera">
+    <h2 id="t-carrera">Quién tiene más opciones</h2>
+    <p class="nota">Probabilidad de que cada jugador acierte al menos uno en 12 meses. Toca un nombre para ver solo su apuesta.</p>
+    <ul id="carrera" class="barras"></ul>
+  </section>
   <section class="cristal" aria-labelledby="t-grafica">
     <h2 id="t-grafica">Probabilidad por edad</h2>
     <p class="nota">Toca a un famoso para ver su ficha y sus noticias.</p>
     <div id="grafica"></div>
     <p class="leyenda"><span class="h">Hombres</span><span class="m">Mujeres</span></p>
+  </section>
+  <section class="cristal" aria-labelledby="t-medios">
+    <h2 id="t-medios">Quién suena más en los medios</h2>
+    <p class="nota">Titulares en español de los últimos 7 días en Google Noticias. No cambia la probabilidad. El signo + indica que hay más de los que Google deja contar.</p>
+    <ul id="medios" class="barras azul"></ul>
   </section>
   <section aria-labelledby="t-jug">
     <h2 id="t-jug">Jugadores</h2>
@@ -48,6 +53,6 @@
   </section>
 </main>
 <dialog id="ficha" aria-labelledby="f-nombre"></dialog>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

@@ -1,7 +1,8 @@
 "use strict";
 const $ = s => document.querySelector(s);
 const ANIO = 365.2425 * 864e5;
-let gente = [], apuestas = [], tabla, prensa = { actualizado: null, noticias: {} }, plazo = 1, jugador = "";
+const plazo = 1; // solo se juega a un año vista
+let gente = [], apuestas = [], tabla, prensa = { actualizado: null, noticias: {} }, jugador = "";
 
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const num = (n, d) => n.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -47,11 +48,23 @@ function vela(p) {
   ${p.fallecido ? "" : `<g class="llama"><path d="M17-23c7 9 6 14 0 19c-6-5-7-10 0-19" fill="#ff9d4d"/><path d="M17-15c3.4 5 3 8 0 10.500c-3-2.500-3.400-5.500 0-10.500" fill="#fff0b8"/></g>`}</g></svg>`;
 }
 
+function ranking() {
+  return apuestas.map(a => ({ j: a.jugador, y: alguno(gente.filter(p => a.famosos.includes(p.id) && !p.fallecido)) })).sort((a, b) => b.y - a.y);
+}
+const barra = (datos, nombre, valor, parte, activo) => `<button type="button" class="barra" ${datos} ${activo === undefined ? "" : `aria-pressed="${activo}"`}><span>${esc(nombre)}</span><b>${valor}</b><i style="width:${Math.max(parte * 100, .6).toFixed(1)}%"></i></button>`;
+
 function pintaResumen() {
-  const v = vivos();
-  const cuando = plazo === 1 ? "los próximos 12 meses" : `los próximos ${plazo} años`;
-  $("#resumen").innerHTML = `Hay un <b>${pct(alguno(v))}</b> de probabilidad de que en ${cuando} ${jugador ? `${esc(jugador)} acierte al menos uno de sus` : "nos deje al menos uno de estos"} ${v.length} famosos.`;
+  const r = ranking(), yo = r.find(x => x.j === jugador);
+  $("#resumen").innerHTML = yo ? `${esc(yo.j)} tiene un <b>${pct(yo.y)}</b> de probabilidad de acertar al menos uno en los próximos 12 meses.`
+    : `${esc(r[0].j)} va en cabeza: <b>${pct(r[0].y)}</b> de probabilidad de acertar al menos uno en los próximos 12 meses.`;
   $("#filtro").innerHTML = ["", ...apuestas.map(a => a.jugador)].map(j => `<button type="button" data-jugador="${esc(j)}" aria-pressed="${j === jugador}">${esc(j) || "Todos"}</button>`).join("");
+  $("#carrera").innerHTML = r.map(x => `<li>${barra(`data-jugador="${esc(x.j)}"`, x.j, pct(x.y), x.y, x.j === jugador)}</li>`).join("");
+}
+
+function pintaMedios() {
+  const m = prensa.medios || {}, v = vivos().filter(p => m[p.id] && m[p.id].n).sort((a, b) => m[b.id].n - m[a.id].n).slice(0, 12);
+  const tope = Math.max(1, ...v.map(p => m[p.id].n));
+  $("#medios").innerHTML = v.map(p => `<li>${barra(`data-id="${esc(p.id)}"`, p.nombre, (m[p.id].tope ? "+" : "") + m[p.id].n, m[p.id].n / tope)}</li>`).join("") || `<li class="nota">Aún no hay recuento de esta semana.</li>`;
 }
 
 function pintaLista() {
@@ -131,7 +144,7 @@ function pintaJugadores() {
   }).sort((a, b) => b.puntos - a.puntos || alguno(b.vivos) - alguno(a.vivos));
   $("#jugadores").innerHTML = datos.map(d => `<li class="cristal"><div class="arriba"><div><h3>${esc(d.jugador)}</h3>
     <p class="nota">${d.suyos.length + (d.pendientes || []).length} famosos desde el ${fecha(d.fecha + "T12:00")}</p></div><p class="puntos"><b>${d.puntos}</b> ${d.puntos === 1 ? "acierto" : "aciertos"}</p></div>
-    <p class="gana"><b>${pct(alguno(d.vivos))}</b> de acertar al menos uno en ${plazo === 1 ? "un año" : plazo + " años"}</p>
+    <p class="gana"><b>${pct(alguno(d.vivos))}</b> de acertar al menos uno en un año</p>
     <ol class="apuesta">${d.suyos.map(p => `<li><button type="button" data-id="${esc(p.id)}"><span>${esc(p.nombre)}</span><b>${p.fallecido ? "D. E. P." : pct(prob(p))}</b></button></li>`).join("")}${(d.pendientes || []).map(n => `<li class="falta"><span>${esc(n)}</span><small>Falta su edad</small></li>`).join("")}</ol>
     ${d.vivos.length ? `<details><summary>Ver evolución</summary>${evolucion(t => alguno(d.vivos, plazo, t), "Evolución de " + d.jugador)}</details>` : ""}</li>`).join("");
 }
@@ -154,13 +167,12 @@ function pintaFicha(p, cuantas = 10, salud = false) {
   const buenas = (prensa.noticias[p.id] || []).filter(n => /^https:\/\//.test(n.u));
   const deSalud = buenas.filter(n => SALUD.test(n.t)), todas = salud ? deSalud : buenas;
   const lista = todas.slice(0, cuantas).map(n => `<li><a href="${esc(n.u)}" target="_blank" rel="noopener noreferrer"><span>${esc(n.t)}</span><small>${n.m ? esc(n.m) + ", " : ""}${fecha(n.f, { day: "numeric", month: "short", year: "numeric" })}</small></a></li>`).join("");
-  const anios = esperanza(p);
+  const anios = esperanza(p), semana = (prensa.medios || {})[p.id];
   $("#ficha").innerHTML = `<div class="dentro"><div class="arriba"><span class="medalla ${p.sexo === "H" ? "h" : "m"}" aria-hidden="true">${esc(ini(p.nombre))}</span><div class="quien"><h2 id="f-nombre">${esc(p.nombre)}</h2><p>${esc(p.conocido)}</p>
     <p class="nota">Nació el ${fecha(p.nacimiento + "T12:00")}. ${p.fallecido ? "Falleció el " + fecha(p.fallecido) + "." : "Tiene " + edad(p) + " años."}</p></div>
     <button type="button" class="cerrar" aria-label="Cerrar">×</button></div>
-    ${p.fallecido ? "" : `<dl class="cifras">${[1, 5, 10].map(n => `<div><dt>${n === 1 ? "En 1 año" : `En ${n} años`}</dt><dd>${pct(prob(p, n))}</dd></div>`).join("")}</dl>
-    <p>A su edad, la media es vivir ${num(anios, 1)} años más.</p>
-    <h2 class="ficha-t">Evolución</h2><p class="nota">Probabilidad de fallecer en ${plazo === 1 ? "un año" : plazo + " años"}, según la fecha.</p>
+    ${p.fallecido ? "" : `<dl class="cifras"><div><dt>En un año</dt><dd>${pct(prob(p))}</dd></div><div><dt>De media</dt><dd>${num(anios, 1)} <small>años más</small></dd></div>${semana ? `<div><dt>Esta semana</dt><dd>${semana.tope ? "+" : ""}${semana.n} <small>${semana.n === 1 ? "titular" : "titulares"}</small></dd></div>` : ""}</dl>
+    <h2 class="ficha-t">Evolución</h2><p class="nota">Probabilidad de fallecer en un año, según la fecha.</p>
     ${evolucion(t => prob(p, plazo, t), "Evolución de " + p.nombre, avisos(p).map(v => +new Date(v.fecha + "T00:00")))}
     ${avisos(p).map(v => `<p class="aviso"><b>${fecha(v.fecha + "T12:00")}:</b> ${esc(v.motivo)}. El riesgo se multiplica por ${num(v.factor, v.factor % 1 ? 1 : 0)}. <a href="${esc(v.fuente)}" target="_blank" rel="noopener noreferrer">Ver fuente</a></p>`).join("") || `<p class="nota">Sin enfermedades graves confirmadas que cambien la cuenta.</p>`}`}
     <h2 class="ficha-t">Noticias</h2>
@@ -188,15 +200,11 @@ function abre(id) {
   d.scrollTop = 0;
   history.replaceState(null, "", "#" + id);
 }
-const pinta = () => { pintaResumen(); pintaGrafica(); pintaJugadores(); pintaLista(); };
+const pinta = () => { pintaResumen(); pintaGrafica(); pintaMedios(); pintaJugadores(); pintaLista(); };
 
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-plazo]"), f = e.target.closest("[data-id]"), j = e.target.closest("[data-jugador]");
-  if (b) {
-    plazo = +b.dataset.plazo;
-    document.querySelectorAll("[data-plazo]").forEach(x => x.setAttribute("aria-pressed", x === b));
-    if (gente.length) pinta();
-  } else if (j) { jugador = j.dataset.jugador; pinta(); $(`[data-jugador="${CSS.escape(jugador)}"]`).focus(); }
+  const f = e.target.closest("[data-id]"), j = e.target.closest("[data-jugador]");
+  if (j) { jugador = j.dataset.jugador; const zona = j.closest("#carrera") ? "#carrera" : "#filtro"; pinta(); const n = $(`${zona} [data-jugador="${CSS.escape(jugador)}"]`); if (n) n.focus({ preventScroll: true }); }
   else if (f) abre(f.dataset.id);
   else if (e.target === $("#ficha")) $("#ficha").close();
 });
