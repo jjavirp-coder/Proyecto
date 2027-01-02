@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["necroporra/personas.json", "necroporra/noticias.py", ".github/workflows/porra.yml"]
+    paths: ["necroporra/personas.json", "necroporra/noticias.py", ".github/workflows/necroporra.yml"]
 permissions:
   contents: write
 concurrency: necroporra

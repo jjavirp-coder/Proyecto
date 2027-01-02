@@ -6,7 +6,7 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 AQUI = Path(__file__).parent
-MAXIMO = 40
+MAXIMO = 25
 
 
 def baja(url):
@@ -41,14 +41,21 @@ def lee(motor, url):
             yield {"t": titulo, "u": enlace, "m": medio, "f": fecha.strftime("%Y-%m-%dT%H:%MZ")}
 
 
-def clave(t, largo=70):
+def clave(t):
     t = unicodedata.normalize("NFKD", t.lower())
-    return re.sub(r"[^a-z0-9]", "", t)[:largo]
+    return re.sub(r"[^a-z0-9]", "", t)[:70]
+
+
+def palabras(t):
+    t = unicodedata.normalize("NFKD", t.lower())
+    t = "".join(c for c in t if not unicodedata.combining(c))
+    return " ".join(re.findall(r"[a-z0-9]+", t))
 
 
 def habla_de(p, titulo):
     """El titular tiene que nombrar al famoso; si no, suele ser ruido del buscador."""
-    return clave(p["nombre"].split()[-1]) in clave(titulo, 999)
+    texto = f" {palabras(titulo)} "
+    return any(f" {palabras(c)} " in texto for c in p.get("claves", [p["nombre"].split()[-1]]))
 
 
 def main():
