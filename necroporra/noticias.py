@@ -10,7 +10,7 @@ MAXIMO = 40
 
 
 def baja(url):
-    pet = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (porra-funebre)"})
+    pet = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (necroporra)"})
     with urllib.request.urlopen(pet, timeout=25) as r:
         return ET.fromstring(r.read())
 
