@@ -110,3 +110,8 @@ dialog::backdrop{background:rgba(6,12,18,.65)}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--llama)}
 summary::after{content:"";width:.5rem;height:.5rem;margin-left:.6rem;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
 details[open] summary::after{transform:translateY(2px) rotate(225deg)}
+
+.quien{flex:1;min-width:0}
+.medalla{flex:none;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1.5rem;letter-spacing:-.02em;color:#2a1508;background:linear-gradient(140deg,var(--cera),var(--llama) 60%,#ff8f5a)}
+.medalla.m{color:#08222c;background:linear-gradient(140deg,var(--cera),var(--cielo))}
+@media(max-width:420px){.medalla{width:54px;height:54px;font-size:1.2rem}}

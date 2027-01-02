@@ -37,6 +37,7 @@ const quien = p => apuestas.filter(a => a.famosos.includes(p.id)).map(a => a.jug
 const elegidos = () => jugador ? gente.filter(p => quien(p).includes(jugador)) : gente;
 const vivos = () => elegidos().filter(p => !p.fallecido);
 
+const ini = n => n.split(" ").map(t => t[0]).filter((_, i, l) => i === 0 || i === l.length - 1).join("");
 function vela(p) {
   const alto = p.fallecido ? 5 : 5 + 41 * (1 - prob(p)), y = 74 - alto;
   return `<svg class="vela" viewBox="0 0 34 76" aria-hidden="true"><defs><linearGradient id="c-${p.id}" x1="0" x2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#d9b98c"/></linearGradient></defs>
@@ -99,7 +100,6 @@ function pintaGrafica() {
     }
     puestos.push({ ...d, px, py, cx, cy, disco });
   });
-  const ini = n => n.split(" ").map(t => t[0]).filter((_, i, l) => i === 0 || i === l.length - 1).join("");
   s += puestos.filter(o => o.disco).map(o => `<line class="tallo" x1="${o.px}" y1="${o.py}" x2="${o.cx}" y2="${o.cy}"/>`).join("");
   s += puestos.map(o => `<g class="pica ${o.p.sexo === "H" ? "h" : "m"}" role="button" tabindex="0" data-id="${esc(o.p.id)}" aria-label="${esc(o.p.nombre)}, ${edad(o.p)} años, ${pct(o.y)}"><title>${esc(o.p.nombre)} · ${edad(o.p)} años · ${pct(o.y)}</title>
     <circle class="toque" cx="${o.px}" cy="${o.py}" r="11"/><circle class="punto" cx="${o.px}" cy="${o.py}" r="${o.disco ? 4 : 5}"/>${o.disco ? `<circle class="disco" cx="${o.cx}" cy="${o.cy}" r="${R}"/><text x="${o.cx}" y="${o.cy + 4}">${esc(ini(o.p.nombre))}</text>` : ""}</g>`).join("");
@@ -141,6 +141,7 @@ const SALUD = /hospital|ingresad|operad[oa]|operación de|intervenid[oa]|cirug|e
 function buscadores(p) {
   const t = encodeURIComponent(p.busca), web = [
     ["Google Noticias", `https://news.google.com/search?q=${t}&hl=es&gl=ES&ceid=ES:es`],
+    ["Ver fotos", `https://www.google.com/search?udm=2&q=${encodeURIComponent(p.nombre + " " + p.conocido)}`],
     ["Google", `https://www.google.com/search?q=${t}`],
     ["Bing Noticias", `https://www.bing.com/news/search?q=${t}`],
     ["DuckDuckGo", `https://duckduckgo.com/?q=${t}&iar=news&ia=news`],
@@ -154,7 +155,7 @@ function pintaFicha(p, cuantas = 10, salud = false) {
   const deSalud = buenas.filter(n => SALUD.test(n.t)), todas = salud ? deSalud : buenas;
   const lista = todas.slice(0, cuantas).map(n => `<li><a href="${esc(n.u)}" target="_blank" rel="noopener noreferrer"><span>${esc(n.t)}</span><small>${n.m ? esc(n.m) + ", " : ""}${fecha(n.f, { day: "numeric", month: "short", year: "numeric" })}</small></a></li>`).join("");
   const anios = esperanza(p);
-  $("#ficha").innerHTML = `<div class="dentro"><div class="arriba"><div><h2 id="f-nombre">${esc(p.nombre)}</h2><p>${esc(p.conocido)}</p>
+  $("#ficha").innerHTML = `<div class="dentro"><div class="arriba"><span class="medalla ${p.sexo === "H" ? "h" : "m"}" aria-hidden="true">${esc(ini(p.nombre))}</span><div class="quien"><h2 id="f-nombre">${esc(p.nombre)}</h2><p>${esc(p.conocido)}</p>
     <p class="nota">Nació el ${fecha(p.nacimiento + "T12:00")}. ${p.fallecido ? "Falleció el " + fecha(p.fallecido) + "." : "Tiene " + edad(p) + " años."}</p></div>
     <button type="button" class="cerrar" aria-label="Cerrar">×</button></div>
     ${p.fallecido ? "" : `<dl class="cifras">${[1, 5, 10].map(n => `<div><dt>${n === 1 ? "En 1 año" : `En ${n} años`}</dt><dd>${pct(prob(p, n))}</dd></div>`).join("")}</dl>
