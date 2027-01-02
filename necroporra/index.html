@@ -19,10 +19,11 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Una vela encendida junto al título Necroporra">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230d1b26'/><path d='M16 4c4 5 4 7 0 10c-4-3-4-5 0-10' fill='%23ffc76b'/><rect x='11' y='16' width='10' height='12' rx='2' fill='%23f6ead6'/></svg>">
+<link rel="icon" href="icono.svg?v=1" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-180.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=6">
+<link rel="stylesheet" href="estilo.css?v=7">
 </head>
 <body>
 <header class="cabecera">
@@ -33,7 +34,7 @@
 <main>
   <section class="cristal" aria-labelledby="t-carrera">
     <h2 id="t-carrera">Quién tiene más opciones</h2>
-    <p class="nota">Probabilidad de que cada jugador acierte al menos uno en 12 meses. Toca un nombre para ver solo su apuesta.</p>
+    <p class="nota">Probabilidad de acabar con más puntos en 12 meses. Toca un nombre para ver solo su apuesta.</p>
     <ul id="carrera" class="barras"></ul>
   </section>
   <section class="cristal" aria-labelledby="t-grafica">
@@ -49,7 +50,7 @@
   </section>
   <section aria-labelledby="t-jug">
     <h2 id="t-jug">Jugadores</h2>
-    <p class="nota">La apuesta de cada uno. Suma un acierto por cada famoso de su lista que fallezca después de apuntarlo.</p>
+    <p class="nota">El orden cuenta: si fallece el primero de la lista son 10 puntos, el segundo 9, y así hasta 1 punto por el último.</p>
     <ul id="jugadores" class="jugadores"></ul>
   </section>
   <section aria-labelledby="t-lista">
@@ -61,10 +62,11 @@
     <h2>De dónde salen los números</h2>
     <p>La base es la edad exacta y el sexo. Se aplican a la <a id="fuente" href="https://www.ssa.gov/oact/STATS/table4c6.html" rel="noopener">tabla de mortalidad de la Seguridad Social de EE. UU.</a>, la misma para todos aunque vivan en otro país.</p>
     <p>Si el famoso, su familia o su representante confirman una enfermedad grave, el riesgo se multiplica por 2 desde esa fecha y la ficha enlaza la fuente. Ese aumento es una regla del juego, no un cálculo médico. Los rumores, también los de X, no cuentan.</p>
+    <p>Para saber quién puede ganar se simula la porra 100.000 veces con esas probabilidades y los puntos de cada lista. Los empates se reparten y, si no acierta nadie, no gana nadie.</p>
     <p>Es estadística de grupo con humor negro, no un pronóstico sobre nadie.</p>
   </section>
 </main>
 <dialog id="ficha" aria-labelledby="f-nombre"></dialog>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

@@ -127,3 +127,6 @@ details[open] summary::after{transform:translateY(2px) rotate(225deg)}
 .cifras{grid-template-columns:repeat(auto-fit,minmax(6.2rem,1fr));gap:0 .8rem}
 .cifras dd small{display:block;font-size:.85rem;font-weight:400;letter-spacing:0;color:var(--suave)}
 @media(min-width:800px){.barras{grid-template-columns:1fr 1fr;column-gap:2rem;grid-auto-flow:row}}
+
+.apuesta span small{display:block;color:var(--suave);font-size:.82rem}
+.gana{line-height:1.6}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Necroporra</title>
+  <defs>
+    <linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0d1b26"/><stop offset=".55" stop-color="#3b3346"/><stop offset="1" stop-color="#a34d36"/></linearGradient>
+    <linearGradient id="h" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#e3bd88"/></linearGradient>
+    <radialGradient id="l"><stop stop-color="#ffc76b" stop-opacity=".8"/><stop offset="1" stop-color="#ffc76b" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#n)"/>
+  <circle cx="32" cy="15" r="19" fill="url(#l)"/>
+  <path d="M32 2c7 8.500 7.500 15 0 21c-7.500-6-7-12.500 0-21z" fill="#ff8f45"/>
+  <path d="M32 10c3.500 4.500 3.600 8.500 0 12.500c-3.600-4-3.500-8 0-12.500z" fill="#fff0b8"/>
+  <path d="M32 22c-11.500 0-19 7-19 16.500c0 5.500 2.500 9 6.500 11.500V56c0 2 1.300 3.300 3.300 3.300h18.400c2 0 3.300-1.300 3.300-3.300v-6c4-2.500 6.500-6 6.500-11.500C51 29 43.500 22 32 22z" fill="url(#h)"/>
+  <ellipse cx="24" cy="39" rx="5.200" ry="5.800" fill="#14222e"/><ellipse cx="40" cy="39" rx="5.200" ry="5.800" fill="#14222e"/>
+  <path d="M32 44.500l-2.600 4.700h5.200z" fill="#14222e"/>
+  <path d="M28 53v6.300M36 53v6.300" stroke="#14222e" stroke-width="2.200" stroke-linecap="round"/>
+</svg>

@@ -33,7 +33,7 @@ function esperanza(p) {
 // Una enfermedad grave confirmada (campo "avisos" de personas.json) multiplica el riesgo desde su fecha
 const avisos = (p, t = Date.now()) => (p.avisos || []).filter(v => new Date(v.fecha + "T00:00") <= t);
 const prob = (p, n = plazo, t = Date.now()) => riesgo(p.sexo, edadExacta(p, t), n, avisos(p, t).reduce((f, v) => f * v.factor, 1));
-const alguno = (lista, n = plazo, t = Date.now()) => 1 - lista.reduce((s, p) => s * (1 - prob(p, n, t)), 1);
+// Jugadores que llevan a este famoso
 const quien = p => apuestas.filter(a => a.famosos.includes(p.id)).map(a => a.jugador);
 const elegidos = () => jugador ? gente.filter(p => quien(p).includes(jugador)) : gente;
 const vivos = () => elegidos().filter(p => !p.fallecido);
@@ -48,17 +48,43 @@ function vela(p) {
   ${p.fallecido ? "" : `<g class="llama"><path d="M17-23c7 9 6 14 0 19c-6-5-7-10 0-19" fill="#ff9d4d"/><path d="M17-15c3.4 5 3 8 0 10.500c-3-2.500-3.400-5.500 0-10.500" fill="#fff0b8"/></g>`}</g></svg>`;
 }
 
+// El orden cuenta: 10 puntos por el primero de la lista y 1 por el décimo
+const puntos = (a, p) => { const i = a.famosos.indexOf(p.id); return i < 0 ? 0 : Math.max(0, 10 - i); };
+const acertado = (a, p) => p.fallecido && p.fallecido >= a.fecha;
+const marcador = a => gente.reduce((s, p) => s + (acertado(a, p) ? puntos(a, p) : 0), 0);
+const esperados = (a, t) => marcador(a) + gente.reduce((s, p) => s + (p.fallecido ? 0 : puntos(a, p) * prob(p, plazo, t)), 0);
+
+// Se juega la porra 100.000 veces con las probabilidades de cada famoso y se cuenta quién acaba con más puntos.
+// Los famosos repetidos puntúan a la vez para todos los que los llevan; los empates se reparten.
+let carrera = null;
 function ranking() {
-  return apuestas.map(a => ({ j: a.jugador, y: alguno(gente.filter(p => a.famosos.includes(p.id) && !p.fallecido)) })).sort((a, b) => b.y - a.y);
+  if (carrera) return carrera;
+  const N = 1e5, n = apuestas.length, base = apuestas.map(marcador), gana = new Float64Array(n);
+  const f = gente.filter(p => !p.fallecido).map(p => ({ y: prob(p), q: apuestas.map((a, i) => [i, puntos(a, p)]).filter(x => x[1]) })).filter(x => x.q.length);
+  let semilla = 20270102, nadie = 0;
+  const azar = () => { semilla = semilla + 0x6D2B79F5 | 0; let t = Math.imul(semilla ^ semilla >>> 15, 1 | semilla); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const s = new Float64Array(n);
+  for (let k = 0; k < N; k++) {
+    for (let i = 0; i < n; i++) s[i] = base[i];
+    for (const x of f) if (azar() < x.y) for (const [i, v] of x.q) s[i] += v;
+    let max = 0, c = 0;
+    for (let i = 0; i < n; i++) if (s[i] > max) { max = s[i]; c = 1; } else if (s[i] === max) c++;
+    if (!max) { nadie++; continue; }
+    for (let i = 0; i < n; i++) if (s[i] === max) gana[i] += 1 / c;
+  }
+  carrera = apuestas.map((a, i) => ({ j: a.jugador, y: gana[i] / N, e: esperados(a) })).sort((a, b) => b.y - a.y);
+  carrera.nadie = nadie / N;
+  return carrera;
 }
+const pctE = y => y < .005 ? "< 1 %" : num(y * 100, 0) + " %";
 const barra = (datos, nombre, valor, parte, activo) => `<button type="button" class="barra" ${datos} ${activo === undefined ? "" : `aria-pressed="${activo}"`}><span>${esc(nombre)}</span><b>${valor}</b><i style="width:${Math.max(parte * 100, .6).toFixed(1)}%"></i></button>`;
 
 function pintaResumen() {
   const r = ranking(), yo = r.find(x => x.j === jugador);
-  $("#resumen").innerHTML = yo ? `${esc(yo.j)} tiene un <b>${pct(yo.y)}</b> de probabilidad de acertar al menos uno en los próximos 12 meses.`
-    : `${esc(r[0].j)} va en cabeza: <b>${pct(r[0].y)}</b> de probabilidad de acertar al menos uno en los próximos 12 meses.`;
+  $("#resumen").innerHTML = yo ? `${esc(yo.j)} tiene un <b>${pctE(yo.y)}</b> de probabilidad de ganar la porra en los próximos 12 meses.`
+    : `${esc(r[0].j)} es el favorito: <b>${pctE(r[0].y)}</b> de probabilidad de ganar la porra en los próximos 12 meses.`;
   $("#filtro").innerHTML = ["", ...apuestas.map(a => a.jugador)].map(j => `<button type="button" data-jugador="${esc(j)}" aria-pressed="${j === jugador}">${esc(j) || "Todos"}</button>`).join("");
-  $("#carrera").innerHTML = r.map(x => `<li>${barra(`data-jugador="${esc(x.j)}"`, x.j, pct(x.y), x.y, x.j === jugador)}</li>`).join("");
+  $("#carrera").innerHTML = r.map(x => `<li>${barra(`data-jugador="${esc(x.j)}"`, x.j, pctE(x.y), x.y / r[0].y, x.j === jugador)}</li>`).join("");
 }
 
 function pintaMedios() {
@@ -120,17 +146,18 @@ function pintaGrafica() {
 }
 
 // Evolución: lo ya ocurrido en línea continua, lo que marca la tabla de aquí en adelante a trazos
-function evolucion(valor, titulo, marcas = []) {
+function evolucion(valor, titulo, marcas = [], texto) {
+  const di = texto || pct;
   const W = 340, H = 170, iz = 44, de = 12, ar = 14, ab = 26, hoy = Date.now(), t0 = hoy - ANIO, t1 = hoy + ANIO;
   const ts = [...Array(105).keys()].map(i => t0 + (t1 - t0) * i / 104), ys = ts.map(valor);
   let lo = Math.min(...ys), hi = Math.max(...ys);
   const aire = Math.max((hi - lo) * .2, hi * .05, 1e-5);
-  lo = Math.max(0, lo - aire); hi = Math.min(1, hi + aire);
+  lo = Math.max(0, lo - aire); hi = texto ? hi + aire : Math.min(1, hi + aire);
   const X = t => iz + (t - t0) / (t1 - t0) * (W - iz - de), Y = y => H - ab - (y - lo) / (hi - lo) * (H - ar - ab);
   const linea = f => ts.map((t, i) => f(t) ? `${X(t).toFixed(1)},${Y(ys[i]).toFixed(1)}` : "").filter(Boolean);
   const aqui = `${X(hoy)},${Y(valor(hoy))}`, mes = t => fecha(t, { month: "short", year: "numeric" });
-  return `<svg class="evo" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(titulo)}: hace un año ${pct(ys[0])}, hoy ${pct(valor(hoy))}, dentro de un año ${pct(ys[104])}">
-    ${[lo, (lo + hi) / 2, hi].map(y => `<line class="rejilla" x1="${iz}" x2="${W - de}" y1="${Y(y)}" y2="${Y(y)}"/><text x="${iz - 6}" y="${Y(y) + 4}" text-anchor="end">${num(y * 100, hi < .01 ? 2 : 1)} %</text>`).join("")}
+  return `<svg class="evo" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(titulo)}: hace un año ${di(ys[0])}, hoy ${di(valor(hoy))}, dentro de un año ${di(ys[104])}">
+    ${[lo, (lo + hi) / 2, hi].map(y => `<line class="rejilla" x1="${iz}" x2="${W - de}" y1="${Y(y)}" y2="${Y(y)}"/><text x="${iz - 6}" y="${Y(y) + 4}" text-anchor="end">${texto ? num(y, 1) : num(y * 100, hi < .01 ? 2 : 1) + " %"}</text>`).join("")}
     ${marcas.map(t => `<line class="marca" x1="${X(t)}" x2="${X(t)}" y1="${ar}" y2="${H - ab}"/>`).join("")}
     <polyline class="antes" points="${[...linea(t => t < hoy), aqui].join(" ")}"/><polyline class="luego" points="${[aqui, ...linea(t => t > hoy)].join(" ")}"/>
     <circle cx="${X(hoy)}" cy="${Y(valor(hoy))}" r="5"/>
@@ -140,13 +167,13 @@ function evolucion(valor, titulo, marcas = []) {
 function pintaJugadores() {
   const datos = apuestas.filter(a => !jugador || a.jugador === jugador).map(a => {
     const suyos = a.famosos.map(id => gente.find(p => p.id === id)).filter(Boolean);
-    return { ...a, suyos, vivos: suyos.filter(p => !p.fallecido), puntos: suyos.filter(p => p.fallecido && p.fallecido >= a.fecha).length };
-  }).sort((a, b) => b.puntos - a.puntos || alguno(b.vivos) - alguno(a.vivos));
+    return { ...a, suyos, a, r: ranking().find(x => x.j === a.jugador) };
+  }).sort((a, b) => marcador(b.a) - marcador(a.a) || b.r.y - a.r.y);
   $("#jugadores").innerHTML = datos.map(d => `<li class="cristal"><div class="arriba"><div><h3>${esc(d.jugador)}</h3>
-    <p class="nota">${d.suyos.length + (d.pendientes || []).length} famosos desde el ${fecha(d.fecha + "T12:00")}</p></div><p class="puntos"><b>${d.puntos}</b> ${d.puntos === 1 ? "acierto" : "aciertos"}</p></div>
-    <p class="gana"><b>${pct(alguno(d.vivos))}</b> de acertar al menos uno en un año</p>
-    <ol class="apuesta">${d.suyos.map(p => `<li><button type="button" data-id="${esc(p.id)}"><span>${esc(p.nombre)}</span><b>${p.fallecido ? "D. E. P." : pct(prob(p))}</b></button></li>`).join("")}${(d.pendientes || []).map(n => `<li class="falta"><span>${esc(n)}</span><small>Falta su edad</small></li>`).join("")}</ol>
-    ${d.vivos.length ? `<details><summary>Ver evolución</summary>${evolucion(t => alguno(d.vivos, plazo, t), "Evolución de " + d.jugador)}</details>` : ""}</li>`).join("");
+    <p class="nota">${d.suyos.length + (d.pendientes || []).length} famosos desde el ${fecha(d.fecha + "T12:00")}</p></div><p class="puntos"><b>${marcador(d.a)}</b> ${marcador(d.a) === 1 ? "punto" : "puntos"}</p></div>
+    <p class="gana"><b>${pctE(d.r.y)}</b> de ganar la porra. Puntos esperados en un año: <b>${num(d.r.e, 1)}</b></p>
+    <ol class="apuesta">${d.suyos.map(p => `<li><button type="button" data-id="${esc(p.id)}"><span>${esc(p.nombre)}<small>${puntos(d.a, p)} ${puntos(d.a, p) === 1 ? "punto" : "puntos"}</small></span><b>${p.fallecido ? "D. E. P." : pct(prob(p))}</b></button></li>`).join("")}${(d.pendientes || []).map(n => `<li class="falta"><span>${esc(n)}</span><small>Falta su edad</small></li>`).join("")}</ol>
+    <details><summary>Ver evolución</summary><p class="nota">Puntos esperados en un año, según la fecha.</p>${evolucion(t => esperados(d.a, t), "Puntos esperados de " + d.jugador, [], y => num(y, 1))}</details></li>`).join("");
 }
 
 const SALUD = /hospital|ingresad|operad[oa]|operación de|intervenid[oa]|cirug|enferm|c[aá]ncer|tumor|infarto|ictus|estado de salud|salud de|cuidados intensivos|\bUCI\b|surgery|illness|cancer|stroke|heart attack|health scare|pneumonia|neumon/i;
