@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=20">
+<link rel="stylesheet" href="estilo.css?v=25">
 </head>
 <body>
 <header class="cabecera">
@@ -32,9 +32,14 @@
   <div id="filtro" class="jug" role="group" aria-label="Ver la apuesta de"></div>
 </header>
 <main>
+  <section class="cristal" aria-labelledby="t-clasif">
+    <h2 id="t-clasif">Clasificación</h2>
+    <p id="clasif-frase" class="frase"></p>
+    <ol id="clasif" class="clasif"></ol>
+  </section>
   <section class="cristal" aria-labelledby="t-carrera">
     <h2 id="t-carrera">Quién tiene más opciones</h2>
-    <p class="nota">Probabilidad de acabar con más puntos en 12 meses. Toca un nombre para ver solo su apuesta.</p>
+    <p class="nota">Pronóstico: probabilidad de acabar con más puntos en 12 meses. Toca un nombre para ver solo su apuesta.</p>
     <div id="podio" class="podio"></div>
     <ul id="carrera" class="barras"></ul>
   </section>
@@ -77,6 +82,6 @@
   </section>
 </main>
 <dialog id="ficha" aria-labelledby="f-nombre"></dialog>
-<script src="app.js?v=20"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>

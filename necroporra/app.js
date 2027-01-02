@@ -108,6 +108,15 @@ function pintaRepetidos() {
   $("#repetidos").innerHTML = v.map(({ p, q }) => `<li><button type="button" data-id="${esc(p.id)}">${cara(p, "mini")}<span class="txt"><strong>${esc(p.nombre)}</strong><small>${esc(q.join(", "))}</small></span><span class="fichas" aria-label="${q.length} de ${apuestas.length} jugadores">${apuestas.map((_, i) => `<i class="${i < q.length ? "si" : ""}"></i>`).join("")}</span></button></li>`).join("") || `<li class="nota">Nadie más lleva a sus famosos.</li>`;
 }
 
+// Clasificación real: solo puntos ya conseguidos. Los empatados comparten puesto
+function pintaClasificacion() {
+  const t = apuestas.map(a => ({ j: a.jugador, n: marcador(a), de: gente.filter(p => acertado(a, p) && puntos(a, p)).sort((x, y) => puntos(a, y) - puntos(a, x)).map(p => `${p.nombre} (${puntos(a, p)})`) })).sort((x, y) => y.n - x.n);
+  const hay = t[0].n > 0, lideres = t.filter(x => x.n === t[0].n).map(x => x.j);
+  $("#clasif-frase").innerHTML = hay ? `${lideres.length > 1 ? "Empatan en cabeza" : "Va ganando"} <b>${esc(lideres.join(" y "))}</b> con ${t[0].n} ${t[0].n === 1 ? "punto" : "puntos"}.`
+    : "Todavía no ha puntuado nadie. Aquí saldrá quién va ganando.";
+  $("#clasif").innerHTML = hay ? t.map(x => `<li class="${x.n === t[0].n ? "lider" : ""}"><button type="button" data-jugador="${esc(x.j)}"><i>${t.findIndex(y => y.n === x.n) + 1}</i>${caraJ(x.j)}<span class="txt"><strong>${esc(x.j)}</strong>${x.de.length ? `<small>${esc(x.de.join(", "))}</small>` : ""}</span><b>${x.n}</b></button></li>`).join("") : "";
+}
+
 function pintaMedios() {
   const m = prensa.medios || {}, v = vivos().filter(p => m[p.id] && m[p.id].n).sort((a, b) => m[b.id].n - m[a.id].n).slice(0, 12);
   const tope = Math.max(1, ...v.map(p => m[p.id].n));
@@ -247,7 +256,7 @@ function abre(id) {
   d.scrollTop = 0;
   history.replaceState(null, "", "#" + id);
 }
-const pinta = () => { pintaResumen(); pintaFavorito(); pintaGrafica(); pintaRepetidos(); pintaMedios(); pintaJugadores(); pintaLista(); };
+const pinta = () => { pintaResumen(); pintaClasificacion(); pintaFavorito(); pintaGrafica(); pintaRepetidos(); pintaMedios(); pintaJugadores(); pintaLista(); };
 
 document.addEventListener("click", e => {
   const f = e.target.closest("[data-id]"), j = e.target.closest("[data-jugador]");

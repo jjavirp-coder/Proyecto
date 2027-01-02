@@ -182,3 +182,12 @@ img.medalla.foto:not(.mini){width:96px;height:96px;border:2px solid var(--llama)
 .jugadores .arriba{align-items:center}
 @media(max-width:600px){.jugadores.dos .arriba .medalla{float:left;margin:0 .6rem .2rem 0;width:38px;height:38px}.jugadores.dos .arriba .nota{clear:both}.jugadores.dos h3{min-height:38px;display:flex;align-items:center;line-height:1.1}}
 .jugadores.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
+.frase{margin-top:.3rem}.frase b{color:var(--llama)}
+.clasif{list-style:none;padding:0;margin-top:.8rem}.clasif:empty{display:none}
+.clasif li{border-top:1px solid var(--linea)}
+.clasif button{width:100%;display:flex;align-items:center;gap:.8rem;text-align:left;border:0;background:none;padding:.55rem 0}
+.clasif i{font-style:normal;flex:none;width:1.5rem;font-weight:700;color:var(--suave);text-align:center}
+.clasif .txt{flex:1;min-width:0}.clasif strong{display:block;font-weight:600;line-height:1.3}
+.clasif small{display:block;color:var(--suave);font-size:.82rem;line-height:1.35}
+.clasif b{font-size:1.4rem;font-variant-numeric:tabular-nums}
+.clasif .lider b,.clasif .lider i{color:var(--llama)}.clasif .lider strong{font-size:1.15rem}
