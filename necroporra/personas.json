@@ -45,7 +45,7 @@
   {"id": "elisa-mouliaa", "nombre": "Elisa Mouliaá", "conocido": "Actriz y presentadora", "nacimiento": "1989-01-07", "sexo": "M", "busca": "\"Elisa Mouliaá\""},
   {"id": "garcia-page", "nombre": "Emiliano García-Page", "conocido": "Presidente de Castilla-La Mancha", "nacimiento": "1968-01-17", "sexo": "H", "busca": "\"García-Page\""},
   {"id": "pedro-sanchez", "nombre": "Pedro Sánchez", "conocido": "Político del PSOE", "nacimiento": "1972-02-29", "sexo": "H", "busca": "\"Pedro Sánchez\" presidente", "claves": ["pedro sanchez"]},
-  {"id": "bernie-ecclestone", "nombre": "Bernie Ecclestone", "conocido": "Exjefe de la Fórmula 1", "nacimiento": "1930-10-28", "sexo": "H", "busca": "\"Bernie Ecclestone\"", "ingles": true},
+  {"id": "bernie-ecclestone", "nombre": "Bernie Ecclestone", "conocido": "Exjefe de la Fórmula 1", "nacimiento": "1930-10-28", "sexo": "H", "busca": "\"Bernie Ecclestone\"", "ingles": true, "foto": "fotos/bernie-ecclestone.jpg"},
   {"id": "ringo-starr", "nombre": "Ringo Starr", "conocido": "Batería de los Beatles", "nacimiento": "1940-07-07", "sexo": "H", "busca": "\"Ringo Starr\"", "claves": ["ringo"], "ingles": true},
   {"id": "giovanni-trapattoni", "nombre": "Giovanni Trapattoni", "conocido": "Entrenador de fútbol", "nacimiento": "1939-03-17", "sexo": "H", "busca": "\"Trapattoni\"", "ingles": true},
   {"id": "luis-del-olmo", "nombre": "Luis del Olmo", "conocido": "Locutor de radio", "nacimiento": "1937-01-31", "sexo": "H", "busca": "\"Luis del Olmo\"", "claves": ["luis del olmo"]},
