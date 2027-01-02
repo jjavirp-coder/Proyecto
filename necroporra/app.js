@@ -137,7 +137,7 @@ function pintaLista() {
 
 function pintaGrafica() {
   const caja = $("#grafica"), W = Math.max(300, caja.clientWidth), ancho = W > 600;
-  const H = ancho ? 440 : 380, iz = 42, de = 20, ar = 26, ab = 40, R = ancho ? 19 : 15;
+  const H = ancho ? 440 : 380, iz = 42, de = 20, ar = 26, ab = 40, R = ancho ? 22 : 18;
   const v = vivos().map(p => ({ p, a: edadExacta(p), y: prob(p) }));
   const x0 = Math.min(30, Math.floor(Math.min(...v.map(d => d.a)) / 10) * 10);
   const x1 = Math.max(105, Math.ceil(Math.max(...v.map(d => d.a)) + 2));
@@ -176,7 +176,7 @@ function pintaGrafica() {
   });
   s += puestos.filter(o => o.disco).map(o => `<line class="tallo" x1="${o.px}" y1="${o.py}" x2="${o.cx}" y2="${o.cy}"/>`).join("");
   s += puestos.map(o => `<g class="pica ${o.p.sexo === "H" ? "h" : "m"}" role="button" tabindex="0" data-id="${esc(o.p.id)}" aria-label="${esc(o.p.nombre)}, ${edad(o.p)} años, ${pct(o.y)}"><title>${esc(o.p.nombre)} · ${edad(o.p)} años · ${pct(o.y)}</title>
-    <circle class="toque" cx="${o.px}" cy="${o.py}" r="11"/><circle class="punto" cx="${o.px}" cy="${o.py}" r="${o.disco ? 4 : 5}"/>${o.disco ? `<circle class="disco" cx="${o.cx}" cy="${o.cy}" r="${R}"/><text x="${o.cx}" y="${o.cy + 4}">${esc(ini(o.p.nombre))}</text>` : ""}</g>`).join("");
+    <circle class="toque" cx="${o.px}" cy="${o.py}" r="11"/><circle class="punto" cx="${o.px}" cy="${o.py}" r="${o.disco ? 4 : 5}"/>${o.disco ? `${o.p.foto ? `<clipPath id="r-${esc(o.p.id)}"><circle cx="${o.cx}" cy="${o.cy}" r="${R}"/></clipPath><image href="${esc(o.p.foto)}" x="${o.cx - R}" y="${o.cy - R}" width="${2 * R}" height="${2 * R}" clip-path="url(#r-${esc(o.p.id)})"/>` : ""}<circle class="disco${o.p.foto ? " confoto" : ""}" cx="${o.cx}" cy="${o.cy}" r="${R}"/><text x="${o.cx}" y="${o.cy + 4}">${esc(ini(o.p.nombre))}</text>` : ""}</g>`).join("");
   caja.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Probabilidad de fallecer según la edad">${s}</svg>`;
 }
 

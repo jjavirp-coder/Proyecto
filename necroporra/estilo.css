@@ -175,3 +175,6 @@ div.linea{color:var(--suave)}button.linea:hover span{text-decoration:underline}
 .fichas .si{background:linear-gradient(180deg,#ff9d4d 22%,var(--cera) 30%)}
 img.medalla{object-fit:cover}
 img.medalla.foto:not(.mini){width:96px;height:96px;border:2px solid var(--llama)}
+.pica circle.disco.confoto{fill:rgba(6,14,20,.5)}
+.pica:hover .confoto,.pica:focus-visible .confoto{fill:rgba(6,14,20,.25)}
+#grafica .pica text{fill:#fff;font-weight:700;font-size:12px}
