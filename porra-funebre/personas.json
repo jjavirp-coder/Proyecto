@@ -1,0 +1,12 @@
+[
+  {"id": "dick-van-dyke", "nombre": "Dick Van Dyke", "conocido": "Bert en Mary Poppins", "nacimiento": "1925-12-13", "sexo": "H", "busca": "\"Dick Van Dyke\"", "ingles": true},
+  {"id": "john-williams", "nombre": "John Williams", "conocido": "Compositor de Star Wars y Tiburón", "nacimiento": "1932-02-08", "sexo": "H", "busca": "\"John Williams\" (compositor OR composer OR \"Star Wars\" OR Spielberg)", "ingles": true},
+  {"id": "christopher-lloyd", "nombre": "Christopher Lloyd", "conocido": "Emmett «Doc» Brown en Regreso al futuro", "nacimiento": "1938-10-22", "sexo": "H", "busca": "\"Christopher Lloyd\"", "ingles": true},
+  {"id": "jeremy-irons", "nombre": "Jeremy Irons", "conocido": "Simon en Jungla de cristal 3", "nacimiento": "1948-09-19", "sexo": "H", "busca": "\"Jeremy Irons\"", "ingles": true},
+  {"id": "coto-matamoros", "nombre": "Coto Matamoros", "conocido": "Colaborador de televisión", "nacimiento": "1956-12-27", "sexo": "H", "busca": "\"Coto Matamoros\""},
+  {"id": "miguel-bose", "nombre": "Miguel Bosé", "conocido": "Cantante", "nacimiento": "1956-04-03", "sexo": "H", "busca": "\"Miguel Bosé\""},
+  {"id": "florentino-perez", "nombre": "Florentino Pérez", "conocido": "Presidente del Real Madrid", "nacimiento": "1947-03-08", "sexo": "H", "busca": "\"Florentino Pérez\""},
+  {"id": "sophia-loren", "nombre": "Sophia Loren", "conocido": "Actriz, leyenda del cine italiano", "nacimiento": "1934-09-20", "sexo": "M", "busca": "\"Sophia Loren\"", "ingles": true},
+  {"id": "britney-spears", "nombre": "Britney Spears", "conocido": "Princesa del pop", "nacimiento": "1981-12-02", "sexo": "M", "busca": "\"Britney Spears\"", "ingles": true},
+  {"id": "amadeo-llados", "nombre": "Amadeo Llados", "conocido": "El de los burpees", "nacimiento": "1991-07-27", "sexo": "H", "busca": "(Llados OR Lladós) (Amadeo OR burpees OR influencer)"}
+]
