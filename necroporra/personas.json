@@ -1,6 +1,6 @@
 [
   {"id": "dick-van-dyke", "nombre": "Dick Van Dyke", "conocido": "Bert en Mary Poppins", "nacimiento": "1925-12-13", "sexo": "H", "busca": "\"Dick Van Dyke\"", "ingles": true, "foto": "fotos/dick-van-dyke.jpg"},
-  {"id": "john-williams", "nombre": "John Williams", "conocido": "Compositor de Star Wars y Tiburón", "nacimiento": "1932-02-08", "sexo": "H", "busca": "\"John Williams\" (compositor OR composer OR \"Star Wars\" OR Spielberg)", "ingles": true},
+  {"id": "john-williams", "nombre": "John Williams", "conocido": "Compositor de Star Wars y Tiburón", "nacimiento": "1932-02-08", "sexo": "H", "busca": "\"John Williams\" (compositor OR composer OR \"Star Wars\" OR Spielberg)", "ingles": true, "foto": "fotos/john-williams.jpg"},
   {"id": "christopher-lloyd", "nombre": "Christopher Lloyd", "conocido": "Emmett «Doc» Brown en Regreso al futuro", "nacimiento": "1938-10-22", "sexo": "H", "busca": "\"Christopher Lloyd\"", "ingles": true, "foto": "fotos/christopher-lloyd.jpg"},
   {"id": "jeremy-irons", "nombre": "Jeremy Irons", "conocido": "Simon en Jungla de cristal 3", "nacimiento": "1948-09-19", "sexo": "H", "busca": "\"Jeremy Irons\"", "ingles": true},
   {"id": "coto-matamoros", "nombre": "Coto Matamoros", "conocido": "Colaborador de televisión", "nacimiento": "1956-12-27", "sexo": "H", "busca": "\"Coto Matamoros\""},
