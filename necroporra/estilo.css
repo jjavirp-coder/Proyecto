@@ -139,18 +139,6 @@ details[open] summary::after{transform:translateY(2px) rotate(225deg)}
 .podio .p3 i{height:66px;background:linear-gradient(180deg,#f2b48a,#c0724a)}
 .podio .p1 b{color:var(--llama);font-size:1.9rem}
 .podio button:hover strong{text-decoration:underline}
-.reparto,.reparto ul{list-style:none;padding:0}
-.reparto{margin-top:1rem;display:grid;gap:1.5rem 2.5rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr))}
-.reparto .cab{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
-.reparto .cab strong{font-size:1.1rem;font-weight:600}.reparto .cab b{font-weight:700}
-.tramos{display:flex;gap:2px;height:20px;margin:.4rem 0 .3rem}
-.tramos i{flex:1 1 0;min-width:2px}.tramos i:last-child{border-radius:0 6px 6px 0}
-.c0{background:#ffc76b}.c1{background:#ff8f5a}.c2{background:#8fd6ea}.c3{background:#8795a1}
-.linea{width:100%;min-height:36px;display:flex;align-items:center;gap:.6rem;text-align:left;border:0;background:none;padding:.15rem 0;font-size:.95rem}
-button.linea{min-height:44px}
-.linea i{flex:none;width:12px;height:12px;border-radius:4px}.linea span{flex:1;min-width:0}
-.linea b{font-weight:600;font-variant-numeric:tabular-nums}
-div.linea{color:var(--suave)}button.linea:hover span{text-decoration:underline}
 .repetidos{list-style:none;padding:0;margin-top:.8rem;display:grid;gap:0 2rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,24rem),1fr))}
 .repetidos li{border-top:1px solid var(--linea)}
 .repetidos button{width:100%;display:flex;align-items:center;gap:.8rem;text-align:left;border:0;background:none;padding:.6rem 0}
@@ -176,8 +164,6 @@ img.medalla.foto:not(.mini){width:96px;height:96px;border:2px solid var(--llama)
 .favorito ol{list-style:none;padding:0;margin-top:.9rem}.favorito li{border-top:1px solid var(--linea)}
 .favorito li b{font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}
 .favorito span.lleva{display:block}
-.jugadores.dos,.reparto.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(min-width:1000px){.reparto.dos{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.8rem 1.6rem}}
 @media(max-width:600px){
   .jugadores.dos{gap:.6rem}.jugadores.dos>li{padding:.85rem .75rem;border-radius:18px}
   .jugadores.dos h3{font-size:1.15rem}.jugadores.dos .arriba{display:block}.jugadores.dos .puntos b{font-size:1.2rem}
@@ -185,8 +171,14 @@ img.medalla.foto:not(.mini){width:96px;height:96px;border:2px solid var(--llama)
   .jugadores.dos .apuesta button,.jugadores.dos .apuesta .falta{gap:.3rem;font-size:.84rem;align-items:baseline;padding:.45rem 0}
   .jugadores.dos .apuesta button::before,.jugadores.dos .apuesta .falta::before{width:1.05rem;font-size:.74rem}
   .jugadores.dos .apuesta span small{font-size:.74rem}
-  .reparto.dos{gap:1.3rem 1rem}.reparto.dos .cab{display:block}.reparto.dos .cab b{font-size:.9rem}
-  .reparto.dos .linea{font-size:.82rem;gap:.35rem;line-height:1.25}.reparto.dos .linea i{width:9px;height:9px;border-radius:3px}
 }
-.reparto .cab b{white-space:nowrap}
-@media(max-width:600px){.reparto.dos .cab strong,.reparto.dos .cab b{display:block}}
+
+.medalla.jug-i{background:linear-gradient(140deg,#3b5468,#22384a);color:#fff;border:1px solid var(--linea)}
+.podio .medalla{margin:0 auto .3rem;width:54px;height:54px;border:2px solid var(--llama)}
+.podio .p1 .medalla{width:76px;height:76px}
+.barra.conimg{grid-template-columns:auto 1fr auto;align-items:center}
+.barra.conimg .medalla{grid-row:1/3;width:40px;height:40px;font-size:.85rem}
+.barra.conimg i{grid-column:2/-1}
+.jugadores .arriba{align-items:center}
+@media(max-width:600px){.jugadores.dos .arriba .medalla{float:left;margin:0 .6rem .2rem 0;width:38px;height:38px}.jugadores.dos .arriba .nota{clear:both}.jugadores.dos h3{min-height:38px;display:flex;align-items:center;line-height:1.1}}
+.jugadores.dos{grid-template-columns:repeat(2,minmax(0,1fr))}

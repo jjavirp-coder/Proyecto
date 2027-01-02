@@ -1,5 +1,5 @@
 [
-  {"jugador": "Javi", "fecha": "2027-01-02", "famosos": ["dick-van-dyke", "john-williams", "christopher-lloyd", "jeremy-irons", "coto-matamoros", "miguel-bose", "florentino-perez", "sophia-loren", "britney-spears", "amadeo-llados"]},
+  {"jugador": "Javi", "fecha": "2027-01-02", "famosos": ["dick-van-dyke", "john-williams", "christopher-lloyd", "jeremy-irons", "coto-matamoros", "miguel-bose", "florentino-perez", "sophia-loren", "britney-spears", "amadeo-llados"], "foto": "fotos/jugadores/javi.jpg"},
   {"jugador": "Fer", "fecha": "2027-01-02", "famosos": ["curro-romero", "jordi-pujol", "george-soros", "raul-castro", "jaime-penafiel", "andres-pajares", "juan-carlos-i", "raphael", "phil-collins", "mohamed-vi"]},
   {"jugador": "Marañón", "fecha": "2027-01-02", "famosos": ["raul-castro", "jordi-pujol", "raphael", "rouco-varela", "curro-albayzin", "alvaro-siza", "carlos-soria", "torres-hurtado", "de-la-morena", "saiko"]},
   {"jugador": "Joseto", "fecha": "2027-01-02", "famosos": ["jordi-pujol", "dick-van-dyke", "john-williams", "joe-biden", "raul-castro", "curro-romero", "noam-chomsky", "yoko-ono", "alvaro-siza", "zelenski"]},

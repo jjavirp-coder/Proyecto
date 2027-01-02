@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=16">
+<link rel="stylesheet" href="estilo.css?v=20">
 </head>
 <body>
 <header class="cabecera">
@@ -43,10 +43,10 @@
     <p class="nota">Los famosos con más probabilidad de fallecer en 12 meses y quién los lleva.</p>
     <div id="favorito" class="favorito"></div>
   </section>
-  <section class="cristal" aria-labelledby="t-mapa">
-    <h2 id="t-mapa">De quién depende cada jugador</h2>
-    <p class="nota">Puntos esperados en un año y qué famosos los aportan: lo que vale cada uno en la lista por su probabilidad.</p>
-    <ul id="mapa" class="reparto"></ul>
+  <section aria-labelledby="t-jug">
+    <h2 id="t-jug">Puntuaciones de cada jugador</h2>
+    <p class="nota">El orden cuenta: si fallece el primero de la lista son 10 puntos, el segundo 9, y así hasta 1 punto por el último.</p>
+    <ul id="jugadores" class="jugadores"></ul>
   </section>
   <section class="cristal" aria-labelledby="t-grafica">
     <h2 id="t-grafica">Probabilidad por edad</h2>
@@ -63,11 +63,6 @@
     <p class="nota">Titulares en español de los últimos 7 días en Google Noticias. No cambia la probabilidad. El signo + indica que hay más de los que Google deja contar.</p>
     <ul id="medios" class="barras azul"></ul>
   </section>
-  <section aria-labelledby="t-jug">
-    <h2 id="t-jug">Jugadores</h2>
-    <p class="nota">El orden cuenta: si fallece el primero de la lista son 10 puntos, el segundo 9, y así hasta 1 punto por el último.</p>
-    <ul id="jugadores" class="jugadores"></ul>
-  </section>
   <section aria-labelledby="t-lista">
     <h2 id="t-lista">La lista</h2>
     <p class="nota">Cuanto menos cera queda, mayor es la probabilidad.</p>
@@ -82,6 +77,6 @@
   </section>
 </main>
 <dialog id="ficha" aria-labelledby="f-nombre"></dialog>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>
