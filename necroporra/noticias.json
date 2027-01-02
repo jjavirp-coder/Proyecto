@@ -1,5 +1,5 @@
 {
-"actualizado": "2027-01-02T18:39Z",
+"actualizado": "2027-01-02T18:42Z",
 "medios": {
 "dick-van-dyke": {
 "n": 4,
@@ -26,7 +26,7 @@
 "tope": false
 },
 "florentino-perez": {
-"n": 27,
+"n": 28,
 "tope": false
 },
 "sophia-loren": {
@@ -34,7 +34,7 @@
 "tope": false
 },
 "britney-spears": {
-"n": 18,
+"n": 19,
 "tope": false
 },
 "amadeo-llados": {
@@ -78,7 +78,7 @@
 "tope": false
 },
 "mohamed-vi": {
-"n": 6,
+"n": 5,
 "tope": false
 },
 "rouco-varela": {
@@ -122,11 +122,11 @@
 "tope": false
 },
 "zelenski": {
-"n": 81,
+"n": 80,
 "tope": true
 },
 "jack-nicholson": {
-"n": 4,
+"n": 3,
 "tope": false
 },
 "cher": {
@@ -134,7 +134,7 @@
 "tope": false
 },
 "michael-schumacher": {
-"n": 79,
+"n": 80,
 "tope": false
 },
 "megan-fox": {
@@ -158,7 +158,7 @@
 "tope": false
 },
 "joaquin-sabina": {
-"n": 18,
+"n": 19,
 "tope": false
 },
 "keith-richards": {
@@ -210,7 +210,7 @@
 "tope": false
 },
 "elton-john": {
-"n": 11,
+"n": 9,
 "tope": false
 },
 "bibiana-fernandez": {
@@ -323,12 +323,6 @@
 "f": "2026-12-16T08:00Z"
 },
 {
-"t": "A los 101 años, Van Dyke mantiene ejercicio y visita el gimnasio regularmente",
-"u": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOYy03cU80SG9JaEJGQWxOeWh3c1hiMHB3YlJFbjYwNXljWFY0OGVkNHMxeGFXTnRrUjQtV0tVb19lQzRWM3dJUFpWSDdSTG1pSmlRdU9QM3dId3h5SlNQbmx1dkF5ZnhFM3pMVUM3azRleFFqUkJpY09BODMzQ3FzaEJKTm9kT2ZUSHluVlFWdEhQM3hYWlgxSmNWa1N0ZFNabXQzYUlWREI?oc=5",
-"m": "Uruguay Al Día",
-"f": "2026-12-16T08:00Z"
-},
-{
 "t": "Quote Of The Day By Dick Van Dyke: 'I Was Involved With A Woman Other Than My Wife. It Was Unbelievable. I Was...'",
 "u": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBNdWl0cy1wRjZKek51RkJfOG13dGxaT3R5Wi1GWlRmUmZZcV9aQnAtS3VPMXdzaldkX2kxV1psbm5Zb1hUOGFPN1VMV1REQm9LMmRaS2hUWkZ2M3NFQk9ycS1rTGVqaF9uV3U3RjJB?oc=5",
 "m": "IMDb",
@@ -350,6 +344,12 @@
 "t": "Los 101 de Dick Van Dyke: “Uno quiere vivir más”",
 "u": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQZzZPZmZXMW9YR0Q0bXdIM0N6aVZyTFRQWDB2VFRVdmF0RVRpY2JCUGVPUzNWcmxHbXB2MWVLdnRhWFowdXB0TW1DWE5mN1VFNXpLdFdldlJhaDJuZXk1clNEYlhFSzNicmozS1p1YWJvOTc3bFNyNEc1ZmZ2QVZ0d0JXOXhXWmZEbVc5R3VjRVYxaEI0a2pvSnhlelpxRlFjOS1EUnFUTQ?oc=5",
 "m": "Diario El Día de La Plata",
+"f": "2026-12-15T08:00Z"
+},
+{
+"t": "El revelador legado de Dick Van Dyke a los 101 años: «Siempre consideré que la ira devora el alma»",
+"u": "https://news.google.com/rss/articles/CBMizAFBVV95cUxOQWtXd1VtbzBjWVI2b3dtRUdtQkg1QVNONVZYdkJWX3ppWXU2cHhXV3pBcE9OTlRvY1lZeEtzUlAyVE10OUY5MTRpM0hrY29pcVduREV6ZWNhYzdlYUtOSWMtM0JlcjI5UHlEaFljV29lTkJmX3N6NHhXVXQ5VG9qMDM0Zi1GYWxVbHJHUFdXcmdrbDZ2SDZtaG9fRGUxNGpxR2RSM3QyMTExYjhWalRpdWM2Rjh0cWZGeGxrbUJ6bmY5VEMwQ0lzOW1rN2c?oc=5",
+"m": "Info Arenales",
 "f": "2026-12-15T08:00Z"
 },
 {
@@ -621,12 +621,6 @@
 "f": "2026-11-28T08:00Z"
 },
 {
-"t": "«Tuvieron que inyectarme plasma»: Christopher Lloyd relata un accidente casi mortal que lo dejó a punto de desangrarse",
-"u": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxNanVwUDRTZW9SZTJYNDliaExKeEtZcWZtbFBwQUFENEQ3WDJPalNQdTJtc1ptNm5xNkI1dDBXQ1RXNnJJckRpZFlwWkZBWlFCRDNLTXRnNUdiWVZtc3BydzFyaXFIWF9kbzZUeFhqRDZrblVsbng4VmlOS0c2QmgyVUVHeUg2SGVkbGl6RFg4RGw0RTJuM3RqTTgzWXpBZkhzUGRCYkpsUjhWZWVkQ1pidEd0WkNRVUdReDFuTEstUEdXRWRhVmtTejBPd3ByRW1HVFA4Q0VGWWZnNXphT2RB0gHkAUFVX3lxTE5ma3hfNUFTWHNOYk91bWl4Q0xvWlY1c1U3OVIyUkw1ejVxSzhOZExaeTFJaEtXRkZOTkIxV0ZZUklJSXR5dGRfZVVvZTQ4TFdhLUhwWk9Ha1VscEltc1k3REhjNVR5Q0tySW54ekctcDhlSFdvbG1DTEloeEpIdGVjY25XaTdFUmQxX1ZBY1lmd2YyVTYteDRoTHd0amRPMEZMQ010NDRCTG1rQ1MwMlNBeEd6d2VCeXg4bFJ1UXJHLVhFWkJBRGVCQVAxZ0JQSlBkeVhzNjlZQXZYYVVvTnNwSExLcg?oc=5",
-"m": "Futuro Chile",
-"f": "2026-11-27T08:00Z"
-},
-{
 "t": "Christopher Lloyd recalls nearly ‘bleeding out’ from a drunken accident after ‘Taxi’ cancellation",
 "u": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOT1VmbVpBSG9XMlpsNFpGa0JacW9rRHNEckdlRXNBLXprcmx5TG9ySFpTcUhVcEF1WFh6WTlOUXl1cEcyUTBTYkQzM29ZeUtOWngzWnJkaWNFOUF6bUN3SHFIUWdpRTJlV095cnVySW51YWp3UzY3TjJUSHNDY3I0bElEdzFuZlZYQUJrZU1nY0ttMTZOMEM4?oc=5",
 "m": "Entertainment Weekly",
@@ -685,6 +679,12 @@
 "u": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNRjFkZkpEZHA5Njh1Z0haQjRSLTN6M2tXc3hjaVVYUEpIeW1HZW1WdlpqYXg5Rkk0cDRsUEpCU3IwVWd3LUhSalYza1c5bjdyNWw5RGRkWUhXYmEwdzduUlBhZ2NvbTZIa1UyNHF1MDN4NmNiT3BvWGJBd1RJMjFnRHFMQ0xQN215dWxyOVdIa2RNZG56VDh0N3RmNFV5QUhVMGh0Qk9fQy0?oc=5",
 "m": "E! News",
 "f": "2026-11-23T08:00Z"
+},
+{
+"t": "Cristopher Lloyd desvela cuál es su película favorita de la trilogía de Regreso al futuro",
+"u": "https://news.google.com/rss/articles/CBMizAFBVV95cUxNcXZEQkJBZEJKaGtOTjZZT3BHQmJYb1ZRVS1DdmxKVGl0RXlYMDRXOTZFcU5Va2xadXpwUGt6UlV2NlVqMnVmR0d6RklHeWdQLU9VZXhiTGRSb2F0dlVFdEdxODdJTy1keS1qSDVwN3lCQTFPVkEwTU80Vlc5QkREOWZ6MUdZS0NIczFxSG50UkJaTlpJcXZRdEpzV0NhV2FOaDdOSDlkZFphYUJuNklfa3FRSDRPcUlaaDMzMU01VXppOUNpRllGdHhoc1E?oc=5",
+"m": "Hobbyconsolas",
+"f": "2026-11-21T08:00Z"
 }
 ],
 "jeremy-irons": [
@@ -731,6 +731,12 @@
 "f": "2026-12-14T08:00Z"
 },
 {
+"t": "All the ‘GTA 6’ Celebrity Cameos: Jeremy Irons, Janelle James, John Leguizamo, Chloe Fineman and More Vice City Residents",
+"u": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9Od3hBNjNWVXhxeGxrLU5ON2lXYUdyMUN4eGJudmZQdWpCRk5UUUhDMzYwOHJPSWF2UklWRFd0R2E4dmoyQ0hYMzZoTUI0RVlXTXc?oc=5",
+"m": "IMDb",
+"f": "2026-12-13T02:48Z"
+},
+{
 "t": "GTA6’s soundtrack is one of the game’s best features, mixing Dire Straits, Carly Rae Jepsen and Jeremy Irons",
 "u": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxPUmlxbDBPeGFMNDYxT0pnOWZjNjFienpVYS01dHdjUkxlbUNpcEZLaFlYN3FGSmNOb0JQS0dhdnh2UmJCbFV1VmJTT0Q4TzJzcEVFMkg4b2pyQVpDR3kwWTFHS0pkRFBoVjBrMGptZVpFWXpvVmg2Wks0UmUxR0ZXQWp1S2tMSmdqNGl4N2wzSnB2d05XMXN5a0hud0RzSnJ4Zi1iLTQ3a3FVVlYxUVhuWUJaU0NORUo3Q1NFdTNCQzE1LU5hOUZlY01MSldHMWJ4R3g0OTFn?oc=5",
 "m": "The Conversation",
@@ -759,12 +765,6 @@
 "u": "https://news.google.com/rss/articles/CBMiywJBVV95cUxQZDVlT2NwX2o2MUJQNVQ3QVV3cGlKM3M3T2dROXQyS3dFTW9KM29mWXd1N0UzdmwwN0MyUDE3eVEzRDhfVm4zbXZpOENhdG56SEdxR0Nsd3VOQ2JyUC1fRy1zcjN0MklSdnFvU3BISEJ1b1B2UkNQaFZfb1lYN1hIV3FIN2NreGlfUlA2WjlUNWlmQ3BUblhKZGwtOU44ekdxcHFXLTU5OFl5MjMzSDRTaFlvWUg2bUFrNWZSajRXeXRrLTJIU2EwVnRQcTdzRmZXelQ5ZlAtdjBnVHAyNG5ocUJKQzdMUDJFdEVOYm9DTDFhV0l4RmRVVUVIM1VDSWlvTkZYT2JmTk5fdDE2alhsa0U4OVRlRjZyQllwdHlaUmZjb3YtcGF1ekpCeWxuaXcyUmdnUGs4d3EzMXk5Q0ZWLVBLa3VtZGg1S1lr?oc=5",
 "m": "British Heritage Travel",
 "f": "2026-11-28T08:00Z"
-},
-{
-"t": "All the ‘GTA 6’ Celebrity Cameos: Jeremy Irons, Janelle James, John Leguizamo, Chloe Fineman and More Vice City Residents",
-"u": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1rQ2FKaDlpS2toTWZqLVV5SThfcUlQQ1Vyak1qRGVYYjlxOWIxaFlyS3g1OE03UWMtQk5fSjVTTjd4U2U5OGtKdDMtaGRaUQ?oc=5",
-"m": "IMDb",
-"f": "2026-11-27T20:56Z"
 },
 {
 "t": "Tom Hiddleston And Jeremy Irons' Overlooked Dystopian Drama Deserved More Respect",
@@ -1157,16 +1157,10 @@
 "f": "2027-01-02T03:45Z"
 },
 {
-"t": "Florentino Pérez trae de vuelta a Mourinho",
-"u": "https://www.mundodeportivo.com/noticias-del-ano/20261231/1004268376/florentino-perez-trae-vuelta-mourinho.html",
-"m": "Mundo Deportivo",
-"f": "2026-12-31T00:00Z"
-},
-{
-"t": "El año de Florentino Pérez en Galicia: ACS crece en servicios y ‘flojea’ en la obra pública",
-"u": "https://www.economiadigital.es/galicia/empresas/ano-florentino-perez-galicia-acs-crece-servicios-flojea-obra-publica.html",
-"m": "Economía Digital",
-"f": "2026-12-26T16:00Z"
+"t": "Endrick prepara un órdago y se plantea reunirse con Florentino Pérez para salir del Real Madrid",
+"u": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOSjdHR1dBS2FMbnVJSmJaY1FGd2t1MTZlbjZ1WWM5TGhUQ3htSFpydHRabWpmRlFXY3VLME05NG0yVGZxZXQzbGpxb3h3QWpjV0owT280YWlBSHpxRjVKbWFibnJsSkVjWl84bkNud3NTSUd2SU5iRHB5LTREeFZaY0xZLWhUSnVIZ25LTnBqYjRUTHVZd2dsS2pn0gGaAUFVX3lxTE55S0Z5eTlWbjI0NWFVeGpxTjZkdEZ4a0o0WGpILVR3ZEttVXA1ckFDM1lzUGMwMWdsZy1zQndoUUlfdWpjTnJkZ1U4a1JFODJ1REhKbC05cVJWajBkRjhqSFJoODViRmFBNzh2ZEZlLU0tNTJpWVdzSUlmamFrOWhQR0VVbVY1TjVZVzd6WGU1aks1bmwzdlNoeXc?oc=5",
+"m": "SPORT",
+"f": "2026-12-27T22:01Z"
 },
 {
 "t": "Matteo Moretto desvela el interés de Florentino Pérez por Michael Olise y su posible fichaje por el Real Madrid: \"Está enamorado de él, no le quita el ojo\"",
@@ -1179,12 +1173,6 @@
 "u": "https://www.libertaddigital.com/deportes/futbol/2026-12-23/florentino-perez-en-navidad-el-real-madrid-es-una-gran-familia-que-trasciende-fronteras-y-generaciones-7509376/",
 "m": "Libertad Digital",
 "f": "2026-12-23T12:21Z"
-},
-{
-"t": "El mensaje de Navidad de Florentino Pérez",
-"u": "https://www.mundodeportivo.com/futbol/real-madrid/20261223/1004266403/mensaje-navidad-florentino-perez.html",
-"m": "Mundo Deportivo",
-"f": "2026-12-23T08:24Z"
 },
 {
 "t": "Florentino Pérez: “Que 2027 venga lleno de salud, trabajo, paz, solidaridad y felicidad para todos”",
@@ -1253,6 +1241,12 @@
 "f": "2026-12-09T08:00Z"
 },
 {
+"t": "El Real Madrid desvela qué pasará con Florentino Pérez durante las próximas semanas tras su operación: «Ya ha recibido el alta»",
+"u": "https://www.elconfidencialdigital.com/deportes/real-madrid-desvela-que-pasara-florentino-perez-proximas-semanas-operacion-ha-recibido-alta/202612090635001509340.html",
+"m": "Confidencial Digital",
+"f": "2026-12-08T22:36Z"
+},
+{
 "t": "Comunicado urgente del Real Madrid tras la operación a la que se ha sometido Florentino Pérez",
 "u": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOdml4ajhZazVjYzZWRk1UY2NyZTBTdG9NVjdoTFE5bWZSSWhqeDVpdWRadVNpb1hsUEw4bkZ5VzFoclFlNjJZRTF4VHl2SFZnanh6LUF6Z2QwdTN3T3p5LU1Lc3RlWllzRmVWNGhObmJ0aWxPaFQxMUducGlvT0Q1Y29JYUMybTRweUZ4UFBYOA?oc=5",
 "m": "HOLA",
@@ -1292,6 +1286,12 @@
 "t": "Florentino Pérez, operado con éxito del tendón de Aquiles",
 "u": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPNFdzXzU2a3BCVXVEYXp0WTZwcEVsR203OUNwVkNhYlg3MDhIVDJEd3VZcDl6d0l1aFhjNDg1ZnVrMTVGck05TXlJdlBtRjBvX1RSUVlvYm0zRlc2eHRQNndyQWF3QjZGZG1UNm16QU1vUEV1YXZ3cERfNUhDSVZxX3FlQktUbmY5azBNNkZQVU1CYi1lNmV6YjhCbHp5aWh6ZVBKSNIBpAFBVV95cUxQMHFnNU9tNXg5bzRvVlczQ1I4WFRKUVJQMkt6NDZsbGhiMnh3cERydnI3eEJqbmVQS2NMRnA1aEkxUEFlZ0N3WVhNbjRYNXJ1LVhjQmZrQlRMbFhYQldSUHVleXc5WE9HRmlIMGw2eW5JMzYwTHREUFM0b2l3V0c5RVJYN3ZrZzFuMXNZSzN5ckUzRl9XSTYyUkUxZGh3OURIWExUTg?oc=5",
 "m": "MARCA",
+"f": "2026-12-08T08:00Z"
+},
+{
+"t": "Florentino Pérez pasa por el quirófano para someterse a una operación del tendón de Aquiles",
+"u": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQTEs5c2RNQTdWdzU3UGxkVGtoZzU5VXZTWTV6UWhQV21GSkNvVFd6WnhaWFNHN2lPdUZlTjVkWG96amszblpTeEtZb2Rpa2cwVU1jLVBSNktQSnBFVE1PbHh4M3VFSU91TmdySU1OZlY4WURJYUxMQ2kzX1g0V0ZtaWs5UzBJM3JsVkJqOWE2ZmJGRnp3ZUgxUWlOOHFOUy1iVGR2cVhxMVRBVUFfT1FmRlFnbXZvSkNiVWpEdkVENExvcnBSMko3OVBnUU5QbVdHbndBZlNn0gHbAUFVX3lxTE45WkI0WUZKX2dFLU8tekI5UjAxM1p1RWNfS2RFV29GcU42Qm81UkNzVy13VDBXUVEwcllQZEwzNm80N3NKY0dzOG83TDMzV05fRzUzLV9pRVNtZHo3Tm9lS2Yyc0Zqa2RaRFdqMV93UkUtNnlMVGpueVJPQWtBNmNVdDZ3bTV0R1VpMG15RWF0a0ZYN0N4UnlJc1otLUNmS05YaDBWZ2FHXzFBQ25pS3ZGVEVVYXloNGNrR09sQkFUZWZ1cnhoWU5PY0t1VVFZcGZTYTVaRGxfdmxYTQ?oc=5",
+"m": "La Vanguardia",
 "f": "2026-12-08T08:00Z"
 }
 ],
@@ -1849,12 +1849,6 @@
 "f": "2026-11-25T08:00Z"
 },
 {
-"t": "Curro Romero recibe el alta y abandona el hospital Virgen Macarena de Sevilla",
-"u": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQRmRUYjdFZjd4aEJkejMyRVhmWE1lellJRi1JOEhEalUyUGhfdVE1SkNVeGw2OHNMeVFZY09FUnpsVmIxbXRCU3FDVzJWaGNCbzBpWWlrUjdqNm1aRFF6S1dfM3dDSlJ1SnNiazdJMmExQjYwcWRGXzNUSENHTFFsWDVSWTM5WWpIbnJNZllLUVNnczV5U3QxSkVfeWJPNkJVdlFrREkxM2VlYy1zbzZqTzFwQUtCaktUUTQ4?oc=5",
-"m": "mundotoro.com",
-"f": "2026-11-25T08:00Z"
-},
-{
 "t": "Curro Romero recibe el alta hospitalaria y continuará su recuperación en su domicilio",
 "u": "https://theobjective.com/gente/2026-11-25/curro-romero-alta-hospitalaria/",
 "m": "THE OBJECTIVE",
@@ -1883,6 +1877,12 @@
 "u": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQRC1NV21jcm9DZ1FZdjlCc0Voc1lqY19TY2FBRG1zcXNPQTNNV1JjLUZTR0NwZmVJdVZETDNudjhPeFFrR3ZyRHFoRXhmVEtLOXZwaVZIM0FMNzRHOTV0YVo3cTg0UURzckpONDFxX2h2dDZGdHpNR0VwTEtQOEd5RkVobWJWQU5hVERFc0l0Z2U4UWFoMV83OUZ5WmhXcllNWFhFZVEySzZOUFNWNHk1WFlqTlYtNS1MR2fSAb8BQVVfeXFMT3ZxM2lSbUd6Qm1YV1RJT19IckdXVHgxVUtlMHpnQ09ZU1ctVU1FQjV0d3QwaW5rSDliRFNoVTFpRGo0MzVHdndNR1dxVFp6enhkYXFLdFppZWZoby1VLU5BMjNIdWoxS2tYY1VyM2dGSEdqekJJbldULXZBdHVEdS04ZXZFenJHelNpenJJbEJkT1RwcDJRSHo3NHVlUUJ5RW85eXNZcldqVFpLNWpTaVU4MV9KVlRUcXAyYWdoTzg?oc=5",
 "m": "Aplausos.es",
 "f": "2026-11-24T08:00Z"
+},
+{
+"t": "Curro Romero seguirá varios días más en el Virgen Macarena pese a evolucionar sin fiebre y con buen ánimo",
+"u": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxPUUZTVUJraDJrUDRIQmNLTzFrNjRnWDRlelNPdVhwV2dOTU1pa0JCRVhEU05kbk5OcVVBdjhyaUNWN053N0FicEJVT2x5X1ZjeDFMbjhQYWVXejJ6R3h4NVhPemJOdDlQUTRIOFVjWGxvVDdoN25teUVXTmZBTEZPUnByTFpnUWx5RWRtRHpPaGVKOTdza1U0ZXhNcHdaWHhqYVRfa1AxOFI2TkM2Q3Z3bHR1Y3otM0xTTUhsNEhEcnVMNUN1c3ViTG9mb0NhSm8yeXpfQV9yaHV3UUxEdTI2ZC1FVzVYT1ZISjBZNm00ZFZmbWZj0gGIAkFVX3lxTE1xek1TakxNTUlFRUY2RzhkZV82Vy1rNkcxcWl3SWNRYXgyaTduM2FZZkVOVTlWU0U0NFRXY3RzQkNKbWpZMlVNNExmQk9WbDNUdTdnMC1mekZOZ1lKSktmZXRQbkwxQUprM1FuRFo0Uy01N1BLTHFrajRKREJQVnVjOXhoWVN1Y3NlMFB1S1hvcFJQalUwR2Y5bjZ2LVN6VnNvTGczdnNfZTJKZTFHZkJaUVZtM3JKODRhQXNMa09DUkdwWkpyNG0yNFJUUGlNZ1dVUkNVNi1EeVhvMnRsdHR1WE9UM2NnX1lnZldYQTNVaXg0T25JaUFqQTNYSnpqZTgwZkNPWmwxNA?oc=5",
+"m": "La Razón",
+"f": "2026-11-23T08:00Z"
 }
 ],
 "jordi-pujol": [
@@ -2183,10 +2183,10 @@
 "f": "2026-12-24T12:40Z"
 },
 {
-"t": "George Soros Weighs Buyout Proposal at EVgo with 5.8% Stake",
-"u": "https://news.google.com/rss/articles/CBMivAFBVV95cUxORWthOWFpbF8tdHhCZkZIV0Fna0ZDUTJ6VGlIX3ZYbFRsRzJBT0Y0SHFqOE1PWnpsRGw3R2p0dUw5Ml8yM3hCd09ZUFZhdU1WWDg4VzlGbGd4U25SbEV2d2p6bDg1QXBoV0p5VmVidkdubkVBWXFMTllJRExVNUtBWjBKbG9mZ1dkODBpTjNGZ0JBSUNfTU91NXgyQ1AxY0RtUUlmM3JfbFR0cFFXQkc3cVZaM0JnbGVzWVI2OA?oc=5",
-"m": "TradingView",
-"f": "2026-12-23T01:34Z"
+"t": "Buffett, Soros y Cathie Wood: las tres reglas de los grandes inversores que resisten el paso del tiempo",
+"u": "https://www.cronista.com/finanzas-mercados/buffett-soros-y-cathie-wood-las-tres-reglas-de-los-grandes-inversores-que-resisten-el-paso-del-tiempo/",
+"m": "El Cronista",
+"f": "2026-12-22T05:18Z"
 }
 ],
 "raul-castro": [
@@ -2701,12 +2701,6 @@
 "f": "2026-12-19T08:00Z"
 },
 {
-"t": "Así ha sido la audiencia privada de Juan Carlos I con el papa León XIV en el Vaticano: máxima discreción y una ausencia significativa",
-"u": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxObVpueHk4ckVEWWtoUm84VjhPNi1JRFZZeW5uajVhM0U3ZF9tb0h2aDIyVzBVcWUzaE44dkJiUWZ6RFVPYzU0Qm4tekdpZFFRdHBXUWc0R2dldXRUd3BXdlZlbVF6R3FBMVJCejRJaGZIdXVHT3ZrRmRSLWFEb3ZuS3VlRUp0QXVBSFFfckg3c05wWW9uY3QtcXdDVjVSd1k4NUR0U2hTczlCcEVMRkpZV0VONWpOaUx6NUptRENBR3d3XzhHWjF1YncyUU5MUXhnSGQwMFdmZ1ZJSHdqMGd3?oc=5",
-"m": "Vanitatis",
-"f": "2026-12-19T08:00Z"
-},
-{
 "t": "Juan Carlos I se reúne con León XIV en una audiencia privada en el Vaticano",
 "u": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQaE0tVVA2bU45Mjh5c2lPU1N5Z0taNU5NUkh3a2ZqdzlPdzBzV0FDUHJGckpHYUtXRmZwdDIxU1JwbGVRUXFuLVBkdXNDdWhWX1JRcjNsTFdELTBJdGk4TWRMeXJqcF9VRzBxTVZ3cWtSVFdacWJuckdhUVBTMm05di1sVTVmMHRJdTdENXFYWEpqN2hOTTJYV2tlT1lmUXprd1Q5NmRucmJLcm53VXdXWjRlQdIBuAFBVV95cUxPWThrY3JkWmlGMXlxOEc1eVhhUXRQTTRUblQ3aFF1bmY0a3RoQXRhZEFzS1dKQ0Q2SlJjaEltd3pCZWZRT1NPYUYySFl1WmJ6cWFnRHFmSHEwM2tqQzJtcy1yRi0zVEtwbC1Mb3pFYWxQekZzRkM5WWR5eTV5RlFZS2FPc2ZfSkpqVjVJaFJjNmY2dC1FZm9uTDREYkdoUEJiYzhoMFRLb0N0eDRGYS1yNGdxbmdqX0dF?oc=5",
 "m": "La Vanguardia",
@@ -2795,15 +2789,15 @@
 "u": "https://news.google.com/rss/articles/CBMigAJBVV95cUxPdjdVZnhfY042bkNGRkEzR08xaTN0ZUd5T0x4VGhEV3J4dkRyc3JCOVlhSk1WZmI4NU14S0FURS1vXzV1ODFOdUE4YW1yNmNmTjh5TlVJSzZkNlRuS1Jyclhwb0dQUVZweVY0NVBHOVdxOFhBZEhsVkZMSmJ0UGZWNlNvYnRiZDk2dlJESUYzbmtmdG95UVNhdkFoMU0tNjNhQW9kbXhjSHNGQUp3Wi1LalFZRlJxT3YxWHNNTXNqVTl6TWRZSFAwQWhKNHpOMFpVMzJpOUt4T1h2VF80eFFfUmlMQ25rMFVHc2RHcEZiZzZZYmMtbl9IWWFkZTJZcGJN0gGAAkFVX3lxTFBoamJWU0pTZUF6NjlIOUFKT0xrUF9vbGxBeHJ6cnN5Z3lJX2xSOG03dnF0SFE1bkU5NmplMVNrMVYyUlNFc09DVWxiNkRGbnNZanFyQXV6VEhUY24yam9NS2ZyRVgtQmNmQ0JSc0V0dG1yaUQ4X3RVY3ZydW5hTXB6Z1cyREg4VUNmekdLczd4Vk9uUjRSN21aUmR3cUptU25MdHBDNnlKTWQ3ZDBaNV9IYm1ReGEtQV81LUl4QVlHWXlzUEY1eUItVVcyUGdGRXVLZnItcml2b0RLcDNOZzZXc3pXOHpZTFU4N2JSUVlrV2hxemRudVEtSlprSFhHSmU?oc=5",
 "m": "Antena 3",
 "f": "2026-12-17T08:00Z"
+},
+{
+"t": "El Hospital Universitario Rey Juan Carlos aboga por detectar antes, atender transversal y coordinadamente e intervenir de forma proporcionada en Salud Mental",
+"u": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNYXd0dmJheXFkVHFNeWVrOThBOXNmZFd3Rnp3NVc0T1BQUkttMFJ5MkdrQTNhTXJnQ0VxV1doVFhBVEF2N01qZXVLN1dzYld1UUNxRWRYTzFlbWF6V3hSRjk4Y0NrenRWcmpMRnB1YTAtWGZPMGhXRXN6a1BSWDBWWlBGVWJsR1J5TkRaTzVCRmdheWRhRDhfSndNRDNjdnpPUmVqT2pFTEptLVN0aDdCSGZKeTA?oc=5",
+"m": "Quirónsalud",
+"f": "2026-12-16T16:27Z"
 }
 ],
 "raphael": [
-{
-"t": "Raphael y Arde Bogotá interpretan una versión de 'Qué sabe nadie' que no vas a olvidar",
-"u": "https://www.65ymas.com/sociedad/cultura/raphael-arde-bogota-sabe-nadie_88878_102.html",
-"m": "65ymás",
-"f": "2026-12-28T05:41Z"
-},
 {
 "t": "Raphael, cantante español (83 años), sobre lo que pone en las tostadas para el desayuno: «¡Yo sin aceite so...",
 "u": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxPRmNyem9wdnZPQUVkQjRJRjYzRlQ1dG44QkdHb0RlbnU0MGs5dmlUZHFZR1JxMjJvZ0cyaUxvMWlsMnM4RGJLUEpfWlFqM1ZCT1paSHZpczF4dGtMUUo4OWlDUm5vV1ZRQ3FoQ0I3enYwSDNzbkpSNUpzQS1WaEtlckEyRXgtSUZuUlJzbFJ1eExYaDVITUhWSFlYOUlLWngzNlNqOUJPVkJoaU1UcUV6N01BYjlXNTY0a2s5aS1vc1BMR2NTNkVqR2dLOTZlb0tnMVFZUXphbkNhV3BlZlVoUmYzTkpBMkJid3U2VVNDTjViTU51YVVwTVdn0gH_AUFVX3lxTE1sWmtTS01RN3pMTzY1ZVpmTVpfaF9nRi1ra19veVprWGtGZlpEVDczakZGR2Vva3pDNVFFV0lnVFU1RmdObUdHRzJGMXd5UXc5MmctdGZoQWdGZUNwQ1R4T2g4eGV6ZkhTV004c0pzRTNhSVpkcmNwcXVvREt3ZjFza2tybUViNm9sVU95YlVER3AyLUVBNFBMX3FRd29WNDVjN1A3dlV0LWp2bENQTWJGaWRfM2h4elluVWM4Nl9ITS1CQUpjX0ExTDZqQ28tQlVIQWRnMmVvWm9HU1Y5LTRSYVVZQnFNb3ZvdDI0VFZMRm9iVFFaazdsREljRUdzNA?oc=5",
@@ -2833,12 +2827,6 @@
 "u": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxQaDhZSW4xT0RHNXZ5Zi1mMkNGcUI1U0JrWUlaYmdWSExlZEU3UmNuazlST0o5WF8xRUxjYTZCX3dDbkxIS3Eza3hQSnlQRWNUamNfV0RKbFN3TXZKNEJqeWpMZGRJdjg0VFc2eC1TdjJ0LTN3Qy0tenpBOEhFeXNzR0x2Sy1TVmc0cXRxVzYtUHFYNEZtMTlzZG8tOVlQY1hwR1F1a3ZPTnlnS2V1aTduSVlqRFJsX081T1ItQmFNRnRaZm1GenZiUWVtNVlaWGJzX21FY256X3dGVVJxM3RjWDBUQzJCUEk?oc=5",
 "m": "20 Minutos",
 "f": "2026-12-25T08:00Z"
-},
-{
-"t": "Sentencia masiva al concierto de Nochebuena de Raphael en RTVE: todos señalan lo mismo",
-"u": "https://www.mundodeportivo.com/elotromundo/television/20261225/1004266747/sentencia-masiva-concierto-nochebuena-raphael-rtve-todos-senalan-dct.html",
-"m": "Mundo Deportivo",
-"f": "2026-12-25T00:30Z"
 },
 {
 "t": "RTVE y Raphael, un idilio en carne viva: tras las cámaras de un especial de Nochebuena que ya mira \"al del año que viene\"",
@@ -2947,6 +2935,18 @@
 "u": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxPcGl0YzhKWGlHdC1ZdGE2dmlsUmZyQ1dzZmRlemt6d1NDbUw0N0JSaUc3SHRwZmQ2eURKOXJ3bXA4OGREMEtCUXlDaldJVFhGRTBsM0dUM0N6bm1RTE9McFluNWlETk9YYVdLWmEyMXNRMUh3SGJEMlV6RjUzQjczMUsxdnE3a0FYZWtTdHBmTjFlRldWaGRSU3BNMFlHaEFZNURjY0NCX1czWjF2STRSWUZmZzAtdkFjdVRENzdLVS1XWGtQeDAtQnZGeFRfems1TnhEcFV1Q1M2b05Ec184ZnYtVWhuekFZY2tqZXkwR25GTHZhT3fSAfsBQVVfeXFMT1B4dnVlV1FJRFM2UmdmZUw3RHpiM1ZDa3ZNNEFXV2h0M3FDWnluTWg0Ni1BOWlPc20zTThKTHJCeHhSc01YSFNib21RT3RWcWVTdld5bGlLSklQbldleWdWbE84aFBXM0cxTHNleWtXRkFEWmF6MGNuUGt0ai1EN0xWM1hVVmkxMU93TVNJXzhVdEF3S3Rsdm5CeWJEd0dCUnZVNzVHWlFDS0NTSlZ0MmVRaFMzNU1penNZMm5qczU3dGtOU1RISUZKZHNwbXN5V2o2Z1c1RXRqWlhKdUlHWV9ObEh2bFJVN1pLZjBVVUJPYjVQbW15ek1Mbmc?oc=5",
 "m": "Heraldo de Aragón",
 "f": "2026-12-01T08:00Z"
+},
+{
+"t": "Él sigue siendo aquél: Raphael enamora a Málaga en un concierto histórico",
+"u": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPM2hyRWt6SWs1UC04TWJQeFVaTENPVXEtWmllSTN2bzVyNDU2bVBjOW9UazFmbU5saVN3by05X3IxUFlmTFVIblFkcVhXOVZmeTJNcXVGTkNjTnRLbUlpVUVJYzJHX2FLSUNra2swa0xhV3ZlT01rSTlEbVZ4bnBfTjZtT29LMFVfOHVuUUFMVmROTmJCUWw1azlHSjlrcjFpdldSRklMSFRoZzNDTnJqYzZn?oc=5",
+"m": "Diario Sur",
+"f": "2026-11-29T08:00Z"
+},
+{
+"t": "Raphael reaparece tras cancelar in extremis su concierto en A Coruña y confirma cuándo volverá a los escenarios",
+"u": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxPNXVNVWh2UHQtVGUySzJneTlCRlA0SDdBY19oSzM5OXZUMmtPMWxRenlBLWJXREo4dnotRUF2MXdrMGU3ajEyLVFKUDVjVmh0Um41YW1mR3dWMzIyMWxjWnFpa3pLX25jeXVzUHp4dV9rVC1PZUswMHFHc3JZbENkcjctaHVRczQ2QjRjTlpFSmF2OVJ3Z3NCNlA2WURLTTA0Z1FKSFlJVXgwbFdfa1pXUU1QYUExVG9jbG5hUWc3OTZ6ZXRhUnkxS0tfbHZFY2lCNWZDS0gyLXdIUzJjQUVvUGd3SUhvUG15YUdv0gHwAUFVX3lxTE9OMFhLUUxXWm1PYVFNZ0xlb1REb21MdklmZUJWeWFaVjBGNGJCSzBaX25WYUdGVmJFMkVvbkc0U09BV0hIOXkxOTNKd1dMeW1fOUZsdlNraDc1c1YtSzhuNmVld3RlWWxkYUZWWW8tRkhWUWR0OFg0SXZ4dXI0VXZGU1NGcm41cWp6aUlRTlFhLVhjRk5PRFFJbFV4THdGT040a1VSU3dzNWNLZnJqZXlLRTBDNGtqdDNFQVU2a05UQWZZS1lfejExYmlrVUt6b1RrOE14OFBmcE54T2ZiSEZLRFVXU3dGUGJBVFNWbE1pMQ?oc=5",
+"m": "El Español",
+"f": "2026-11-28T08:00Z"
 }
 ],
 "phil-collins": [
@@ -3089,15 +3089,15 @@
 "f": "2026-12-08T08:00Z"
 },
 {
-"t": "Phil Collins’ 3 Former Wives Get an Emotional Tribute Amid His Health Struggles",
-"u": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQa2hvUGlpTVZTY1NEODExVURvYVZaaTJnTUhCcHhiakJ6T19VLTJWZnFiUWdPN2o2ZjBqbUhNZmpxRmVFSUVac29BOTVhbl9ZdWRPc3RSR1VPRzZIdWNTcEg2NWFlRVlpUFZsZHFYMTkzSGNiWXoyb1VNblo1d3h2RmNaN29qU2p3aFVDTTlLdXZtNXc1WlpSMFc0MTZ6MjlPVmw2TFduNjQ1WjYzS0tMUA?oc=5",
-"m": "Men's Journal",
+"t": "Phil Collins, Billy Idol, Queen Latifah on the Rock and Roll Hall of Fame induction ceremony",
+"u": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE54cUVTaHM1M3c3R2tTcGVUX21QbXRUcXB3YkRBUGpFUUwwc2Z0SnRxWlAxa01ZclhwQ3YwU1BDQktlVXppYmMwUG9nbk52ZWs?oc=5",
+"m": "ABC7 New York",
 "f": "2026-12-08T08:00Z"
 },
 {
-"t": "Phil Collins never expected to join a roster of legends in the Rock & Roll Hall of Fame",
-"u": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE11dmpHN0ZZWktLWFJscEd6WWNpTy1TdjEyY2dLX1RqVmN3RUo3bkxONlQzUXBOam9Md2VWYThjZllubHM4WEdUcUlLYWhtQQ?oc=5",
-"m": "ABC11 News",
+"t": "Phil Collins’ 3 Former Wives Get an Emotional Tribute Amid His Health Struggles",
+"u": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQa2hvUGlpTVZTY1NEODExVURvYVZaaTJnTUhCcHhiakJ6T19VLTJWZnFiUWdPN2o2ZjBqbUhNZmpxRmVFSUVac29BOTVhbl9ZdWRPc3RSR1VPRzZIdWNTcEg2NWFlRVlpUFZsZHFYMTkzSGNiWXoyb1VNblo1d3h2RmNaN29qU2p3aFVDTTlLdXZtNXc1WlpSMFc0MTZ6MjlPVmw2TFduNjQ1WjYzS0tMUA?oc=5",
+"m": "Men's Journal",
 "f": "2026-12-08T08:00Z"
 }
 ],
@@ -3125,6 +3125,12 @@
 "u": "https://melillahoy.es/el-rey-mohamed-vi-felicita-a-gadi-eisenkot-por-su-eleccion-como-primer-ministro-de-israel-y-destaca-sus-raices-judias-marroquies/",
 "m": "MelillaHoy",
 "f": "2026-12-22T16:01Z"
+},
+{
+"t": "Mohamed VI no amenazó a España si retira ayudas a marroquíes",
+"u": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNVE5WblFOYTdEUnlNWnUxQ25GZEUtYkZrUUprUVlVV0tDOFMxRVFwM01LamhmUnFTSkNRWjVvdDFJOWdMLXhLX1JOMV81eEw4Vl80RXBoalluWHBFamhfQUN6a2d5WklUTWdmUWNZMTJZYmJvZV80dllPaGZ5V0xEV1Ewd0FWb0p0eFE?oc=5",
+"m": "EFE Verifica",
+"f": "2026-12-22T12:02Z"
 },
 {
 "t": "Mohamed VI felicita a Eisenkot por ser el primer líder israelí de ascendencia marroquí",
@@ -3245,12 +3251,6 @@
 "u": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQenlyc1JSTDVNOXFrbExMbnZvZmd2TFRKRnZXZm43V05ETlF5TDMtcUZkbmpWdExUNnBzRG0wVjQ4N0tlcVVIcC1BWTR6aFl1MDNYbGlONEFrMDN4UDg1M3hZUEpFSVdXQzlNR1lsVE04b09PbWxieGZpd1ZQYXBjdW54WXFLemhSVHVDS1NRTDJRckc4SHZmdkZSTWF1dWw5MU10eWQ3R2tYZ3I5QjVqUUo1S0FadlF6dEdMRU1B?oc=5",
 "m": "Hispanidad",
 "f": "2026-11-30T08:00Z"
-},
-{
-"t": "Ali Sedikki: perfil del hombre clave de Mohamed VI para la Defensa y Seguridad de Marruecos",
-"u": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQdzY3UzNCQ19DUVcySnZ2bTlnSW8xYUNydFVrLU0tT1M5SDNCWTUzUzk2MjZmVlVyZXJMQzVHR2JGeVBKMFI0ZlhVUUJ0am1FQnZ6T01wcHBXcW9VWXBRZGJCQTEyU0hOc2JINVMtc0Vibnljb1l3VTlOamNQVUpmSk9qbDZuMloyQ3RJZmtESm9zRklOdGM5TngwQXA1ZXhJMUdubmtLa2ZoLXNMd3VVWEpEMndwNFlVc2hfOXJXczRSdldEdHQ5a2t3?oc=5",
-"m": "Atalayar",
-"f": "2026-11-27T08:00Z"
 }
 ],
 "rouco-varela": [
@@ -3504,6 +3504,12 @@
 "f": "2026-09-02T18:59Z"
 },
 {
+"t": "Galería de Fundación Iberê Camargo / Álvaro Siza Vieira - 68",
+"u": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPMVJBR21WMzhSak5Bbk51SGFXM0gwM2gzWmdJNE8tZ3ZBRkwxMjFybVlkWXJQaFNhaVFmbXo4Zk5sclNOWldQdHM2QmxkcEZXVG95cHU1Z0ZhdkZfdFZSX3RraGp4T0lDMmJtNEhna0RKaTRtTUQ4UHZJNHMzS1Vsb0lXeDliQndwZ3BpV29fRW53YnM5RjVvVzgyZnFSemYzOGJveTJYWmxYZm1Kei1FS2Q5eUUzWDJ5THg2cGNqdDJ4NXRZeEpxZVByUHAxZk9abW4wQ0FXaHhmcUhaWmV6TEFYdExhQQ?oc=5",
+"m": "ArchDaily",
+"f": "2026-09-01T23:37Z"
+},
+{
 "t": "Galería de Refuncionalización del Mirador de Zebro/ Álvaro Siza Vieira - 26",
 "u": "https://news.google.com/rss/articles/CBMiowJBVV95cUxNLTlVVVVDV0Z6VzRwOEF4QmthVlVJM21WcjIwOXJmRDdlZHVEa05VWHVIS1hlY1hTdlQwOTY4U3hHU2hVSi1Yd2l1VzFUUG9GVC12NExmcWVSdldiRW9ON1JiamU5bF8zbU54Qmt5SVFpZ09aZmZvNVo3VEd5Nmw4YXUtcUdhQ0cyVEJxdGhhWGppWG9vNUlmei1oU29HV0FVY1pGVG5lbHZxbnlxd0xwYTBCM2FDcXVOSUYyTlZ3dkJEQlZvLVlYcHgxZ0tMOGdMSDNCMGRXeDlZd01LYWdFV2ZTYUVaX2xzMkc5Y3JfM1hvLWx1MlJPN0tsdnpIMVVnNFpqMEh1cWhacEJvaVJhQ3liZkVrNGp3bHVPdFRGTXBfQm8?oc=5",
 "m": "ArchDaily",
@@ -3550,12 +3556,6 @@
 "u": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOMF9RSzNMUVNHZGpyRTRPWmZGT014MUUwaW5RTVBJWlJ6Yld3Wm9tVW41TkRKWlJYUmdaYTR5cWM5UVQyUEJvejBjMTh6S0dHcUlVUEVfckM2MnZtNWpkVGVFcnVqVkliaEdNdjJqNFhxUGdWeDIzQVE4bGJMbjYwQmlybU4zVnYwQTNDVGhrYVdFVVR2VWl3bkdQMnh6OFNmcXpWTlRYYy1mSEoxOE91VHBIcUtNZlJFSHF3eVRlM2pYMWJLMjFLcA?oc=5",
 "m": "ArchDaily",
 "f": "2026-08-07T07:00Z"
-},
-{
-"t": "Galería de Álvaro Siza completa su primer rascacielos en Nueva York - 16",
-"u": "https://news.google.com/rss/articles/CBMirAJBVV95cUxPanRCYk80eVFoMGwtVmRCb3AxVzZTZVo2aW52dlY3YzVObFJaNzRVNGJNak1RWU5ZNU41elJCVlVvdjM1M0puZUdVZkE1UXVTSy1PSHRCWWhyYlFxTDkxTlQyY0xmYlQ2Y1ltVjBSNHJPR0c0M0M5ZlJfMWgweHVOU3dLaXpMRmRsRXpYdGxubFFwRTFaSjlCd2FGanhBd3VwOV9tSkJ1R25pUVEwblpDT2hNQ3hpeFZzclJzRUQ4eEUxYUU3ejFFbUJ4d3pNNklaRnhod1RsNGNlallVcmJzXzBuQnF2LWFrU0xPNDloU3pVblZ6M0pVellPenVRTVBDeUZONXBVRzlDQzJNTk85bFRhTFd5UVhkd1A5LVpTMVNQcXFVOVJOMDBxVGY?oc=5",
-"m": "ArchDaily",
-"f": "2026-08-06T12:26Z"
 }
 ],
 "carlos-soria": [
@@ -3578,10 +3578,10 @@
 "f": "2026-12-04T08:00Z"
 },
 {
-"t": "Carlos Soria (87 años), alpinista: \"Me levanto a las 5 de la mañana y a las 7 ya estoy entrenando. Me gusta desayunar avena con proteína y levadura de cerveza. También tomo frutos secos, creatina y semillas de chía\"",
-"u": "https://news.google.com/rss/articles/CBMisgJBVV95cUxPVkFfWDhBa0tBYjdrZTNFUGx1dmZSOFBSaXpXOUl6NlNFMUo5cVlzQWMwaUVkRWxVcHJBQlZiQTU0cGVTa09nUnB0WEdiSG5qS1p0T3duOGVGS0NwNWhONFhSVUlxcWc2WHJoT3JYbGtZeVdSZ2RCRGhQdHZ0S2txUl9KMl9ZOG9uNWlqbmlCVGNmSlZ4MUJ5Nnk4Q3FLYWYwRWt5ZEktbE1ubm5NSVpiOG5tbXNIUzFxWjNyR1JEaUkxMy1JLUZzS1h1ZldRVHNKWDFjemVLMWpIU2dzVnhpdkZGLXpMWTB0aEtMaTRScU9MWlZVeFZNczVpb1A0YnBaTmlQR1ZhcHZkN0p2a0hsUGpnRzFld1dMenJRMVN5LTNBbnZKclFvOU96cEJVMlZpTVHSAbcCQVVfeXFMTUdsdlo0ZGV4Ql92Y21iUDJhMXhJMGxuMmJBOHZ2WWMtd25HLW1mcjNCcF9yYTFRczZBS09FRVhJV1BaZVlQU3gzWjFRMk9XZkhpMXhHVGlLd19rVVZMR1pfdXc0cWZEUU01Qkc2OW5GQzFsRUNBdE9mZWVMd0d6d0JVeG82c29FMEVISWYxX0x3T181aHA5MVB4VWFDSURjTnZfcnJpWmFyY3gyOHFyMFVQSktySU4tY3RwbEV1MDJzakNLVmtjV1k2X1ZyeHZXMVFET3VFZF96eXNyczVTTElkeEJzUG14Zkl4b2xxaVUxM3FiYWpWb3ZuQVktTkdPRmNja3h2UTJickl5YllGa3NEazNqMjlKV2VyYVpYdFZkRkdXeWNWaXBaVHU5bTNQYmhVR2hONEU?oc=5",
-"m": "Trendencias",
-"f": "2026-12-03T08:00Z"
+"t": "Carlos Soria (87 años), alpinista: \"Me levanto a las 5 de la mañana y a las 7 ya estoy entrenando. Me gusta desayunar avena con proteína y levadura de cerveza. También tomo ...",
+"u": "https://www.trendencias.com/silver/carlos-soria-87-anos-alpinista-me-levanto-a-5-manana-a-7-estoy-entrenando-me-gusta-desayunar-avena-proteina-levadura-cerveza-tambien-tomo-frutos-secos-creatina-semillas-chia",
+"m": "Moda",
+"f": "2026-12-03T07:51Z"
 },
 {
 "t": "Carlos Soria y Pipi Cardell en las Jornadas de Montaña Arganzuela 2026",
@@ -3742,10 +3742,22 @@
 "f": "2021-10-28T01:05Z"
 },
 {
+"t": "El ex alcalde de Granada Torres Hurtado, absuelto de prevaricar con el edificio en el que vive",
+"u": "https://www.elmundo.es/andalucia/2021/10/27/617984cafc6c83ba028b4592.html",
+"m": "EL MUNDO",
+"f": "2021-10-27T11:57Z"
+},
+{
 "t": "El exalcalde de Granada Torres Hurtado niega que prevaricara en el primer juicio por el Caso Nazarí",
 "u": "https://www.abc.es/espana/andalucia/granada/sevi-exalcalde-granada-torres-hurtado-niega-cualquier-delito-prevaricacion-primer-juicio-caso-nazari-202110211446_noticia.html",
 "m": "ABC",
 "f": "2021-10-21T05:46Z"
+},
+{
+"t": "Torres Hurtado, exalcalde de Granada (PP), absuelto de cuatro delitos de corrupción",
+"u": "https://www.elconfidencial.com/espana/andalucia/2020-07-21/torres-hurtado-ex-alcalde-de-granada-pp_2690824/",
+"m": "El Confidencial",
+"f": "2020-07-21T08:00Z"
 },
 {
 "t": "El exalcalde de Granada, Torres Hurtado (PP), “no tenía ni idea” de la obra ilegal por la que le piden ocho años de cárcel",
@@ -3758,6 +3770,12 @@
 "u": "https://www.eldiario.es/andalucia/granada/torres-hurtado-exalcalde-granada-sienta_1_3509241.html",
 "m": "eldiario.es",
 "f": "2017-03-26T14:48Z"
+},
+{
+"t": "Torres Hurtado se declara inocente y se desvincula de la gestión urbanística",
+"u": "https://www.europapress.es/andalucia/noticia-exalcalde-granada-declara-inocente-desvincula-gestion-urbanistica-20160512125021.html",
+"m": "Europa Press",
+"f": "2016-05-12T06:35Z"
 },
 {
 "t": "Torres Hurtado estrena mandato en Granada a la espera de relevo",
@@ -4224,12 +4242,6 @@
 "f": "2026-12-29T06:16Z"
 },
 {
-"t": "Noam Chomsky discharged from Sao Paulo hospital",
-"u": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPU0Q2V25UOUlCbERfZDJzWjlCcHJIUHZSdmRiUUVyV0lSNnBLdG5obm9Sb1lxYVI5UmVURUJFc3dhcFQzMzFFRGltQmFSYUdJMEtMQS1tVDhZeVNZbElxakVEaEZocTg5TGUtQ3hvX2dwakpsMkV3ZjdreHA0WlhlTmQxZlBuQQ?oc=5",
-"m": "Manila Standard",
-"f": "2026-12-28T09:40Z"
-},
-{
 "t": "Noam Chomsky, filósofo de 98 años: “El trabajo que debería ocupar la mayor parte de tu vida es el que harías sin cobrar”",
 "u": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxOdU9xNkVzYmZLcjgzWUNQZkdIQWtTUHBpMkRNZ3BZYmRGZFhyUkhuQ1M1b3FIVGxsVXZOV2xSMWZaRjhNVHNZaW0ybFZueWRCa04tdVZnMzBuVWY1VWVvNF8zVk9wdmZiQUxIYm43aVcxeVlMa2NyZGpCVXhDZkE3WnljM0gydWFGc3cxV3M4R05ZLWxzM3NvMlhwS3NTajhlaGdlbVF4QXp6dHRwRXNKNHh2dDNuaTYxbWJUOWt4bzBqZGFrc3llNGdrLU5BdTg4LV81SklBdnAxZDJDRTJvZlEwVnRRYU5QMzJpRktPZ0hJY3VKSFE?oc=5",
 "m": "Canal26",
@@ -4252,12 +4264,6 @@
 "u": "https://news.google.com/rss/articles/CBMic0FVX3lxTE5XNU9Zd2dMTjJuM1VoYzFxTXYtTFVBcGtfSVNzaDlRcHZnNElFQ2pFYlpPckNQUkpRcFdLamx0ZDRWbU1odGNEM3pfbnAydjJieHJhbm9aaHJHM0hxN0lRVHZPcG1jMlJ6M2dKM0Z5V1RiSVk?oc=5",
 "m": "IMDb",
 "f": "2026-12-09T04:07Z"
-},
-{
-"t": "Noam Chomsky turns 98, leaving a lasting intellectual legacy",
-"u": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQY0pfM3lHTU1mZzE1NkVvWWVrNENfWWZ2a0R0WGNvUXBxRk5mU08xckpISDhuNWQ3Y2JFdVBzaHdySG9LS0pCenc2SklIeE05V01wRUxLdzZES0lYVzBYTnpwV0RNTmpjX3hpck1WN1IxM2tjYkxSek9yeUM2SE1SVkR1dw?oc=5",
-"m": "Daily Times Of Bangladesh",
-"f": "2026-12-08T08:00Z"
 },
 {
 "t": "Noam Chomsky, el pensador que desafió al poder",
@@ -4360,9 +4366,27 @@
 "u": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNNmozV09IeUtJZkFjQ3l4UXlUNGk0NEVBNlV3d2NEb0l5V0hUVTM5X29KRmhTd3RYWHA4Qjh2OUhfX1JKWEptUWpvSmI5NGtwQUppU2JNS0NoM1hibElkZGhFV3gwYWprcEViUjM0bTlFN2lOcFNfQWdFdmJ4MFRJeGdJUldGUVBRZnBHMldJSTZzbl82aXozaUJSWEFpZ1RpLXlpRUFwVUstaFhHTHdBeTFR?oc=5",
 "m": "Britannica",
 "f": "2026-11-09T00:33Z"
+},
+{
+"t": "How did New York City’s Jewish intellectual community influence Noam Chomsky’s political ideas?",
+"u": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOb0RydUctY1d0OUhuV0huaG1YejJTZ3VGSkptejRYaE9jS0ZtMXVzR0I1OFFsdGRPVmFPNTJTVFg3TVloay1Md2MwWm1pN3Y1RFo1UkNDTE1pM2pydkFJMnJrbDQ2eVBfMjRwX1doSlg3dzdRXzVjaVZtSldkMVBXaU1Zc3I2RklVb0x1bzFwX1lQY2ZnTnFjbm9RRHJNNXBJYjZaeWlsREV4NXZOUVVjdHJ3bnU0MjdZTm9QREVfWTNJRnZzdjNKaA?oc=5",
+"m": "Britannica",
+"f": "2026-11-09T00:32Z"
+},
+{
+"t": "Ni Chomsky murió ni el cerebro es ChatGPT",
+"u": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQRmJxa00ySGpIakctakUtU3d5eFlCcEZIWHJNVndOMG5qZEM1R256alBVaXJhN0pIbTlDRVRjb3o5c183bzNaUzd3X1FnYjdhX29aNWs5SWtCUUtTOG1nWTgxZTRvSVlqRHF3b2dYam9FMlJ2VjlmWVh5Wlc0V0VDbHFZMjY0aW04WXNEbktvdEQ2ZmhXbG9oTVB3X3BQWm8?oc=5",
+"m": "Perfil",
+"f": "2026-11-05T08:00Z"
 }
 ],
 "yoko-ono": [
+{
+"t": "Un día como hoy en la historia: La censura histórica al álbum Two Virgins de John Lennon y Yoko Ono en Newark",
+"u": "https://ifmnoticias.com/gente-bacana/un-dia-como-hoy-en-la-historia-la-censura-historica-al-album-two-virgins-de-john-lennon-y-yoko-ono-en-newark/",
+"m": "ifmnoticias",
+"f": "2027-01-02T10:36Z"
+},
 {
 "t": "Imagine Peace Tower in Reykjavík: Yoko Ono’s enduring message shines over Viðey Island",
 "u": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNMjcwekZCSE4tdlJrSGpiamxJNlV2SEdiczg2d3Q4b3JLZjZuSGVhLUlfdXo3em9ETjd3aDVyaHFlVmxNczVoTl9NeElDSmFEdF9menpFV2lYZG5yOVlPYVdrOGduajd5aVF2TlBxMm1PR29tb05GeW11QXlrWEpzZmI1TWhIemE4bUFnLTJVbDNla2FJNUxyNWs5T1d0RmlSSDU4OG5tWQ?oc=5",
@@ -4506,12 +4530,6 @@
 "u": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNVTdkdU5GNUFhLW84a0FZZVVDeElrY3MtLU14WDZYUy05eWVGZ2pLQVhFRkpJbjZQTEFDWE1FVXduOXZGbVZVZzJPSHYtVHhWTFJNeEhJVTVKNW54emMzOEFEbGhyb2lSbVBWSEJudEhoUGpoRmRGVlo4MVllTUxlb1RfdWZmaFhfSlNlMzRDdDVNVEU4ZnZB0gGcAUFVX3lxTE0yZXoxUnRxVHpiU0pleFRMVjh3ZVEwVkpBNWhYcGs0bVpYdEg3b1B6TmJndkZ3NVBMWmZZMTAzQ1EtenExalVWWHRCb3kyQUtyVk5md3BSSGtMR0NjTTZCcGFVM0dyeEtNalpkYzcyNjJ0ZW9Wb0I0VFJMZnJuaWpMcWU4U2kzUVlYbTExcUV3cTByZHduYmd0b0NSWg?oc=5",
 "m": "ABC",
 "f": "2026-09-29T07:00Z"
-},
-{
-"t": "New biography of Yoko Ono gives readers a deeper understanding of a misunderstood artist",
-"u": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOMWtRLW8wT3RVaWVleHREaUZIekg0Mm1KUXloLTgtcTdvZWhtQXREQ2oyZWhkakJSNkNpcUtfZlFXOWp2aDdNejUwUHl0VzdacnFBdHI5U0xWQkN2d29hM1hudDRyQ2s1UFRyejBQUUo4YVlSZUxLekQxU1NHdzFTNFNCOHBPaFpzQUZVQ2VhMTdTcVpzSzNocGl1cWxQc083Y0Q5Ty04RkNoSThxRTZZaQ?oc=5",
-"m": "International Examiner",
-"f": "2026-09-25T07:00Z"
 }
 ],
 "zelenski": [
@@ -4538,12 +4556,6 @@
 "u": "https://www.abc.es/internacional/zelenski-subraya-resistencia-innovacion-ucrania-discurso-ano-20270101141544-nt.html",
 "m": "ABC",
 "f": "2027-01-01T05:15Z"
-},
-{
-"t": "Zelenski acepta la dimisión del popular exgeneral Zaluzhni como embajador en Reino Unido",
-"u": "https://www.msn.com/es-es/noticias/other/zelenski-acepta-la-dimisi%C3%B3n-del-popular-exgeneral-zaluzhni-como-embajador-en-reino-unido/ar-AA2kJwXl",
-"m": "La Razón on MSN",
-"f": "2027-01-01T04:30Z"
 },
 {
 "t": "Zelenski afirma que Rusia lanzó misiles norcoreanos contra Ucrania",
@@ -4662,6 +4674,12 @@
 {
 "t": "Trump dice que invitará a Zelenski al G20 si acaba la guerra",
 "u": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQZk1wZDVOSl9mbktQZTY4d203RGNMNkxCOHBHeXEyN3gyZlZEYkxJSFZqX1cxcmtfdkdTcmUtN2dYSXpkekYyZzBQT0RkejAzLUgyVEVleXVkVFo1WGkxYXU1LURHVURxa2h2MFhqeUhxaE0wZ3RJZkNXWUR0bUhyZk9RYXFjTmFDWlJsY1M1V19sVFRGTVdMLTVRcjdZRC1senpMSzFsM0I4cVN3NG9pTA?oc=5",
+"m": "Euronews.com",
+"f": "2026-12-08T08:00Z"
+},
+{
+"t": "Zelenski, en Finlandia: cumbre para construir refugios civiles",
+"u": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPTFlEc2VNTVFxRWVyekU3eElzeTJfc1FUNE5VVV9nYUswOWg0OGZXNDJVM0lOTGVNUGxxUWJXSjFzVV9Eb3NDZDVRdVNkMjlhVjBGWXZOZXpKdTk1NzRMQjJtd1U2Z2pqd3gySUVZX25tTDk4TnBISl9xUlZiS2pyRmN2NWRFU0I5T1BUbTQ4enF0ZWV2NWUzdHUxVnE?oc=5",
 "m": "Euronews.com",
 "f": "2026-12-08T08:00Z"
 }
@@ -4985,7 +5003,7 @@
 },
 {
 "t": "Cómo Michael Schumacher pasó de un fallido regreso a Ferrari a un sensacional retorno con Mercedes",
-"u": "https://www.msn.com/es-es/deportes/motor/c%C3%B3mo-michael-schumacher-pas%C3%B3-de-un-fallido-regreso-a-ferrari-a-un-sensacional-retorno-con-mercedes/ar-AA2kNfyQ",
+"u": "https://www.msn.com/es-ve/noticias/otras/c%C3%B3mo-michael-schumacher-pas%C3%B3-de-un-fallido-regreso-a-ferrari-a-un-sensacional-retorno-con-mercedes/ar-AA2kNfxW",
 "m": "Lente Desportiva on MSN",
 "f": "2027-01-01T23:30Z"
 },
@@ -5154,6 +5172,12 @@
 "f": "2026-12-31T17:05Z"
 },
 {
+"t": "Sharna Burgess Posts Rare Pics of Brian Austin Green, Megan Fox's Kids",
+"u": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPQjZfdjBENzJCWEhkQXFLcFpMTUpxQ2lFR25ZNnRPdElCQkViZUJSNnVyV3c2YzU2SXotZlNEU2pGTnkxeXJzVDhzMlZGSDBnbTY5WS1hVk9IbFEyYlFrUHR5M3pjMzhYQl9VLXVzbUxRX3BreVRBTDB2bE53SnhrRk9CVXU2XzBXQmZuX2tVWFFJYVJVUFpScTBHcWFsRFRZRllmSmpBM2tBbldDWUEyMFR3aw?oc=5",
+"m": "E! News",
+"f": "2026-12-30T23:04Z"
+},
+{
 "t": "Sharna Burgess Shares Rare Photos of Brian Austin Green, Megan Fox’s Kids During Christmas Celebrations",
 "u": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPcmZSTEtLWnJaQlZrMXRfZU9WOXlQdnpHRUpSRndyRzZGZWViTWVERldNUVJSTExkak1TZDFSZUdHTkdMbnRFVlZBY1RncVJGbkdUSV9BYVRndVJwVGJuWWl3ODNkWjZKQkRZVktldkg4SVAzUkpnZlhfQUNBLVNmalFhU2tZVDJfdDRHNk1LTDM3SDMxYnFBUFFXeE41NE1aM3lzaEpDMGRsRmJ0?oc=5",
 "m": "E! News",
@@ -5265,12 +5289,6 @@
 "t": "Megan Fox makes celibacy confession as she denies co-star dating rumours",
 "u": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxOblVCc1VQYmp2WnVqZEhzYnZabEdzaG82QlVuVUg2bzNzRGg0elREcHBSNVpzQjREZjNFdW95Y2lMaUZQbUdYVmtNSkJTUFdSOF9LTGJER1FDU2FqWjg0MVlrU1VZdVhUeUZfc2RvSlpWTjZSZzllUUwySFpQRVJqUzNIRUVXTVFrckJHMVFZazRxSDBZc3o3QkRkUXd1QTQtazhpTFhGRXQ1M2lnSHB4WmlxV0dFYjdGaW1MUXNKOGFEN0NfOURaVzdDcUNIZjJKOHRiV3FlRQ?oc=5",
 "m": "Nine.com.au",
-"f": "2026-12-15T08:00Z"
-},
-{
-"t": "Megan Fox reveals 2-year celibacy while addressing Michele Morrone dating rumours",
-"u": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNRDNzWERvOWRQN2VRcktBalp5M0tWVVZ5NE1iYzV0aEZSNG5HUm9uNVJyc2JVMEozR1pjV2VuRTZoOGZjV21JeFR3ZlB0ZVEwZkdsQ0VmNzBtVFdHUDVkbkttV3RxRklNYjZ3dW94c3NCMTFZNDVQelNZZC1STGZiOWh6MHRPRHhFanFCTkxxVHJidTlNNERtMjFiUUVLU1p6YnhQa1ZWaXJmVUZHYTgzYzlxM3VCM1BWdlHSAcIBQVVfeXFMTTFoVEd6X0h6bU5XRzgyZFJXU3M0QS1feFBhVWtsRmY3MzQwRHBGNU12QlE1aGpXcThPYUdzNFBJM2I1SmRnZVF1WmJVOERGSnpVdW5CTzczc1Jzb2pyc1U5dDdRUlFTZ0IwbjFNNkNFM2REYnVONWRmbXByVkFZdWktS3BtbHJTMHVHZ1NTcEZDaVh4eXlSbndySUhWYjF4T19sUUNGVDlobkdIMlJhZHl0YTRQbC03V29aS2R1VjBmV3c?oc=5",
-"m": "The Express Tribune",
 "f": "2026-12-15T08:00Z"
 }
 ],
@@ -6104,6 +6122,12 @@
 "f": "2026-12-28T12:39Z"
 },
 {
+"t": "Did Andrew Mountbatten-Windsor privately join royals at Sandringham?",
+"u": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNQ2NnSnFONXhxZVV1X0wyem5CUmZGU1BhRi02N1BBSWlnc3BFRGpNbkstemxfV1RqRkF1X3BuUjVvdVpTMUJYcVBOUkpmNTQ3N3NXal95Z1Zzd2dpZURZcWdlaUFvMGs2eEt1RldnODFzZ21lYmV3a0QwZVNUQXNaaUVxMThJOUU3T093bmhrV1dVc2JkZkNNdjJqTmM1Z3RsZkZNa094MjJfcVR2dEHSAaoBQVVfeXFMT3RzTzIwa21GZ2t3NUJUb3BEMzRTNzhRSWpCaEw0aFdlX29VRzZUQlpsWDJZTDJCcUR1MEtWYnpORnBKRml4NzVCbkFTeXVpLU4taVBJcVVhTHV0R1pOQjlfUDh1LTNFa19VcXItM1pHYXdiV2xxZnIyNzZmVVEtb3NiQTdUQ2h2bGszQW1TZTZDZExRTzkya1hQUkpfdnNiTXB1TjhXdjBYN2c?oc=5",
+"m": "The News International",
+"f": "2026-12-26T17:30Z"
+},
+{
 "t": "Del príncipe Andrés al Pelicot británico: un nuevo #MeToo en el Reino Unido ajusta cuentas con los 'intocables'",
 "u": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxQVkM3UVZyYVQ5ajJ4WTFsNnc5S1VTRUFlX24wNWkyZUxsNWdmVVBXMGFlT1h3TVlFSjFRcDY1QXcxV1dCR0Q5YzdKQ1NEU0VNVjJ4Z1I3OU9qN0V6RTg4YjRQU2FkaWpiYldvbG1neG1xUzFXbU5iMmN2WHRSclBxaS1IYkpCZGxrV2RNQUk2ZkdybHFvb0hZbEFfNGZVQV9WclBnTmZMUjhJbHMzYXRQLVl3bFNmODdjZXlsYk03bU90ZXJEZHZNeExOalRoVXZqR3FzWE4tbjhGbEln0gHiAUFVX3lxTFAxYUFQOHAxVnliV3B3c2lMTEphWUhkN0pKenJCTVQwOWlsLU9xZjVpaEc1czNXYk1ZMWVQQmFiOWk2UjdjY1NVR2N4Y1Jra243U3YyZDlzSlpXcWItRmtnR00yRUxNRzNreXpQS1ZZdDZXMkZST0owWGFvSC1kOHQ2ODI5SHpVR1BHMFhYWlRzbEhGeWRpeWVtY3Q4M2lYR1o2MUY5Rm1ydWxtOUJXV2o0OF9wYXdmTmptZ1VWT2tmTEJ2Wmo4Nm95cGVSalRqelpQWnRJSzZ5MG5lZGZyaTZqMGc?oc=5",
 "m": "Información",
@@ -6209,12 +6233,6 @@
 "t": "Lo que esconde la muralla de paja que el ex príncipe Andrés ha levantado en su casa: la visita secreta de sus hijas, Beatriz y Eugenia de York",
 "u": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQU2U0SDVDVWhWa2VVVUJJd0tld1dSSUpuVUNXV1JncXB6NDdHS3V1V3NWZXhMMkk0OWJaa2cwVWRfNGpRU0xxaUFfSGNhd1FUNmZKdnZMOHduMlNEV0hBS2t2WFBURGNmM1VrLTRWT09MVXQ3MmlZN2lzWmhxeVR3Xy1RUEJiUFQ2b0FtYUgzMTVaekdhOG5SOFg1T1RnSlN2ZjdzMnl0dzdjXy0wOFBlbFpWeEhwTG96M3V3cW1SRQ?oc=5",
 "m": "HOLA",
-"f": "2026-12-14T08:00Z"
-},
-{
-"t": "Salen a la luz grabaciones inéditas de Virginia Giuffre sobre el ex príncipe Andrés: \"Si yo fuera él y estuviera en su lugar ahora mismo, estaría temblando\"",
-"u": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOXy1ndk9WdXpUVHVMVjVaXzBFY0ZEdXZWaEhoV3Y1b25NSnV6b1lRelBMdlA2QU14OUx6TEo5dXJDSHViMEp6Zy1RRnM2alVzRzYtVkJNWl9EU1ZIZElIQzgzNm5CMWt6OGl1Y2hqdFNJa3FVZnhib1N5N1NBVTdJdmdtONIBgwFBVV95cUxNS2pZTlNpLTJqMzRKcnRIMWZzMzJKbmpvd29QUGxSc1VleC1Ia1owRmtid3dZTFVNVElKUjk1YWR0bjE0Vk82ZExMRHgxZDk4V1VLMjhucjlmYUNxSG1LUGVJMmNuWm43WWFjMVdITTBOeDdHY25IUUZ1QkJyTi1ueVV5bw?oc=5",
-"m": "El Mundo",
 "f": "2026-12-14T08:00Z"
 }
 ],
@@ -6566,18 +6584,6 @@
 "f": "2026-12-28T13:07Z"
 },
 {
-"t": "El presidente Emiliano García-Page asegura que en Castilla-La Mancha “queremos estar a salvo del mercadeo universitario”",
-"u": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxOa2ZNTW03SmhVSFhFUVJ6OFV3MXBuOGFOSlJob3dCS0xZSThJSlZrRGxGdksxd1FGOVJZQ0lNbmQyLXhlVnRWZ196TXozTkd6a0xEejQ4NmpUVXRGSlVxMHVlWERCTk1BR0QyNFgxSzJCS05idko1UlU0NXBQQjhNazFXdTFxY1ZTclhUN1g5US05eUtSOU9hLXlRYjg3ZFRFa0ptRGZ6YjNyS1I5Rzg0S1RzZW9XclYxSmFDN205Z2dKR2cyeFpYZDhCTXprblV2Si1oX2JhYlpkRjBPQzEwa3YxZXI?oc=5",
-"m": "Gobierno de Castilla-La Mancha",
-"f": "2026-12-22T13:12Z"
-},
-{
-"t": "Emiliano García-Page visita 'El Hormiguero' para presentar su primer libro",
-"u": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPalQ2MVFzTXBhdlgwVm5oR0E3UnRTRWlDUUdNVmV1V0Y2TlAwUmFFYUNCU0VtLXFuaTlXSzc0Q1psdHg4dXBTSUphdk1YQUlyZzRCckEzZnNjaE5pSjl3R0MyWnhOSkV3dlVxdDJHWjhiRUJybGU2QlIxMmViV1Zsc3htUTBsQQ?oc=5",
-"m": "SincroGuia TV",
-"f": "2026-12-22T10:30Z"
-},
-{
 "t": "La inesperada dedicatoria de García-Page a Pedro Sánchez en El Hormiguero y la pregunta de Pablo Motos que dio en la diana",
 "u": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPbG42Tnc0RTlNMENraXo1aXdVUXlOc1d4N2ZOU3MwOVhHVzdCejc5cWkxSEc2UmlWZEtwODlIVjNRN2pXTE9ibTMwajl5QWREMU1OYkdhVWNZOGMtNVk5WTlpeURrb0paYm5UamJMZ1lvR25tRXp0RUhERWVpZ1JycXYwV1A1N0Q1dEYw0gGLAUFVX3lxTE9hVkc4MjNuS3BRV3p1UFBwS1hFVDI2dVBjNnJVMWRSZVVyQ0h2N3FVQWJVN2dMMW9pZHJiZHlmUkVHWnVyYzZQVlB0N3A5VUF0Ti0yUC1zcFRoZkZnRllUSGdRTWxOY05Gd2NKM2J4N0FXZEdQb3RNVU9MZW9ua1lzTHJodW52RGdncDA?oc=5",
 "m": "El Mundo",
@@ -6600,6 +6606,12 @@
 "u": "https://theobjective.com/gente/2026-12-22/tradicional-menu-garcia-page-nochebuena-no-gustan-mariscos-concha/",
 "m": "THE OBJECTIVE",
 "f": "2026-12-21T23:35Z"
+},
+{
+"t": "García-Page en ‘El Hormiguero’ sobre la derrota de Sánchez: «Va a haber menos guerras en las cenas de Navidad este año»",
+"u": "https://okdiario.com/cool/television/garcia-page-hormiguero-sobre-derrota-sanchez-va-haber-menos-guerras-cenas-navidad-este-ano-21447941",
+"m": "Okdiario",
+"f": "2026-12-21T14:57Z"
 },
 {
 "t": "Emiliano García-Page, sobre sus discrepancias con Pedro Sánchez: \"A nivel personal, es muy duro\"",
@@ -6672,9 +6684,21 @@
 "u": "https://news.google.com/rss/articles/CBMilgJBVV95cUxPS3o2OTU1M3dhZXpSVllwY09CbUM3LUZpUUhoeHJUS2hOYTBkMGh5OHR4dXBmdm9vM1VHU0hBemxwcDY0NHV2VVpOTFRKd2ttQVpvZEg3YzRGUjFyUkU1Mm5JMjc0VDcwVy14TzA4NGJVMkdZMHd1VTJPYnZGNU9TallyN29GdTF3dDFxNGgxOHVpWVpYeVlsc09VVHdpNmRLNG1WMlpsWEV2ZFZSV1hfc3BvWllhYW9IajZhX0F1NktMc3dWd2FQcDJ1UDd2RVZzeUZyQ2ZxT0xFTVVMTDVjX3hRaVNaQzV4Q2lEb3R2aFFBT0ZlaGdOeUJPUzdHaF9NbFVyWDZPd24wcmlxT3h1S0E1SmhkQQ?oc=5",
 "m": "Lecturas",
 "f": "2026-12-21T08:00Z"
+},
+{
+"t": "Emiliano García-Page desvela en 'El Hormiguero' su afición por los cruceros: \"Es pisar el barco y empezar a dormir bien\"",
+"u": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxPcmdKTDN5NXM4dG1nQXBDbHZPMENOM3pldG13YzY5MzdtYVFyWm9VZ1FFODBrSFMwWWV1T0RnTFB5VmpTbG0wWFRya3RVSGNPTkRvd0FVd1NYTzQ4dzJLS0lxcG15TldHOURKN0NIdlNJc1BqMExkMHBJUUNZYjlfQ295NEI2MlZNYlc1RlBRQTRDaWNHZV8zdlVFaFNFOUZPMGt5YUo0ckxITlNpQm9yS0R0bk5qVktEbUZrMkFkUEg1XzVaM3dkTHJsZmJSbzZORzJqalFZM2h2SmlJeEgtYzNGWG10cTNm?oc=5",
+"m": "20 Minutos",
+"f": "2026-12-21T08:00Z"
 }
 ],
 "pedro-sanchez": [
+{
+"t": "Y Pedro Sánchez sigue, un mes después, de Presidente en funciones",
+"u": "https://www.laopiniondemurcia.es/opinion/2026/12/31/pedro-sanchez-sigue-mes-despues-137962720.html",
+"m": "La Opinión de Murcia",
+"f": "2026-12-31T08:17Z"
+},
 {
 "t": "Pedro Sánchez rinde homenaje al expresidente de la Segunda República, Manuel Azaña, en un acto de recuerdo en Montauban (Francia)",
 "u": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQVXItNUJLSHpFTDZMTG5wbUlla1QwdHFiVnFuN2U3LXd6RnM2V2RvS1NOUm5LcnF2bDhEcmFmYklfaUJabGlJM3hXcmh4aFQtSFFsT184ako5b3NZc3U1NUZrVlJEcDFZRFhlU0dwaDRZbDJVVmd6dmVKemdhVzVoTEo4eGg4UG1DbnRlaEZGbU4xZzdwS2ZzbkR0MHNqbUh0?oc=5",
@@ -6704,6 +6728,12 @@
 "u": "https://gaceta.es/espana/pedro-sanchez-viaja-a-francia-para-visitar-la-tumba-del-ex-presidente-de-la-ii-republica-manuel-azana-antes-de-abandonar-la-moncloa-20261230-1230/",
 "m": "La Gaceta",
 "f": "2026-12-30T03:30Z"
+},
+{
+"t": "Pedro Sánchez, el presidente del «mejor Gobierno de España para Galicia»",
+"u": "https://www.msn.com/es-es/noticias/otras/pedro-s%C3%A1nchez-el-presidente-del-mejor-gobierno-de-espa%C3%B1a-para-galicia/ar-AA2kxMZr",
+"m": "Faro de Vigo on MSN",
+"f": "2026-12-29T03:57Z"
 },
 {
 "t": "Estabilidad: Pedro Sánchez se convierte en el tercer presidente con más tiempo en el cargo",
@@ -6736,16 +6766,16 @@
 "f": "2026-12-11T08:00Z"
 },
 {
+"t": "\"Pedro Sánchez puede estar preparando un truco final como presidente en funciones que sea tramitar a la carta un indulto al que fuera Fiscal General del Estado, en contra del ...",
+"u": "https://www.cope.es/programas/herrera-en-cope/audios/pedro-sanchez-preparando-truco-final-presidente-funciones-sea-tramitar-carta-indulto-fuera-fiscal-general-informe-supremo-20261207_3489218.html",
+"m": "COPE",
+"f": "2026-12-06T22:08Z"
+},
+{
 "t": "Pedro Sánchez, un presidente silente",
 "u": "https://news.google.com/rss/articles/CBMiekFVX3lxTE0xdlB2dGlaSWJHTm5UcnlGOTRvS0hTbWk3ZUZmMmJwd1RVX052OXdiWUNJZHRyblNZa0FYOXlzY0FGUEVLSDhNdXYxSE1iVzZRSVUtTTlyaHJwZmdIdVlDakN1MVo0T2dmZUFNTThCR2FYc01rMlNrYjRn0gF6QVVfeXFMTXBBeFVnclU1MXIzOVdYSWhDekxGNmkyNlV5cFJWMmMxeWpUblFvc05BTDNSbVZOQkJaQmNiRTF0QVVGN3laY08yeDVVN0tSRkJTZWZnUmMxcFQ2YVJqVjlvMEx3RXdzZHY4ZXptZlk3NHB1ejMtWFFwYnc?oc=5",
 "m": "El Mundo",
 "f": "2026-12-06T08:00Z"
-},
-{
-"t": "El PSOE busca su futuro sin Pedro Sánchez: los tres escenarios que decidirán quién toma el relevo",
-"u": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxQbVZKeERhakdjTmF4a2hhTE81emV5Ym5wVFB3Y09ISXJ2ZTd5NWNWRVp0aFZiay1uODc4MXJ2azROOWN0eUFoYkRKMHRJUDZiRDIwM2JqdXhnTWFYdHNJYmV3Y3dpTjJrZVVvNlhDejdVVXBEODVRdENkZFFoeVRsTm5CQ2lLQWx2OHhkMzc2aGVINHYwTEp1NUFobDdSS1RoTHJJNFhjcE55S3NraVpoX2dSYUFnMGZUdmFTVl9OOU1xQV83Z044NFJiMDZ1cEVkcFVkeW1NNNIB3AFBVV95cUxQdVAzaHQ3dF83dEl1Q0pET0VSaHNLWU0zUS1BeGdpSmc3NDJ0UmUyZFpVQ0pBMnQtRlRpNENIOS1PVjN2R0xGTUUteENiWWl0ZkV5b25QcEpnZnJvRkl5TUtfSmNxakxBSHpNcTdieFJkNnFSUDZzTXFQd3hhNHFFSTRtQmpDT2p3Wm9OX3l5Y1ZmaUFkR2t6U2pPTF9BX2ZnclA2cnRGZURXdXF0aGh0QTgzU2ZzaHBvOGlZaVVHOThNRDhsUkZLVnQxMlpHZF9oYmtzVWNyb3Z6UVZq?oc=5",
-"m": "MUNDIARIO",
-"f": "2026-12-04T08:00Z"
 },
 {
 "t": "Vicente Vallés: «Pedro Sánchez será presidente del Gobierno en funciones tras su dimisión. Lo será hasta después de Reyes, cuando Feijóo pueda ser investido si llega a un acuerdo con Vox»",
@@ -6790,16 +6820,10 @@
 "f": "2026-12-01T08:00Z"
 },
 {
-"t": "El BOE publica los ceses de Pedro Sánchez, como presidente del Gobierno, y de los ministros",
-"u": "https://rtvc.es/el-boe-publica-ceses-pedro-sanchez-y-ministros-1-diciembre-2026/",
-"m": "Radio Televisión Canaria",
-"f": "2026-12-01T00:52Z"
-},
-{
-"t": "El BOE lo confirma: la indemnización que puede cobrar Pedro Sánchez tras dejar de ser presidente del Gobierno",
-"u": "https://www.msn.com/es-es/noticias/otras/el-boe-lo-confirma-la-indemnizaci%C3%B3n-que-puede-cobrar-pedro-s%C3%A1nchez-tras-dejar-de-ser-presidente-del-gobierno/ar-AA2izgX5",
-"m": "El Español on MSN",
-"f": "2026-11-30T12:18Z"
+"t": "Pedro Sánchez firma su propio cese en el BOE: por qué la Constitución le obliga a seguir en La Moncloa tras dimitir",
+"u": "https://news.google.com/rss/articles/CBMingFBVV95cUxPcVhXaHF0dU8zeFZ2OV9rOUxIaGIzTW1GZ3VsNUdFZkg5dkVXRld4Yzc2STdwalJfSUNhTEhFNmFxcU5pRTdRamVDaVlEM0FDZTNXb3A3d2xoUWRiRkZQdkxWX1FKelVsd2xOenB4STBhN2JJUUVpb18zVktVamViQ19Tb2VBWl9xaE9EUnBjUDZxTTJTVmd3eWw4Vkt3QQ?oc=5",
+"m": "El Confidencial",
+"f": "2026-12-01T08:00Z"
 },
 {
 "t": "La trayectoria de Pedro Sánchez en el PSOE: de portavoz a presidente, en imágenes",
@@ -6817,12 +6841,6 @@
 "t": "Pedro Sánchez renuncia al liderazgo del PSOE y a su acta de diputado tras perder las elecciones generales en España",
 "u": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9NYjBuc3k5NTJJeGhzV1pUTTlVVHRaeUllWW9rVjNoMWs5VTlLYTFFRG5lODVIWkVTZkFRY0trTV9tMkZ5MmRXd3k4eHlkSFpwYmd2ckpXc29hdlpn0gFiQVVfeXFMUFVlRm5xNTJrM2c1ejUzcDVOb2dLY1dIbjFnOHFjUHZoX2ZrbC1RRXB3UWdneWtxbEdjYmJRN01MdGJ6c1ItN3dTejFrZXoxdE5UZ2FVWHFYZnNOWnBSWVhybFE?oc=5",
 "m": "BBC",
-"f": "2026-11-30T08:00Z"
-},
-{
-"t": "A qué se dedicaba Pedro Sánchez antes de que fuera presidente del Gobierno",
-"u": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNdUd0UmlicWVVMlhRVHBzOC15aG5LM2VLeFdLVmhhcldFdjVjVFY0UjNfYUR0R2NuMkl4NDJnVUJuczZqb3F2amRWWVhsUUE2SlJkcWVHbnNzdkE1UlIyNnNVSWZJNjFVQnFGMDIzSTZYaE0wNjF5QnRtU0dhMHpWT3hPbGJ6eFR6djZMTm1MWGVVU2VDN1NfZk5GSE50ai1mb0RINVRvc0wyZTVa0gGyAUFVX3lxTFBzQ1NTNDlXVi1uSERYZDlvemNkSVZpR2RTWWFZcHc4cDRobFFGbWg3ZUhkVHRBN2swbEM2Rmx3WTZEVWllRWhDVHZQZ25FQ0JDNFVaWWRwcEp4MG1ZVFNoZlFEcGFPQ01KdTdxNGhXOUdFS1d6NGliVjBFZU9oTEJFZFlEbmFGdHFpcUhLTTdlUGdIc2d0Vk9NVlVPd29EMDJEd0REekpUVzJER3ktVG1SMWc?oc=5",
-"m": "20 Minutos",
 "f": "2026-11-30T08:00Z"
 }
 ],
@@ -7162,6 +7180,12 @@
 "f": "2026-02-03T08:00Z"
 },
 {
+"t": "Trapattoni: \"Simeone me encanta, el tiqui-taca me duerme\"",
+"u": "https://as.com/futbol/2016/05/01/champions/1462135748_183110.html",
+"m": "AS Mexico",
+"f": "2016-05-02T05:23Z"
+},
+{
 "t": "Trapattoni: «Me duermo con tanto toque de balón»",
 "u": "https://www.sportyou.es/noticias/trapattoni-simeone-621402",
 "m": "SPORTYOU MOTOR",
@@ -7172,6 +7196,30 @@
 "u": "https://www.futbolsapiens.com/actualidad/giovanni-trapattoni-deja-el-banquillo-de-irlanda/",
 "m": "futbolsapiens",
 "f": "2013-09-11T07:07Z"
+},
+{
+"t": "Trapattoni mira al futuro con Irlanda",
+"u": "https://es.uefa.com/uefaeuro/history/news/0254-0d7ea20d921b-1791e3774ae0-1000--trapattoni-mira-al-futuro-con-irlanda/",
+"m": "UEFA.com",
+"f": "2012-06-15T10:41Z"
+},
+{
+"t": "Trapattoni, el genio que sueña con retirarse entrenando al Vaticano",
+"u": "https://www.elconfidencial.com/deportes/futbol/eurocopa/2012-06-14/trapattoni-el-genio-que-suena-con-retirarse-entrenando-al-vaticano_379664/",
+"m": "El Confidencial",
+"f": "2012-06-14T15:34Z"
+},
+{
+"t": "España-Irlanda: El don de lenguas del abuelo Trapattoni",
+"u": "https://www.abc.es/deportes/futbol/abci-trapattoni-idiomas-irlanda-201206140000_noticia.html",
+"m": "ABC",
+"f": "2012-06-14T04:14Z"
+},
+{
+"t": "Trapattoni, el renegado icono del 'catenaccio'",
+"u": "https://www.rtve.es/deportes/20120613/trapattoni-irlanda-eurocopa-2012/535028.shtml",
+"m": "RTVE",
+"f": "2012-06-13T01:05Z"
 },
 {
 "t": "Trapattoni: \"El primer partido es clave\"",
@@ -7196,6 +7244,12 @@
 "u": "https://www.sport.es/es/noticias/futbol-internacional/trapattoni-rey-catenaccio-encaja-siete-5812764",
 "m": "Sport",
 "f": "2008-03-24T17:00Z"
+},
+{
+"t": "Trapattoni aguanta en el búnker",
+"u": "https://elpais.com/diario/2002/10/21/deportes/1035151220_850215.html",
+"m": "EL PAÍS",
+"f": "2002-10-21T09:16Z"
 }
 ],
 "luis-del-olmo": [
@@ -7245,7 +7299,7 @@
 "t": "Galería de fotos | Entrega de los I Premios Luis del Olmo a la Excelencia Gastronómica",
 "u": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPdGtuQTVUQnl5clBxOE1qOUJlbXVacWg2clltT1RCWUVxbFhyX0ppSWZNc1dUd2ZRRElEaEtVQ25sdk9jbkdvWkEtcUJEZVhXM3E3TkNmOEJ2dlMxQlFRa0lZc2U4bC13a2JTSXVQbUp2SzNpMjZkYy13NG1LYk8wSTZDM0hsdUlt0gGOAUFVX3lxTFBMZC16NHhFUEk1Z2hGUGZpV0JYRHFKZVIwaThQSldfaGcwWDVldktEMTlvZG9TbHhTSXU3bmF0WklWYkt3UFgwRzMxOWIxU3FDT3NBVmw4LWdLWGNzVEVIUk9rSmRnd2tzMHpQR3ViNndDNFFuTERpT3JHeWRCdk45QmlySnR1UmE0Y25YNFE?oc=5",
 "m": "Heraldo de León",
-"f": "2026-12-04T10:43Z"
+"f": "2026-12-04T08:00Z"
 },
 {
 "t": "Paradores recibe el Premio Luis del Olmo a la excelencia agroalimentaria",
@@ -7460,12 +7514,6 @@
 "f": "2026-10-27T07:00Z"
 },
 {
-"t": "María Galiana protagoniza la Lección Primera de la Facultad de Humanidades",
-"u": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxPdXhwdTVCS19ZbWVUdUJGRHhkNnFNd0RLdW5JbFQyRmVHQllJa1BNWWtCbUhTMXptaHB4Qk1ubjFtTmxneW5zWEwxdzI1d2hvZzEyaXdISE9sU3ZtRE04N1JIUU9CZWpYRkdCWGVBODA3cy1tdXloZWtnTGpKSVlQbThaRFNxRWkyQV8tWWl5XzBIWjZoV1daYUIyaXMzNEpJekdWR3A0VnZRNFhDMWdEZHdNYWlPQXd0RHI1ZWxVRldoUUs1TWNsMjU4NkNnZGJvVUFxV1hTUjNPOGVrQ010Mk1ZQktZblVu?oc=5",
-"m": "Universidad Pablo de Olavide",
-"f": "2026-10-15T07:00Z"
-},
-{
 "t": "María Galiana impartirá la Lección Primera de la Facultad de Humanidades de la Universidad Pablo de Olavide",
 "u": "https://news.google.com/rss/articles/CBMihwJBVV95cUxNOUJZbjlGMEZRUG5wWURCVkZyQkRCREx1UTl1Tk1CZnFfZWpBdzZQbVBpS3JYUGxra05NaGYtaHNXMUFFenBkVnJsTDNUaE5XeTgyM2VzNEZsTVBYb0RIaVFjeXU4THlhQU5YRzFwTFdJdnJIbk1mRnBBNWt2UHc2S3p2dm5FeVFKQ1V1MV9nYzVhQXdUMURoQmF5clpVRFZ3QjNHNXVUOFBmVTZoTWNJZXZJQTZMZHhRcV9GVjYtdmxfTXhxS05vaEpMVENXenl4WEpwSzM0Mzd5UVNrVFdFV3R5RmpibXh3MnhXNElHQlN5NHIwRHU4MFVZOThnSU9qV1BRSW1NOA?oc=5",
 "m": "Universidad Pablo de Olavide",
@@ -7500,14 +7548,44 @@
 "u": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPUWxObmlxblV6TWI5aU9nN2VOenhYamJVbEdkT1JJS2l5aFBGZWM3cnliNmc2d1VSNnRhUlowenRncTlycV9lbGRXbjY0dEtNUkhVUFRCWm14dDhDZFp4ay1VTFVLUmNNTVVhQ2d3ZzZwTkJiMnI3cjZfZmxJTjBCYlhOeTR1cEdHU1h0Qm1DQ3JqSkh1ajNCR25ta3YwMW9FUGN5eEVR?oc=5",
 "m": "Universidad de Sevilla",
 "f": "2026-10-01T07:00Z"
+},
+{
+"t": "María Galiana recibe a los 91 años el Premio Alumni honorífico de la Universidad de Sevilla: \"Me siento en mi casa, en mi familia\"",
+"u": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNRlpDd0VudDNuVm1GdmpRbXNHWmJXVzlKVHFKMVp2VDR5dTh3eGU2dU9sWC1fcTlaNEhQYXk4MTVSekMyOWVOUkNGXzFwWlhiZWFhNDlibGQ0TjhIaHBLMjhSQkkwYnZWak5RbFFmUmJJaVAwMnB0QVFzb2J1dlEtRk1lc0l0Q0FjYjZsQWpvS0RuYXVvNHExTEFUOGh1RGFDWjE2aDJSWmUzZlh0QjVRd2FsSEZDajZWY2xtVkVwd9IBxAFBVV95cUxQRm9lWmVqdzN1NWlXR3dmYzF6R2ZicEhtcTZUUk9JU3g2cmZzejFYUC1YMUdUSDJ3SDBPTVp1b0RXRmRBa216b2FvUFEtWlI0Q1h1YWU1SjNNeHlvNEV3VGpaYTRWczBDUWdyMVhwd24tVkRuLUJvQjZWVHltX3ZTR1Y4Q3lBNXI0UXlMMEhGWXpLSjVoU1dSZXJQTjNFRFFpay1vV2N0TUM0M1MyOW5BUV9UaGhQcjV5bGxTOUY5R2dRT3RT?oc=5",
+"m": "Diario de Sevilla",
+"f": "2026-10-01T07:00Z"
 }
 ],
 "julio-iglesias": [
+{
+"t": "El programa de RTVE que ha atacado a Feijóo, Julio Iglesias, Ayuso, Vox y a periodistas mediante sus rótulos",
+"u": "https://www.msn.com/es-es/entretenimiento/tv/el-programa-de-rtve-que-ha-atacado-a-feij%C3%B3o-julio-iglesias-ayuso-vox-y-a-periodistas-mediante-sus-r%C3%B3tulos/ar-AA2kNtDT",
+"m": "El Debate on MSN",
+"f": "2027-01-02T02:48Z"
+},
 {
 "t": "Las exclusivas de OKDIARIO que marcaron 2026: los whatsapps de Julio Iglesias, las joyas de Zapatero, la me...",
 "u": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxQR2RNMmg1NHp4c3lfYWp3MzAzNVVmM1NUZ1EyelMyaS12UVhtd2FoMzh0cXBkWXNTend0TWx1dGxwTDZGSG5VYlZud1V5cHhseWdzREUzaGJjdFlKd1MtOTN2WHFjRnZEaEZZQnhiVU01bGVybzdtUHpiN0pDazBSQTM2WkdoMU9DcjdyV0Z0X3VwU2hLYVM5QkZ1U3V2YVlPNkRTakhPdVQwR19KVU1tM1V2RHBFbndvZkNvVGllUEFyd1ZuN0ZvWm5IcE5odkF3RmFjd2loaGE3YUpCVll5LTRkdlRQUdIB6wFBVV95cUxNeC0xME81U3lkeVJaelZ2LVlZNmhxYnBtcE5rNkpjYVNWVVNoQll4bmpVMDVqOHIxZHNBQUszMHVINkphM1dGVjYtbjh3WXB0dTN6TlVlckxKVWZOSVRoTXBwX2FJRXVoVmQ2VVhfdDF6NUtHaVhmY0xCSGZ4dGdqZ0NMT2dJajVIYnhscy1EWTA2eF90dmdHS1JmajVuc2JJUGR6VWRTWm9tTWlra3h3SGxfdkUtYW1CUENhZVdLdnZSZm9DTllEQ2VlcTdzenQ2cG1sbkE4YmUzNWZ6OVM4T2Jrb3F3VkRVZTNn?oc=5",
 "m": "OkDiario",
 "f": "2027-01-01T15:33Z"
+},
+{
+"t": "Carrusel de ataques a OKDIARIO, Julio Iglesias, Feijóo y Vox en el último 'Cachitos' de la TVE de Sánchez",
+"u": "https://www.msn.com/es-es/entretenimiento/general/carrusel-de-ataques-a-okdiario-julio-iglesias-feij%C3%B3o-y-vox-en-el-%C3%BAltimo-cachitos-de-la-tve-de-s%C3%A1nchez/ar-AA2kJrgP",
+"m": "Okdiario on MSN",
+"f": "2027-01-01T03:19Z"
+},
+{
+"t": "La trampa con la que raptaron al padre de Julio Iglesias, las razones detrás del secuestro y el exitoso rescate que nadie planeó",
+"u": "https://www.infobae.com/historias/2026/12/29/la-trampa-con-la-que-raptaron-al-padre-de-julio-iglesias-las-razones-detras-del-secuestro-y-el-exitoso-rescate-que-nadie-planeo/",
+"m": "Infobae",
+"f": "2026-12-28T22:57Z"
+},
+{
+"t": "🎙 PODCAST | Qué pasó con Julio Iglesias: de las denuncias a la Audiencia Nacional [R]",
+"u": "https://www.msn.com/es-es/entretenimiento/general/podcast-qu%C3%A9-pas%C3%B3-con-julio-iglesias-de-las-denuncias-a-la-audiencia-nacional-r/ar-AA2kvTAj",
+"m": "eldiario.es on MSN",
+"f": "2026-12-28T21:30Z"
 },
 {
 "t": "El día que Tamara Falcó le libró a Julio Iglesias Jr. de una novia tóxica: \"Voló a Italia para salvarme la vida\"",
@@ -7522,6 +7600,12 @@
 "f": "2026-12-24T08:00Z"
 },
 {
+"t": "Julio Iglesias, 83 años, reaparece en Punta Cana: el vídeo junto a un expresidente que rompe años de silencio",
+"u": "https://www.elconfidencialdigital.com/famosos/julio-iglesias-83-anos-reaparece-punta-cana-video-junto-expresidente-que-rompe-anos-silencio/202612211806271512481.html",
+"m": "Confidencial Digital",
+"f": "2026-12-21T10:06Z"
+},
+{
 "t": "Julio Iglesias reaparece tras seis años sin imágenes: al volante de un carrito de golf en Punta Cana y junto a un viejo amigo",
 "u": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOV2NSR2ZBTk1NY3kwZ1BtQ0tsQXUzUzdreXpSZDRrX1hhN21HRUc3U0ZPSTRhSXJGaXQ3Vzh6ZTBFVEVCWGJZQi00aFlvZV9xdm5RSm1fMTdUTzZBZWpIMFg1UTBRcjlSVWZpa25JenFKUGpkYVJSeWFpTjJMVnJGVdIBgAFBVV95cUxNS3FaZTdHYnBaVXplUDRWTFBSQjhsdFpWNXlFM19hR01rY3M0dTh5Si1RekVCLW11R3l3MVpkTWtsdi1kTEswOElBbkE5bmFGSTNxa202QjY5bDMyV0EzQzE1cEJfUWYwQmNCVnZlM0VjTXk5UmlqMWNObXlmR3Mteg?oc=5",
 "m": "El Mundo",
@@ -7532,6 +7616,12 @@
 "u": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQZVpKdDBldnFBbzR2Z2hWQldzcWs0TEk4Nm5ISkNwTVdKRmtvWWhJNXFOakJidDJIcG5YSXc4c3EyZEVWcDloUHJqci0yTVhteE4wSmJaN0tDbmttSXhzUF9JXzJpRVZvc0dDa3lFYnRSb25kUkVOWXdoZEVvUzl4Ukd3M2Q4d09MaU1WWE9IYnhYR2VEYTh0RnphSnlmSmgxcHpjOWxSSnJCbUppNUtDamZWQTJQRnJaX2QzRjQtZlE4N05sUjVBYmUtTQ?oc=5",
 "m": "Lecturas",
 "f": "2026-12-21T08:00Z"
+},
+{
+"t": "Manuel Viso, médico: \"A Julio Iglesias se le ve estupendamente. Es cierto que no se le ve de pie, pero su aspecto es muy bueno y guía el carrito de Golf a la perfección\"",
+"u": "https://www.mundodeportivo.com/actualidad/20261221/1004265643/manuel-viso-medico-julio-iglesias-le-ve-estupendamente-no-le-ve-pie-aspecto-bueno-guia-carrito-golf-perfeccion-dct.html",
+"m": "Mundo Deportivo",
+"f": "2026-12-21T07:35Z"
 },
 {
 "t": "Julio Iglesias reaparece a sus 83 años en Punta Cana al volante de un carrito de golf",
@@ -7552,6 +7642,30 @@
 "f": "2026-12-20T08:00Z"
 },
 {
+"t": "Julio Iglesias reaparece en Punta Cana y sorprende con su encuentro con el expresidente dominicano, Hipólito Mejía",
+"u": "https://www.europapress.es/chance/gente/noticia-julio-iglesias-reaparece-punta-cana-sorprende-encuentro-expresidente-dominicano-hipolito-mejia-20261220131106.html",
+"m": "Europa Press",
+"f": "2026-12-20T05:11Z"
+},
+{
+"t": "Julio Iglesias reaparece en Punta Cana junto a su amigo Hipólito Mejía: sus primeras imágenes en seis años y una caja de mangos",
+"u": "https://www.vanitatis.elconfidencial.com/famosos/2026-12-20/julio-iglesias-reaparece-punta-cana-hipolito-mejia_4488670/",
+"m": "Vanitatis",
+"f": "2026-12-20T04:49Z"
+},
+{
+"t": "Julio Iglesias reaparece conduciendo un carrito de golf junto al expresidente dominicano Hipólito Mejía",
+"u": "https://www.libertaddigital.com/chic/corazon/2026-12-20/julio-iglesias-reaparece-conduciendo-un-carrito-de-golf-junto-al-expresidente-dominicano-hipolito-mejia-7507838/",
+"m": "Libertad Digital",
+"f": "2026-12-20T04:21Z"
+},
+{
+"t": "Julio Iglesias reaparece en Punta Cana: su inesperado encuentro con el expresidente Hipólito Mejía en un carrito de golf",
+"u": "https://www.elespanol.com/corazon/famosos/20261220/julio-iglesias-reaparece-punta-cana-inesperado-encuentro-expresidente-hipolito-mejia-carrito-golf/1003744501322_0.html",
+"m": "El Español",
+"f": "2026-12-20T01:33Z"
+},
+{
 "t": "Blanca Romero recuerda su Navidad en casa de Julio Iglesias: Óscar de la Renta, Kissinger y huevos fritos traídos en avión privado",
 "u": "https://news.google.com/rss/articles/CBMikwJBVV95cUxQbzRGck9kTFdjb2o5TDNzOXNtaWtiUnQ0MDdsb2J6dUU3dC1uMzBmandZdXd2azVmVEdWQnRIdGFRNjhuUUdLUzI4VVlXb1BRYUthaEJ2T2pKUmhma002VkJtV010XzVTYl9fMUZxeTV2N0xGVmo4QzYzWkU4ZlB6WG95WExFNGM1N1VfenFUQV9zU2Jsa2R4N29wRW92VlRNaHVZTm16S21RSkl2THdOSWpOS2ctUGNBOThFbGVvNUhfUmJFQURmMFhkUTBBbzFBTG1JcXNjZXNRWHc1RkhLLXpBQ1dpTmlkNGNOVXBFVHlTNFN3bG12aHItQ194MmItYmNndTAwU3pkeTBDNEFSMGgzVdIBkwJBVV95cUxQZTVYbmQ2eml4Z1FiMnVIZDVMc1Z4RFp2NGFXT1RXY0laWjNVY2hOVi00dmhoaVUxWmpoNGtqTFI0YS1kdW5iODNVNF9LOV9QQ1FzZlRQc2NRWjNOaDktMkYwZHpfTE5HdFlGVnNCTUplbkRVYk1rZUhZcjh6TWJ5OFR1djFBQW41TkcyUDhldEl5X1FRWGNFUXJrYXlnLTRYTTZDcHZoalVEdWt4TDYwLWM2WUVUR2ViaUQ3V01ET1J4VjlkNlNiekVUOUhLbmcwYm5aWm42T2IycXJSNDhyS3ZUWWszYXJIbUJFdDNzX05IZ3RwbXZnVUUxcHhfcW85REpLY2EzZGxDSnVOYnVaS0lkaw?oc=5",
 "m": "Antena 3",
@@ -7562,6 +7676,12 @@
 "u": "https://news.google.com/rss/articles/CBMihAJBVV95cUxQNFhNMXBpdUlLQjJpbzI4WnFpZlZqMXRPY19JTXd6bGtXRFNmYmlyWm9UVGFZR3JpQlRjRFRWeHNyQktIUDVOSm5DelFZcTNxVmloUWZlSHFqN2dkR3pyZEpTelZjUGNfbWF2c2daLXlEM2pJQ3ZqUzdkQzFJOGFiWlgxektTMl8zVUdRZ0lTTURLaC1CWkF1aWVweXJQejQxQXBXRHRucnFybkpaYmFGbHBoOVhJTXAtN0VNQndCRVZtNFZ1TmNERm9DVEJBOUV5d0lYZENIM1k2eUVfWTA4YTFGQ3FybHctT0h1YkZucUFURC1XX2RxU3lfcXJCbHJjeVVQYtIBjwJBVV95cUxOS3BGTzFnblpIZ1VkdTN6NTJOX2lmNnJ0U0s3cmJCZnhpb004N3llU18zZVZEOWxRMldRVGtSMlVfMFFleTBmTWcycHpnSHM5YWRTODBVMXo0cGRZbUNPdTRULXM1cERlUlNBWkRHUF9hSXE2ZF9BMGpfV25SdnhNVjRvdk9kdmxybXluRWxyS0RNVG8xQ2RiX01YRHFJUHBKRjNEa0JDUkk1RHNGaHh3eWE0UFFyVzdsVjNELUdsNW93LVRyb3BRYkU4b1hHcjN4dENHYW5naDVvbmx6YmRlYjZDMkMtYm16bzlMYzBnZ3hYcmNHdmNoN0pCZ09fMHJtUGRuQi1jeWRaNUlpNkdZ?oc=5",
 "m": "Libertad Digital",
 "f": "2026-12-16T08:00Z"
+},
+{
+"t": "Julio Iglesias (83 años): «Soy rico. Nunca he dejado de pagar impuestos, pero pago donde canto. Tengo mi residencia en República Dominicana y tributo el 31%»",
+"u": "https://theobjective.com/gente/2026-12-16/julio-iglesias-83-anos-soy-rico-nunca-he-dejado-de-pagar-impuestos-pero-pago-donde-canto-tengo-mi-residencia-en-republica-dominicana-y-tributo-el-31/",
+"m": "THE OBJECTIVE",
+"f": "2026-12-15T21:25Z"
 },
 {
 "t": "Los hijos de Julio Iglesias se reunirán con el cantante esta Navidad en Bahamas: \"Iremos todos; así él no se desplaza\"",
@@ -7586,72 +7706,6 @@
 "u": "https://news.google.com/rss/articles/CBMiogFBVV95cUxON2NodHRDMnUwV29Cb0lxWkNTZHBVcDBxRzhSR0tYdUhnWndHUTFxN2xzdkdGNEhwQVdDOHItRDhaZ3c3N0d6OE9aREl4WmtiZlFNM3NFUlVnVC1DUUg0YlBRSFVwTmtmWWxDNmxsSWVVQkNLeGRqeTgzdkdxV1NPVkwxMHdRalU3U1l0b1RqZ3hqZUE3U2hET1ZNQ2lwRHRGQ1E?oc=5",
 "m": "Canal Sur",
 "f": "2026-12-12T08:00Z"
-},
-{
-"t": "Julio Iglesias Jr.: \"En una actuación privada me han pedido repetir la misma canción hasta cinco veces\"",
-"u": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNVXNkeTduX2RNdl9ONkhHd0lGcXFXM3Z6anpfRnRQS3AydVFXTWMxclU5MUtfQ0VRY293N3dWNVBjXzdDelZrRHZGVXNVWHdlMHlSbFFOU2JwWlA5aDgzTUdRTkRqMnJseGdpUHNaaHhRN2xxVS1zbFZscmw5MmtOcnBWTEEtVTNpdVk5cDVWeGtvQk8weVhuOHVIQWMwZGlPNEJMRVdB?oc=5",
-"m": "Canal Sur",
-"f": "2026-12-12T08:00Z"
-},
-{
-"t": "Parte médico: Julio Iglesias",
-"u": "https://news.google.com/rss/articles/CBMifEFVX3lxTE1nQTQzMTBaZUhEY3FwNDZZNmxPNW9JU1JPY0xSd0ZPQWZXRl84UkhSSzlDNmRrS3l6a2ltUFNtMnpPNDBSTlFob29LRVhYSFdtNmJfLUFRbzc0LU9OTkNucGs2d3dOcTNHMUpveC1BZWNzcnVSbDJTRUcxWlg?oc=5",
-"m": "UCAM Deportes",
-"f": "2026-12-09T08:00Z"
-},
-{
-"t": "Los grandes éxitos de Julio Iglesias en un concierto tributo",
-"u": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOZFFWdGRYNHlCMG0wbmltSEQ3eVlabUNmZ3hpVjRwQ043a0lBNGZoWHdzWlYycnBrV2hySTB2RF9hbkR4UjE3SmJaZDk5ZGV1WXRIS1BudlZuNzBhSGU3SzEzMjR4T0M5NHdLRkQxbDVmUmRyNDBUZ2NUelVFYXp6MVdoN0hqUmlOV2ZaMFJVUnU0Z21hM3lLWG9kYw?oc=5",
-"m": "Ayuntamiento de Puertollano",
-"f": "2026-12-06T08:00Z"
-},
-{
-"t": "Julio Iglesias sigue sin conocer su casa de Ourense: pide nuevos presupuestos para reformarla mientras él continúa lejos de España",
-"u": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxOSTBlRVBtUHZiQ2hsVHpIUlg1MmZVSDBxSGcyUnZzREdrUmdNYzJ4cjJQTGFXeFNhbmU1azROcjg5dU53QlJ5bTRiTHBmVWdfVDhnZDBWY3Y2eDRsdWtTNFZKZTRldzRXU1RtWENFTmxfdnFDR0dMdHM3R09rMlVMMUJucE55aEY0eDBzbzVpajJnNFRwTXRnRkR2dUJuN1lENUxhWnRDUjNGTFRUTVd4NHBBdUlBTnJlUG90Y1FsOThKdWVRMGMyeGt4UGZEWFVVcE1EMEJUdm03QXk4ZnBXekNlSUFMbV9Wd1UxZ1R5OHlBd1R1dHcxUDJkdUg?oc=5",
-"m": "Lecturas",
-"f": "2026-12-05T08:00Z"
-},
-{
-"t": "(CANCELADO) \"Diego Ramos revive las canciones de Julio Iglesias\"",
-"u": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNOHNGRm9hZFN3THVWR1VaU1RkQU5jdi1fb2dsaF9Qc08zbDhIODlfSFNMdV9Yc2xMdElYTEQxcnNCaW1QRmFDVG9yeVNySW1tLTNkMnBiMWZQNzdTTnJicE1KVHNRQnZaU2NFbjIzUHNSS01hamNhR2c0a2F2VVBhaXhPUG04T05tbUZtUFdfOHJoemRqY2lGNXZPQnlEZy1pQ056d202MmVOY3hDaEVhSl9oSHpDYjY4N1BUTnVjMjd6dDNqeEE?oc=5",
-"m": "Kulturklik",
-"f": "2026-12-05T08:00Z"
-},
-{
-"t": "Miguel González dará voz a los grandes éxitos de Julio Iglesias en un concierto tributo",
-"u": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQcTJlZ2FfWnN4WVJYVXB1bkRMSi00aE94WUhiZ0hUNUJmVnRJUDQ1TTk3d01razhEU2s0VXNuQUV5cjlKM1htNkNyQ3hoR28tcTFpRnpuN0QtcERySFBPLTVxU21tTkhIdWczaUxGYW9DOFZtU1BnZ3FXZGZsc2NjM1FFRVlWWktZb3Rla3g0OG1mRHhETGVrVVN0NUw5SE1mdS1Kai1Ud2RIdTlDRWFTSEo0TlhTZw?oc=5",
-"m": "Ayuntamiento de Puertollano",
-"f": "2026-12-04T08:00Z"
-},
-{
-"t": "\"Diego Ramos revive las canciones de Julio Iglesias\"",
-"u": "https://news.google.com/rss/articles/CBMixgFBVV95cUxOVmFOWEdKMHBLdDJUbGJVbXdOMFk0QjR3TDJ3b1pCTnQ2OTAwSFJiTENhMkRWWUVyaHRNVjRrMUdKOXV0ejJsbWY0al9GN2xObHQ3Y1pjbmxRYmRQYVJyU25wTDZib2lJNURJb3k2OHJDVmdQLS01aGxOVFh3YndLQzBoMnJPRUVPMnRkcjk0b1lTTHZiZ0FTV2R5QjUzZjRYSmJDUjU2Nkg5RFFNV1ltdXRrek5iUEdzSlRLRnBVaFNkNkV1WEE?oc=5",
-"m": "Kulturklik",
-"f": "2026-12-04T08:00Z"
-},
-{
-"t": "Julio Iglesias, 83 años: «No como mucho y bebo vino todas las noches. Me encanta el vino tinto, me hace bien y llevo 50 años comprándolo»",
-"u": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPa29ER1pKZmc3T1Bfb0V5SEI2SHlpWlRZSG9qUDJ1NXh2UHBFcjhTVXVuTk9JMzl3dENrRmZXazdHUlVLcHFZTmFWWWg4VHdENUlNTmNFRVh5UC1rTUh6NVByQUhWeS0yT3Y3WVdscTBUVFRFYno0bXdxQnpHZUtrTWFqX2ZfajYzNTdCZUpZcnMxTGVfZVpV0gGcAUFVX3lxTFBVbTBvYlVMM0Q3enZQTlc0WDE1bThHUHRaTGVybF9IWGRIcUNCTFlMVlJGVUNQTW9RX0VwUTdKV0h1THdYakN0MTFMVWs3NzBscDNvTmo1ZFRXMEs4T1RpaWFHT1ljdDlZSGRjTmJXRmY2QlRLb1dza2ItTlUwSVM5alNrd0x4VUZ3Y0pUNER3Y1cyOTFLTlN3T2U2Qg?oc=5",
-"m": "ABC",
-"f": "2026-12-03T08:00Z"
-},
-{
-"t": "La llamada telefónica de Isabel Preysler a Julio Iglesias en el momento más delicado de su vida: \"Fue breve, pero amigable\"",
-"u": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxPZTdBYUhya0l5cDNSeEo0X1BlSmNDb2ZfTEFXMmpkMVZzUFpldHJWYmFTMFRQeVZ6M1pudllfMEtHQVBnVlhDUVd5Ukg1dE5zQjJtTHY5ZUJqNTRINzJDZmlqbGpsQWZ6RkZlbW5SblVPekU0azQ0clIzYnRkUVlwWktZQ21VanZheGZuZE1zY2pCYVhMejdoQjRja3A5UzRKUXY2aUhIS2ZKMVlNb2JBZmFlNDFNYUtqQ0RubjcySWZQd1NxQUlTM2hiblJTeHVBbnNzM3hLRVB5MGhYc1VIb2JR?oc=5",
-"m": "20 Minutos",
-"f": "2026-12-01T08:00Z"
-},
-{
-"t": "Isabel Preysler respalda a Julio Iglesias, tras admitirse su querella: \"Yo apoyo siempre a Julio. Y a mis hijos, por supuesto\"",
-"u": "https://news.google.com/rss/articles/CBMikAJBVV95cUxOWjZGUDVmbkJMbnNWTzJrMVhJcVRyc1pwdDZXQU8zbVhMVVFza2NNbWVrRjdnUWRrSmlkaXczLTBCNHRGRzAybXBPbnpLTXJ3QWNweW95dm1iSlI1NHp6QUV6dEhncFpQYWxkVjJlalVyQ0ZDM1pUVDR1UXdSWmI3TFNrWEYwdndaWWUzNGFZRHpSZjVsejBBVG9kV0RvMnNsbmdyTnp5ZWJZLW9abVRHT1Jha1lTcTlVbi1ONjBuZmJEV3ctY2dITUlFV182WTBVenVER2JwYVZDeHpqYmF3aDZxMFhNc3RBRWVNdDJhRG91d2Qza1VoQm14dWdHMjNEUmtVSHNva09zZkJHbi1SUdIBlgJBVV95cUxPWFpqcFI3U2xtMFJLUXpRWllJWTdxczhBLVFSSXN4d0xNZXp3THJMQnhqRzlEUW5GeVRBbEdmSUZVX19qdUVtNmNiSWZNTVJjSFRsUlhBNDJoa1hMclh1S2JKTGtSUTlNTHFVRFJpVjNqSDhrVmF2cjMxU3FETWljVkdhR2xSZXNHZ3prdU9DVmlyWnpXSDNSZFAwXzB1M1MxNkRqYUR4aWZwMXdGYWNvd3Vpems4NWJQMzVRQnpheENYTlpKYmVBTl93czFiTmYxSFNUT29KWXN4NGlsWDlOS1JsUTR2YzJ2Z042R21YMTZ4dnpVVmpTckFKcV9YM2tOV0xFckRNU3lHd1IyLXhYU3paVmVDQQ?oc=5",
-"m": "Heraldo de Aragón",
-"f": "2026-11-30T08:00Z"
-},
-{
-"t": "Isabel Preysler da la cara por Julio Iglesias tras la apertura de una investigación judicial contra el artista por presuntos delitos contra la libertad sexual: \"Yo le apoyo siempre\"",
-"u": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxNcUs1NnZTaXJ3ckN0bl9qNXh2QzFNdFJYYldZbUJ2Y3BLVFlPYjdyWTJZcG5MZjI3dlJLd1Jlbms4R1l4Z1V4Q3ZTczdhZGNJTnNaNUpyVDVGQkh0a1NWTU9meGgweTFoYmNINEE0Mzc1T2xNQzFVTlpCMjU3cG56c2RVVTctSzdWRkpScmp2WGUwZmZVUEY4MTBwMHozZWdtSVBnVDhYRVZDcjB2SExUazhtMU0tV0hGYXV0WUpNTFAxU3hRN3JQMzVxa09IOWpjZS1neDBhV1JFSmd0cUc5YzRFVkwxME5rSmRiOFdJUGdnM21FeXBB0gHiAUFVX3lxTFBCVmRiemVIT2lMM295UHoxSHh3TlBUTy03cWVPZ1ZUMXBiWXlwVjdYeUVyOFRQVTlPQWVEWnlsajhKZEI0X0FMRVUwcUdUYU02akRkc0RaRU5ieE1KNkVIMDNmbnB2TFdIdGdSWU9vZHBIRU5WUlBVWGk3NzRPZVNxY2c4dHoxTnlnY2FZWjMweUJfS1NCaGF6WDlWbm5mTVM4azBjVXJEZTR0Q3pTbm1QUkN2SjViVnVmZzh5Z1Y0MnExenNNWmYyOUw1VHBCSU9lVG9oTXozZGIzTHdDbGR5YkE?oc=5",
-"m": "El Economista",
-"f": "2026-11-30T08:00Z"
 }
 ],
 "norman-foster": [
@@ -7660,6 +7714,12 @@
 "u": "https://news.google.com/rss/articles/CBMihAJBVV95cUxPT2dYa1J3Q3R3WHV0bEdEMEJWaFhNSVpEOFZCLUZkUC16MnYxcXpVRHh5TUxwdFRYbnNEcTI0WFdJbkZsbUVlcmludHIxTHI0ZUx0VEMwbGxTbzM2bkZ1ZENQR2FYbjY0ZFNHSy1CRy1TTTRNVWs0ZDFnWDBHUjBMczBpanNWWmlWLWFhUU5hYjhlVUluMnZLVXc3THNRaS1Ob0tWeFdCYkNCUUtWcVlGN0QtVVFMemFxd0wyb0tEUm9sd19oX2JRZFNtTFJZR28zbS0tLWl3dmdnNmRTY05kSWlFd1FuNVlaN0M0R2VUVFdXRF9ncUhIUUVhYV9NUERPTnU5WQ?oc=5",
 "m": "Arquitectura y Diseño",
 "f": "2026-12-31T20:30Z"
+},
+{
+"t": "Norman Foster defiende otra forma de entender la vivienda asequible",
+"u": "https://www.msn.com/es-es/dinero/general/norman-foster-defiende-otra-forma-de-entender-la-vivienda-asequible/ar-AA2kH7AX",
+"m": "Arquitectura y Diseño on MSN",
+"f": "2026-12-31T12:30Z"
 },
 {
 "t": "La última gran obra de Norman Foster en Bilbao es un museo que desafía a la gravedad con un puente de acero de 55 metros y una fachada histórica: \"Este proyecto trata de tender puentes entre el pasado, el presente y el futuro\"",
@@ -7770,6 +7830,18 @@
 "f": "2026-10-29T07:00Z"
 },
 {
+"t": "De Norman Foster a los jóvenes talentos del diseño español: todo lo que ocurrió en los Premios Interiores 2026 celebrados en el Ritz de Madrid",
+"u": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxORmJqWTd3NXFpVUxGckdGU0twUG1mRXhFMHVza1RHUnFKRGRYZ21WRDF4WjRoLUl5aU82NHBaNGZnY1pLdGwtLWQwUHlPb0pybkxWcGxXUUZaMFVFbEotUmtCMjhtTkQyZ1dBYUFhMFdrMnFEZGxYUkYxTW83d0o2M1RSd1N3NzUxbWY1blRFb1VMQzRET1AwVjR2elF1cUhkdjdYbFdFSzBydF9aYVJwcE9hek1nc0drUXl5N0tSLXFDOGtVSjV3RUI1MlBNZmVDXzRiam95dXByeGhRSXlzNnJPMzEyY0tYOGY3VkJaMU9ZOTdoekE?oc=5",
+"m": "Revista Interiores",
+"f": "2026-10-29T07:00Z"
+},
+{
+"t": "Norman Foster: «Madrid es una ciudad muy humana; la idea de ubicar nuestra fundación en Chamberí fue un compromiso global»",
+"u": "https://theobjective.com/gente/2026-10-26/norman-foster-madrid-ciudad-humana-fundacion-chamberi-compromiso-global/",
+"m": "The Objective",
+"f": "2026-10-26T01:00Z"
+},
+{
 "t": "Norman Foster (91 años), sobre el problema de la vivienda: \"Los arquitectos no somos especialmente buenos creando comunidades, se nos ha formado para crear edificios individuales\"",
 "u": "https://news.google.com/rss/articles/CBMiuAJBVV95cUxQVzlIdnA1UERDX0h6LVlMRnY4SlRxNFlXbE1BSlJJbkM0eGRiZU5LNzRJa3Y2UW15SHdLNzdCVi1PZjFZajZBbDhSZ2hhV3pQT2ZVVmtpQ3pRLTNQN3MxN3VGR3BLNjRSNmxHOC02MlV6b0RvdThsRVg2aHRvQU1CMklhOGRyYVQyWkozaURUUnA0MDFJR0psZnYzTFJnRnVQLTBSOXRGLXpoZ3NQS2c1bzlHNmctZTFiMUJWc1dkVFZTNktWZXNmODJ4VUhxV0Z1aEhhSy1QQXgwTS03ZTdhQXp5UGN3b2RxeGgxMWpBOWpNUHhySW9SRERpWjN1aURuV2wwVWF0ZDVQeXhqWTBDekhQa0ZzNGREWXlOTUhzT1hYZVQ0TzFrUXR1Q2c5SmUxWk1qYlJjbGI?oc=5",
 "m": "Arquitectura y Diseño",
@@ -7786,24 +7858,6 @@
 "u": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNcTR0ZmRqVjhrRmUtNFN3ekQ0cGxIbjh6YXdyNG9JNDloS3BfOXk5UGVlcE1Ga0xIRVpJcnVBUFJqSU5SUXVJOGdldElCMmM3M0phbjd1dDR3bGlKUzNCdzlfTVZfTVZIVGkxYVo5T09WNFpQYllXVXhNVWlrQzRheV9JQVhlbDFKMmRoQVJ1ekRnVjdqbzVjb0hnSl9YdW1RRm1jaXhMekphWDY1SnBSUTFR?oc=5",
 "m": "HOLA",
 "f": "2026-10-11T07:00Z"
-},
-{
-"t": "Norman Foster transforma unos grandes almacenes antiguos en viviendas de lujo y así son por dentro las casas: pisos de diseño en un edificio protegido",
-"u": "https://news.google.com/rss/articles/CBMijwFBVV95cUxPYW51cWVZaTZyRGhsNVJtd2tFLV83cUxSTTdFWWFwSi1wX2RkQmVPZDNCSzUtUHhGbjJhOWFqT3lCcklUVmY5MU5jcHRCdzZ3Y0xtS0poQWVSX0FGcUhNenR2MHZBaHFFaVZGbjNucmhnZm1IWm5SVkRBcmU2YnZqVXZ3SUdFbjg0TExpUXBqbw?oc=5",
-"m": "ELLE Decor",
-"f": "2026-10-10T07:00Z"
-},
-{
-"t": "Norman Foster transforma el Museo de Bellas Artes de Bilbao: así es su nueva imagen tras más de un siglo de historia",
-"u": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxNTzI3N0dhZ0QxM0N1RG4zbGZsbFN2cFFEcXZiMUI2WEV2MllJQkx5c29VTnc0eGMzdTdkUm1iNkFWZElLUFZCeV9tMndlX0g0MFJYUE0tV1FSZmN3Yy02VEJvRmIxSmdBMVBxTHZQb1Vhbi1XODdBRUt0UmJ0SklrV29KU1JTV201b2szQ2hlUHpWLU4xdnhXVk5tZ2ZudjJ5QjFoZTM1NE1zdm5QcE1xUk41SHEwRzVSRk1SYTk1NDZnVUFkclNyYXBJN3l2UEY4MktzWDlER2dRcFFTSnAycUptcW4wbnpnRnJNOG1ub0Q?oc=5",
-"m": "Arquitectura y Diseño",
-"f": "2026-10-09T07:00Z"
-},
-{
-"t": "Norman Foster, el enlace perfecto",
-"u": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNTV9iSXdWbVlhUUZtb1lWTTBpR0k1UTZWWEJ3QmRBczBBdnpDTFBFRDExZng1Ym95Z3dCV2ZMWTc0dWQ5MmdQc2pGSjRyTk1fNWVnVEZydTQ0RW5DOVE3a0dVTTZRVXVMdWtLQ1ZveGMtVDRPaWh4eGNRaEZpeHdNVnIyQ05zWXROTTRWMlBMTzl1QdIBlwFBVV95cUxQX3pBaklVTDFLZzFpRmhZYU93MnRQLVBrNkJ1VlQ4emFOWkFsdHdzN1BpNExSelM5cEFkQkFNVGtCRGVYR2dXRXlQdG45czBvY1NPcVY3Q0NnU0E0SmE5NS1HY0Nxbl9oWDZ2UTRyMGxaT1R6TXZBUjVMbUxhMG1pZ0E1Z0NlQmRNZ0ZKWk01Q2pTNU5LX2hF?oc=5",
-"m": "ABC",
-"f": "2026-10-09T07:00Z"
 }
 ],
 "elton-john": [
@@ -8232,12 +8286,6 @@
 "f": "2026-12-18T08:00Z"
 },
 {
-"t": "Nacho Vidal ingresa en prisión por la agresión sexual a una exnovia en su mansión de Enguera",
-"u": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPVU4waDkxd0E2S2JDXzdlSDFGZzREcWtfbHlzUzVPM092RFJfaVlhM1RFQmozQkRqdzl3Yml4SEwtZEhjUzBFUFRKUkJaWDBRQXRKZW0wR2FOeWduNHJHencwQWpmUUJvenIwSk11czc5M040YmlJWF9nQTBabTRrc3ZaZzRxQWdtNC05ZzRiVHhlMDFZYVlmTGlBd3JORW11c2FMY1MyNzZ6N25xMkgxedIBtgFBVV95cUxPR2ZDYkZMYzAzelRWZkZSMEJkeERrN3g2c0FfYkVGTC1hYm0xN3ZxcFFfN2VtZGRraWFQcnAyRHkwbzZGaG4xTW9zS1BHaUtjLVVNWkJwZzBDamdoVU5rYUVrVF91R05tQkQwZEJyOHRBczFvd1BLalBPNlYwOEcwTEFQaEFxZU5ramFLQTFIRlZMczMyWVRUSDB1aEdkZ1ZWdDFSUmozOVVEMGZ2YXFJRWdTU3Zrdw?oc=5",
-"m": "Las Provincias",
-"f": "2026-12-18T08:00Z"
-},
-{
 "t": "Prisión provisional sin fianza para el actor porno Nacho Vidal por presunta agresión sexual",
 "u": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQdDdHNzVORk1aTl9FOVlod3E4Nm1lWG5uYVd3dXlYOEJfY1hzTTBuaEFrci1LcUstUnlHeXQ4al9zVkZSUHVEVlEyQ1lSMm1maFdTVS1FSDJYaXpPYjFobTlRa2VUdnpsN3FZUUp3ZE9CUWVOZnVGVkhUWEQ3cDA3TE9XTW1US0dzMG1ydNIBjAFBVV95cUxNVXZsOUNjNkh4dldLc1pBM19XaEYzc1NWeFRUN2QxS1paemw4VmlpYmtTZU1KZXE5WmxxVS03aVRjODZyOTE0cU5MMDJmVFBnM2VTQnc1dUhnejhxSDZTSTduMjRzSVZpdGsyMW1vS0daeXBMczlhMGFLVmdtUUtkS0RHSFRrdHlsM0k5cw?oc=5",
 "m": "El Mundo",
@@ -8247,6 +8295,12 @@
 "t": "Prisión provisional para Nacho Vidal por presunta agresión sexual",
 "u": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOQjVEdjA0bFJ3NHMySUY2aUhxWWRmUHZROUlCNnlqMjFRdHlRUlJqekxha2V6UmwwYjh4WGRxRDZkTXBpWF84dm00Rk1PakQwdDVXWDV5akcwdVFOZE1OdklkNVBwZ1lLRWo1ZGZWdktTMjFnbkVqcXpFUzk4eXQtTERIMS1zVHIwSEZsaWxlOUNzYS1NR0dubUFpeXNWUmF0YV9Oc1hfcTV6d2xzSzZVVQ?oc=5",
 "m": "20 Minutos",
+"f": "2026-12-18T08:00Z"
+},
+{
+"t": "Nacho Vidal ingresa en prisión por la agresión sexual a una exnovia en su mansión de Enguera",
+"u": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPVU4waDkxd0E2S2JDXzdlSDFGZzREcWtfbHlzUzVPM092RFJfaVlhM1RFQmozQkRqdzl3Yml4SEwtZEhjUzBFUFRKUkJaWDBRQXRKZW0wR2FOeWduNHJHencwQWpmUUJvenIwSk11czc5M040YmlJWF9nQTBabTRrc3ZaZzRxQWdtNC05ZzRiVHhlMDFZYVlmTGlBd3JORW11c2FMY1MyNzZ6N25xMkgxedIBtgFBVV95cUxPR2ZDYkZMYzAzelRWZkZSMEJkeERrN3g2c0FfYkVGTC1hYm0xN3ZxcFFfN2VtZGRraWFQcnAyRHkwbzZGaG4xTW9zS1BHaUtjLVVNWkJwZzBDamdoVU5rYUVrVF91R05tQkQwZEJyOHRBczFvd1BLalBPNlYwOEcwTEFQaEFxZU5ramFLQTFIRlZMczMyWVRUSDB1aEdkZ1ZWdDFSUmozOVVEMGZ2YXFJRWdTU3Zrdw?oc=5",
+"m": "Las Provincias",
 "f": "2026-12-18T08:00Z"
 },
 {
