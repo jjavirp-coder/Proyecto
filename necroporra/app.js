@@ -41,7 +41,7 @@ const vivos = () => elegidos().filter(p => !p.fallecido);
 const ini = n => n.split(" ").map(t => t[0]).filter((_, i, l) => i === 0 || i === l.length - 1).join("");
 // Con "foto" en personas.json sale la foto; si no, las iniciales
 const cara = (p, clase = "") => p.foto ? `<img class="medalla foto ${clase}" src="${esc(p.foto)}" alt="" width="96" height="96">`
-  : `<span class="medalla ${clase} ${p.sexo === "H" ? "h" : "m"}" aria-hidden="true">${esc(ini(p.nombre))}</span>`;
+  : `<span class="medalla ${clase}" aria-hidden="true">${esc(ini(p.nombre))}</span>`;
 function vela(p) {
   const alto = p.fallecido ? 5 : 5 + 41 * (1 - prob(p)), y = 74 - alto;
   return `<svg class="vela" viewBox="0 0 34 76" aria-hidden="true"><defs><linearGradient id="c-${p.id}" x1="0" x2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#d9b98c"/></linearGradient></defs>
@@ -91,16 +91,14 @@ function pintaResumen() {
   $("#carrera").innerHTML = r.slice(3).map(x => `<li>${barra(`data-jugador="${esc(x.j)}"`, x.j, pctE(x.y), x.y / r[0].y, x.j === jugador)}</li>`).join("");
 }
 
-// Probabilidad exacta de que fallezcan 0, 1, 2... famosos de la selección
-function pintaCuantos() {
-  let d = [1];
-  for (const p of vivos()) { const y = prob(p), n = Array(d.length + 1).fill(0); d.forEach((v, i) => { n[i] += v * (1 - y); n[i + 1] += v * y; }); d = n; }
-  const max = Math.max(...d), top = d.indexOf(max);
-  let a = 0, b = d.length - 1;
-  while (a < top && d[a] < .005) a++;
-  while (b > top && d[b] < .005) b--;
-  $("#cuantos-frase").innerHTML = `Lo más probable ${jugador ? `en la lista de ${esc(jugador)}` : "entre todas las listas"}: <b>${top === 0 ? "ninguno" : top === 1 ? "1 famoso" : top + " famosos"}</b> en 12 meses.`;
-  $("#cuantos").innerHTML = d.slice(a, b + 1).map((v, i) => `<li class="${i + a === top ? "top" : ""}"><b>${num(v * 100, 0)}<small> %</small></b><i style="height:${(v / max * 130).toFixed(0)}px"></i><span>${i + a}</span></li>`).join("");
+// El famoso con más probabilidad, quién lo lleva y los cuatro siguientes
+function pintaFavorito() {
+  const [f, ...resto] = vivos().sort((a, b) => prob(b) - prob(a)).slice(0, 5);
+  if (!f) { $("#favorito").innerHTML = ""; return; }
+  const quienes = p => quien(p).map(j => `<em>${esc(j)}</em>`).join("");
+  $("#favorito").innerHTML = `<button type="button" class="gordo" data-id="${esc(f.id)}">${cara(f)}<span class="txt"><strong>${esc(f.nombre)}</strong><small>${edad(f)} años</small><b>${pct(prob(f))}</b></span></button>
+    <p class="lleva">${quien(f).length === 1 ? "Lo lleva" : "Lo llevan"} ${quienes(f)}</p>
+    <ol start="2">${resto.map(p => `<li><button type="button" data-id="${esc(p.id)}">${cara(p, "mini")}<span class="txt"><strong>${esc(p.nombre)}</strong><span class="lleva">${quienes(p)}</span></span><b>${pct(prob(p))}</b></button></li>`).join("")}</ol>`;
 }
 
 // De qué famosos salen los puntos esperados (puntos x probabilidad) de cada jugador
@@ -149,15 +147,13 @@ function pintaGrafica() {
   for (let y = 0; y <= y1 + 1e-9; y += paso) s += `<line class="rejilla" x1="${iz}" x2="${W - de}" y1="${Y(y)}" y2="${Y(y)}"/><text x="${iz - 8}" y="${Y(y) + 4}" text-anchor="end">${Math.round(y * 100)} %</text>`;
   for (let a = Math.ceil(x0 / 10) * 10; a <= x1; a += 10) s += `<text x="${X(a)}" y="${H - ab + 19}" text-anchor="middle">${a}</text>`;
   s += `<text x="${(iz + W - de) / 2}" y="${H - 3}" text-anchor="middle">Edad (años)</text>`;
-  for (const [sx, c] of [["H", "h"], ["M", "m"]]) {
-    const pts = [];
-    for (let a = x0; a <= x1; a += .5) {
-      const y = riesgo(sx, a, plazo);
-      if (y > y1) break;
-      pts.push(`${X(a).toFixed(1)},${Y(y).toFixed(1)}`);
-    }
-    s += `<polyline class="curva ${c}" points="${pts.join(" ")}"/>`;
+  const pts = [];
+  for (let a = x0; a <= x1; a += .5) {
+    const y = (riesgo("H", a, plazo) + riesgo("M", a, plazo)) / 2;
+    if (y > y1) break;
+    pts.push(`${X(a).toFixed(1)},${Y(y).toFixed(1)}`);
   }
+  s += `<polyline class="curva" points="${pts.join(" ")}"/>`;
   // Cada disco se coloca en el hueco libre más cercano a su punto real
   const conNombre = new Set([...v].sort((a, b) => b.y - a.y).slice(0, v.length > 14 ? 8 : 14).map(d => d.p.id));
   const puestos = [], giros = [-120, -90, -150, 180, -60, 150, 60, 90, 30, 120, 0];
@@ -175,7 +171,7 @@ function pintaGrafica() {
     puestos.push({ ...d, px, py, cx, cy, disco });
   });
   s += puestos.filter(o => o.disco).map(o => `<line class="tallo" x1="${o.px}" y1="${o.py}" x2="${o.cx}" y2="${o.cy}"/>`).join("");
-  s += puestos.map(o => `<g class="pica ${o.p.sexo === "H" ? "h" : "m"}" role="button" tabindex="0" data-id="${esc(o.p.id)}" aria-label="${esc(o.p.nombre)}, ${edad(o.p)} años, ${pct(o.y)}"><title>${esc(o.p.nombre)} · ${edad(o.p)} años · ${pct(o.y)}</title>
+  s += puestos.map(o => `<g class="pica" role="button" tabindex="0" data-id="${esc(o.p.id)}" aria-label="${esc(o.p.nombre)}, ${edad(o.p)} años, ${pct(o.y)}"><title>${esc(o.p.nombre)} · ${edad(o.p)} años · ${pct(o.y)}</title>
     <circle class="toque" cx="${o.px}" cy="${o.py}" r="11"/><circle class="punto" cx="${o.px}" cy="${o.py}" r="${o.disco ? 4 : 5}"/>${o.disco ? `${o.p.foto ? `<clipPath id="r-${esc(o.p.id)}"><circle cx="${o.cx}" cy="${o.cy}" r="${R}"/></clipPath><image href="${esc(o.p.foto)}" x="${o.cx - R}" y="${o.cy - R}" width="${2 * R}" height="${2 * R}" clip-path="url(#r-${esc(o.p.id)})"/>` : ""}<circle class="disco${o.p.foto ? " confoto" : ""}" cx="${o.cx}" cy="${o.cy}" r="${R}"/><text x="${o.cx}" y="${o.cy + 4}">${esc(ini(o.p.nombre))}</text>` : ""}</g>`).join("");
   caja.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Probabilidad de fallecer según la edad">${s}</svg>`;
 }
@@ -200,6 +196,7 @@ function evolucion(valor, titulo, marcas = [], texto) {
 }
 
 function pintaJugadores() {
+  for (const id of ["#jugadores", "#mapa"]) $(id).classList.toggle("dos", !jugador);
   const datos = apuestas.filter(a => !jugador || a.jugador === jugador).map(a => {
     const suyos = a.famosos.map(id => gente.find(p => p.id === id)).filter(Boolean);
     return { ...a, suyos, a, r: ranking().find(x => x.j === a.jugador) };
@@ -208,7 +205,7 @@ function pintaJugadores() {
     <p class="nota">${d.suyos.length + (d.pendientes || []).length} famosos desde el ${fecha(d.fecha + "T12:00")}</p></div><p class="puntos"><b>${marcador(d.a)}</b> ${marcador(d.a) === 1 ? "punto" : "puntos"}</p></div>
     <p class="gana"><b>${pctE(d.r.y)}</b> de ganar la porra. Puntos esperados en un año: <b>${num(d.r.e, 1)}</b></p>
     <ol class="apuesta">${d.suyos.map(p => `<li><button type="button" data-id="${esc(p.id)}"><span>${esc(p.nombre)}<small>${puntos(d.a, p)} ${puntos(d.a, p) === 1 ? "punto" : "puntos"}</small></span><b>${p.fallecido ? "D. E. P." : pct(prob(p))}</b></button></li>`).join("")}${(d.pendientes || []).map(n => `<li class="falta"><span>${esc(n)}</span><small>Falta su edad</small></li>`).join("")}</ol>
-    <details><summary>Ver evolución</summary><p class="nota">Puntos esperados en un año, según la fecha.</p>${evolucion(t => esperados(d.a, t), "Puntos esperados de " + d.jugador, [], y => num(y, 1))}</details></li>`).join("");
+    ${!jugador ? "" : `<details open><summary>Ver evolución</summary><p class="nota">Puntos esperados en un año, según la fecha.</p>${evolucion(t => esperados(d.a, t), "Puntos esperados de " + d.jugador, [], y => num(y, 1))}</details>`}</li>`).join("");
 }
 
 const SALUD = /hospital|ingresad|operad[oa]|operación de|intervenid[oa]|cirug|enferm|c[aá]ncer|tumor|infarto|ictus|estado de salud|salud de|cuidados intensivos|\bUCI\b|surgery|illness|cancer|stroke|heart attack|health scare|pneumonia|neumon/i;
@@ -262,7 +259,7 @@ function abre(id) {
   d.scrollTop = 0;
   history.replaceState(null, "", "#" + id);
 }
-const pinta = () => { pintaResumen(); pintaCuantos(); pintaMapa(); pintaGrafica(); pintaRepetidos(); pintaMedios(); pintaJugadores(); pintaLista(); };
+const pinta = () => { pintaResumen(); pintaFavorito(); pintaMapa(); pintaGrafica(); pintaRepetidos(); pintaMedios(); pintaJugadores(); pintaLista(); };
 
 document.addEventListener("click", e => {
   const f = e.target.closest("[data-id]"), j = e.target.closest("[data-jugador]");

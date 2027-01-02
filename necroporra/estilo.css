@@ -27,8 +27,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #grafica text{font-family:inherit;fill:var(--suave);font-size:12px}
 .rejilla{stroke:rgba(255,255,255,.12)}
 .curva{fill:none;stroke-width:2.5;stroke-linecap:round}
-.curva.h,.pica.h circle{stroke:var(--llama)}
-.curva.m,.pica.m circle{stroke:var(--cielo)}
+.curva,.pica circle{stroke:var(--llama)}
 .tallo{stroke:rgba(255,255,255,.45);stroke-width:1}
 .pica{cursor:pointer}
 .pica circle.disco{fill:#172836;stroke-width:2}
@@ -36,9 +35,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 #grafica .pica text{fill:var(--crema);font-weight:600;font-size:11px;text-anchor:middle}
 .pica:hover .disco,.pica:focus-visible .disco{fill:#8a3f2a}
 .pica:focus{outline:none}.pica:focus-visible .disco{stroke-width:4}
-.leyenda{display:flex;gap:1.3rem;font-size:.88rem;margin-top:.6rem}
-.leyenda span::before{content:"";display:inline-block;width:1.3rem;height:3px;border-radius:3px;margin-right:.5rem;vertical-align:middle;background:var(--llama)}
-.leyenda .m::before{background:var(--cielo)}
 
 .lista{list-style:none;padding:0;margin-top:1rem;display:grid;gap:.7rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,25rem),1fr))}
 .fila{width:100%;height:100%;display:grid;grid-template-columns:34px 1fr auto;gap:1rem;align-items:center;text-align:left;padding:.85rem 1.1rem .85rem .9rem;border-radius:20px;
@@ -113,7 +109,6 @@ details[open] summary::after{transform:translateY(2px) rotate(225deg)}
 
 .quien{flex:1;min-width:0}
 .medalla{flex:none;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1.5rem;letter-spacing:-.02em;color:#2a1508;background:linear-gradient(140deg,var(--cera),var(--llama) 60%,#ff8f5a)}
-.medalla.m{color:#08222c;background:linear-gradient(140deg,var(--cera),var(--cielo))}
 @media(max-width:420px){.medalla{width:54px;height:54px;font-size:1.2rem}}
 
 .barras{list-style:none;padding:0;margin-top:.9rem;display:grid;gap:.35rem}
@@ -144,15 +139,6 @@ details[open] summary::after{transform:translateY(2px) rotate(225deg)}
 .podio .p3 i{height:66px;background:linear-gradient(180deg,#f2b48a,#c0724a)}
 .podio .p1 b{color:var(--llama);font-size:1.9rem}
 .podio button:hover strong{text-decoration:underline}
-.frase{margin-top:.3rem;max-width:40ch}.frase b{color:var(--llama)}
-.centro{text-align:center}
-.columnas{list-style:none;padding:0;margin:1rem auto .3rem;display:flex;align-items:end;gap:3px;max-width:44rem}
-.columnas li{flex:1;min-width:0;text-align:center;font-size:.85rem;font-variant-numeric:tabular-nums}
-.columnas b{display:block;font-weight:600;white-space:nowrap}.columnas b small{display:none}
-.columnas i{display:block;min-height:2px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--cielo),#4fa9c4)}
-.columnas .top i{background:linear-gradient(180deg,var(--llama),#ff9d61)}.columnas .top b{color:var(--llama)}
-.columnas span{display:block;border-top:1px solid var(--linea);padding-top:.25rem;color:var(--suave)}
-@media(min-width:600px){.columnas{gap:6px;font-size:.95rem}.columnas b small{display:inline}}
 .reparto,.reparto ul{list-style:none;padding:0}
 .reparto{margin-top:1rem;display:grid;gap:1.5rem 2.5rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr))}
 .reparto .cab{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
@@ -178,3 +164,29 @@ img.medalla.foto:not(.mini){width:96px;height:96px;border:2px solid var(--llama)
 .pica circle.disco.confoto{fill:rgba(6,14,20,.5)}
 .pica:hover .confoto,.pica:focus-visible .confoto{fill:rgba(6,14,20,.25)}
 #grafica .pica text{fill:#fff;font-weight:700;font-size:12px}
+
+.favorito em{font-style:normal;display:inline-block;padding:.1rem .6rem;border-radius:99px;background:rgba(255,255,255,.13);font-size:.85rem;font-weight:500;margin:.15rem .25rem .15rem 0}
+.favorito button{width:100%;display:flex;align-items:center;gap:.9rem;text-align:left;border:0;background:none;padding:.6rem 0}
+.favorito .txt{flex:1;min-width:0}.favorito strong{display:block;font-weight:600;line-height:1.3}
+.favorito button:hover strong{text-decoration:underline}
+.favorito .gordo{padding:1.1rem 0 .5rem;gap:1.2rem}
+.gordo .medalla{width:112px!important;height:112px!important;font-size:2.2rem}
+.gordo strong{font-size:1.45rem;letter-spacing:-.02em}.gordo small{color:var(--suave);display:block}
+.gordo b{display:block;font-size:2.7rem;line-height:1.15;letter-spacing:-.04em;color:var(--llama)}
+.favorito ol{list-style:none;padding:0;margin-top:.9rem}.favorito li{border-top:1px solid var(--linea)}
+.favorito li b{font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}
+.favorito span.lleva{display:block}
+.jugadores.dos,.reparto.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:1000px){.reparto.dos{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.8rem 1.6rem}}
+@media(max-width:600px){
+  .jugadores.dos{gap:.6rem}.jugadores.dos>li{padding:.85rem .75rem;border-radius:18px}
+  .jugadores.dos h3{font-size:1.15rem}.jugadores.dos .arriba{display:block}.jugadores.dos .puntos b{font-size:1.2rem}
+  .jugadores.dos .nota,.jugadores.dos .gana{font-size:.8rem}.jugadores.dos .gana{line-height:1.45;margin:.5rem 0 .3rem}.jugadores.dos .gana b{font-size:1rem}
+  .jugadores.dos .apuesta button,.jugadores.dos .apuesta .falta{gap:.3rem;font-size:.84rem;align-items:baseline;padding:.45rem 0}
+  .jugadores.dos .apuesta button::before,.jugadores.dos .apuesta .falta::before{width:1.05rem;font-size:.74rem}
+  .jugadores.dos .apuesta span small{font-size:.74rem}
+  .reparto.dos{gap:1.3rem 1rem}.reparto.dos .cab{display:block}.reparto.dos .cab b{font-size:.9rem}
+  .reparto.dos .linea{font-size:.82rem;gap:.35rem;line-height:1.25}.reparto.dos .linea i{width:9px;height:9px;border-radius:3px}
+}
+.reparto .cab b{white-space:nowrap}
+@media(max-width:600px){.reparto.dos .cab strong,.reparto.dos .cab b{display:block}}
