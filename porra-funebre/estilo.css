@@ -78,3 +78,17 @@ dialog::backdrop{background:rgba(6,12,18,.65)}
 .noticias small{color:var(--suave);font-size:.84rem}
 .mas{width:100%;min-height:48px;border-radius:16px;border:1px solid var(--linea);background:rgba(255,255,255,.09);font-weight:600}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.jugadores{list-style:none;padding:0;margin-top:1rem;display:grid;gap:.9rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,25rem),1fr))}
+.jugadores h3{font-size:1.5rem;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.puntos{white-space:nowrap;font-size:.9rem}.puntos b{font-size:1.5rem}
+.gana{margin:.8rem 0 .3rem}.gana b{color:var(--llama);font-size:1.25rem}
+.evo{display:block;width:100%;max-width:34rem;height:auto;margin-top:.5rem}
+.evo text{font-family:inherit;font-size:11px;fill:var(--suave)}
+.evo polyline{fill:none;stroke:var(--llama);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.evo .luego{stroke-dasharray:2 6;opacity:.8}
+.evo circle{fill:var(--crema);stroke:var(--llama);stroke-width:2.5}
+.evo .marca{stroke:#ff8f6b;stroke-width:1.5}
+.aviso{margin-top:.5rem}
+.filtro{min-height:44px;padding:0 1rem;margin-bottom:1rem;border-radius:99px;border:1px solid var(--linea);background:rgba(255,255,255,.09);font-weight:500;font-size:.92rem}
+.filtro[aria-pressed=true]{background:linear-gradient(120deg,var(--llama),#ff9d61);color:#2a1508}

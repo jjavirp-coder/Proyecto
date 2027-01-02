@@ -1,35 +1,39 @@
 "use strict";
 const $ = s => document.querySelector(s);
 const ANIO = 365.2425 * 864e5;
-let gente = [], tabla, prensa = { actualizado: null, noticias: {} }, plazo = 1;
+let gente = [], apuestas = [], tabla, prensa = { actualizado: null, noticias: {} }, plazo = 1;
 
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const num = (n, d) => n.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
-const pct = p => num(p * 100, p < 0.01 ? 2 : p < 0.995 ? 1 : 0) + " %";
+const pct = p => p >= 0.995 ? "> 99 %" : num(p * 100, p < 0.01 ? 2 : 1) + " %";
 const fecha = (iso, op) => new Date(iso).toLocaleDateString("es-ES", op || { day: "numeric", month: "long", year: "numeric" });
 const edad = (p, hoy = new Date()) => {
   const [a, m, d] = p.nacimiento.split("-").map(Number);
   const ya = hoy.getMonth() + 1 > m || (hoy.getMonth() + 1 === m && hoy.getDate() >= d);
   return hoy.getFullYear() - a - (ya ? 0 : 1);
 };
-const edadExacta = p => (Date.now() - new Date(p.nacimiento + "T00:00")) / ANIO;
+const edadExacta = (p, t = Date.now()) => (t - new Date(p.nacimiento + "T00:00")) / ANIO;
 const q = (sexo, x) => tabla[sexo][Math.max(0, Math.min(x - tabla.desde, tabla[sexo].length - 1))];
 
 // Probabilidad de fallecer entre la edad a y a + n: se acumula el riesgo de cada año cumplido
-function riesgo(sexo, a, n) {
+function riesgo(sexo, a, n, factor = 1) {
   let h = 0;
   for (let x = a; x < a + n - 1e-9;) {
     const fin = Math.min(Math.floor(x) + 1, a + n);
     h -= Math.log(1 - q(sexo, Math.floor(x))) * (fin - x);
     x = fin;
   }
-  return 1 - Math.exp(-h);
+  return 1 - Math.exp(-h * factor);
 }
 function esperanza(p) {
   const a = edadExacta(p), t = tabla["e" + p.sexo], i = Math.min(Math.floor(a) - tabla.desde, t.length - 2), f = a % 1;
   return t[i] * (1 - f) + t[i + 1] * f;
 }
-const prob = (p, n = plazo) => riesgo(p.sexo, edadExacta(p), n);
+// Una enfermedad grave confirmada (campo "avisos" de personas.json) multiplica el riesgo desde su fecha
+const avisos = (p, t = Date.now()) => (p.avisos || []).filter(v => new Date(v.fecha + "T00:00") <= t);
+const prob = (p, n = plazo, t = Date.now()) => riesgo(p.sexo, edadExacta(p, t), n, avisos(p, t).reduce((f, v) => f * v.factor, 1));
+const alguno = (lista, n = plazo, t = Date.now()) => 1 - lista.reduce((s, p) => s * (1 - prob(p, n, t)), 1);
+const quien = p => apuestas.filter(a => a.famosos.includes(p.id)).map(a => a.jugador);
 const vivos = () => gente.filter(p => !p.fallecido);
 
 function vela(p) {
@@ -42,15 +46,15 @@ function vela(p) {
 }
 
 function pintaResumen() {
-  const v = vivos(), alguno = 1 - v.reduce((s, p) => s * (1 - prob(p)), 1);
+  const v = vivos();
   const cuando = plazo === 1 ? "los próximos 12 meses" : `los próximos ${plazo} años`;
-  $("#resumen").innerHTML = `Hay un <b>${pct(alguno)}</b> de probabilidad de que en ${cuando} nos deje al menos uno de estos ${v.length} famosos.`;
+  $("#resumen").innerHTML = `Hay un <b>${pct(alguno(v))}</b> de probabilidad de que en ${cuando} nos deje al menos uno de estos ${v.length} famosos.`;
 }
 
 function pintaLista() {
   const orden = [...vivos().sort((a, b) => prob(b) - prob(a)), ...gente.filter(p => p.fallecido)];
   $("#lista").innerHTML = orden.map(p => `<li><button type="button" class="fila" data-id="${esc(p.id)}">${vela(p)}
-    <span><strong>${esc(p.nombre)}</strong><small>${esc(p.conocido)}</small><small>${p.fallecido ? "Falleció el " + fecha(p.fallecido) : edad(p) + " años"}</small></span>
+    <span><strong>${esc(p.nombre)}</strong><small>${esc(p.conocido)}</small><small>${p.fallecido ? "Falleció el " + fecha(p.fallecido) : edad(p) + " años"}${quien(p).length ? " · Apuesta de " + esc(quien(p).join(", ")) : ""}</small></span>
     <span class="pct">${p.fallecido ? "D. E. P." : pct(prob(p))}</span></button></li>`).join("");
 }
 
@@ -98,34 +102,78 @@ function pintaGrafica() {
   caja.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Probabilidad de fallecer según la edad">${s}</svg>`;
 }
 
+// Evolución: lo ya ocurrido en línea continua, lo que marca la tabla de aquí en adelante a trazos
+function evolucion(valor, titulo, marcas = []) {
+  const W = 340, H = 170, iz = 44, de = 12, ar = 14, ab = 26, hoy = Date.now(), t0 = hoy - ANIO, t1 = hoy + ANIO;
+  const ts = [...Array(105).keys()].map(i => t0 + (t1 - t0) * i / 104), ys = ts.map(valor);
+  let lo = Math.min(...ys), hi = Math.max(...ys);
+  const aire = Math.max((hi - lo) * .2, hi * .05, 1e-5);
+  lo = Math.max(0, lo - aire); hi = Math.min(1, hi + aire);
+  const X = t => iz + (t - t0) / (t1 - t0) * (W - iz - de), Y = y => H - ab - (y - lo) / (hi - lo) * (H - ar - ab);
+  const linea = f => ts.map((t, i) => f(t) ? `${X(t).toFixed(1)},${Y(ys[i]).toFixed(1)}` : "").filter(Boolean);
+  const aqui = `${X(hoy)},${Y(valor(hoy))}`, mes = t => fecha(t, { month: "short", year: "numeric" });
+  return `<svg class="evo" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(titulo)}: hace un año ${pct(ys[0])}, hoy ${pct(valor(hoy))}, dentro de un año ${pct(ys[104])}">
+    ${[lo, (lo + hi) / 2, hi].map(y => `<line class="rejilla" x1="${iz}" x2="${W - de}" y1="${Y(y)}" y2="${Y(y)}"/><text x="${iz - 6}" y="${Y(y) + 4}" text-anchor="end">${num(y * 100, hi < .01 ? 2 : 1)} %</text>`).join("")}
+    ${marcas.map(t => `<line class="marca" x1="${X(t)}" x2="${X(t)}" y1="${ar}" y2="${H - ab}"/>`).join("")}
+    <polyline class="antes" points="${[...linea(t => t < hoy), aqui].join(" ")}"/><polyline class="luego" points="${[aqui, ...linea(t => t > hoy)].join(" ")}"/>
+    <circle cx="${X(hoy)}" cy="${Y(valor(hoy))}" r="5"/>
+    <text x="${iz}" y="${H - 6}">${mes(t0)}</text><text x="${X(hoy)}" y="${H - 6}" text-anchor="middle">Hoy</text><text x="${W - de}" y="${H - 6}" text-anchor="end">${mes(t1)}</text></svg>`;
+}
+
+function pintaJugadores() {
+  const datos = apuestas.map(a => {
+    const suyos = gente.filter(p => a.famosos.includes(p.id));
+    return { ...a, suyos, vivos: suyos.filter(p => !p.fallecido), puntos: suyos.filter(p => p.fallecido && p.fallecido >= a.fecha).length };
+  }).sort((a, b) => b.puntos - a.puntos || alguno(b.vivos) - alguno(a.vivos));
+  $("#jugadores").innerHTML = datos.map(d => `<li class="cristal"><div class="arriba"><div><h3>${esc(d.jugador)}</h3>
+    <p class="nota">${d.suyos.length} famosos desde el ${fecha(d.fecha + "T12:00")}</p></div><p class="puntos"><b>${d.puntos}</b> ${d.puntos === 1 ? "acierto" : "aciertos"}</p></div>
+    <p class="gana"><b>${pct(alguno(d.vivos))}</b> de acertar al menos uno en ${plazo === 1 ? "un año" : plazo + " años"}</p>
+    ${d.vivos.length ? evolucion(t => alguno(d.vivos, plazo, t), "Evolución de " + d.jugador) : ""}</li>`).join("");
+}
+
+const SALUD = /hospital|ingresad|operad[oa]|operación de|intervenid[oa]|cirug|enferm|c[aá]ncer|tumor|infarto|ictus|estado de salud|salud de|cuidados intensivos|\bUCI\b|surgery|illness|cancer|stroke|heart attack|health scare|pneumonia|neumon/i;
+
 function buscadores(p) {
   const t = encodeURIComponent(p.busca), web = [
     ["Google Noticias", `https://news.google.com/search?q=${t}&hl=es&gl=ES&ceid=ES:es`],
     ["Google", `https://www.google.com/search?q=${t}`],
     ["Bing Noticias", `https://www.bing.com/news/search?q=${t}`],
     ["DuckDuckGo", `https://duckduckgo.com/?q=${t}&iar=news&ia=news`],
+    ["X.com", `https://x.com/search?q=${encodeURIComponent(`"${p.nombre}"`)}&f=live`],
     ["Yahoo", `https://news.search.yahoo.com/search?p=${t}`]];
   return web.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n}</a>`).join("");
 }
 
-function pintaFicha(p, cuantas = 10) {
-  const todas = (prensa.noticias[p.id] || []).filter(n => /^https:\/\//.test(n.u));
+function pintaFicha(p, cuantas = 10, salud = false) {
+  const buenas = (prensa.noticias[p.id] || []).filter(n => /^https:\/\//.test(n.u));
+  const deSalud = buenas.filter(n => SALUD.test(n.t)), todas = salud ? deSalud : buenas;
   const lista = todas.slice(0, cuantas).map(n => `<li><a href="${esc(n.u)}" target="_blank" rel="noopener noreferrer"><span>${esc(n.t)}</span><small>${n.m ? esc(n.m) + ", " : ""}${fecha(n.f, { day: "numeric", month: "short", year: "numeric" })}</small></a></li>`).join("");
   const anios = esperanza(p);
   $("#ficha").innerHTML = `<div class="dentro"><div class="arriba"><div><h2 id="f-nombre">${esc(p.nombre)}</h2><p>${esc(p.conocido)}</p>
     <p class="nota">Nació el ${fecha(p.nacimiento + "T12:00")}. ${p.fallecido ? "Falleció el " + fecha(p.fallecido) + "." : "Tiene " + edad(p) + " años."}</p></div>
     <button type="button" class="cerrar" aria-label="Cerrar">×</button></div>
     ${p.fallecido ? "" : `<dl class="cifras">${[1, 5, 10].map(n => `<div><dt>${n === 1 ? "En 1 año" : `En ${n} años`}</dt><dd>${pct(prob(p, n))}</dd></div>`).join("")}</dl>
-    <p>A su edad, la media es vivir ${num(anios, 1)} años más.</p>`}
+    <p>A su edad, la media es vivir ${num(anios, 1)} años más.</p>
+    <h2 class="ficha-t">Evolución</h2><p class="nota">Probabilidad de fallecer en ${plazo === 1 ? "un año" : plazo + " años"}, según la fecha.</p>
+    ${evolucion(t => prob(p, plazo, t), "Evolución de " + p.nombre, avisos(p).map(v => +new Date(v.fecha + "T00:00")))}
+    ${avisos(p).map(v => `<p class="aviso"><b>${fecha(v.fecha + "T12:00")}:</b> ${esc(v.motivo)}. El riesgo se multiplica por ${num(v.factor, 1)}. <a href="${esc(v.fuente)}" target="_blank" rel="noopener noreferrer">Ver fuente</a></p>`).join("") || `<p class="nota">Sin enfermedades graves confirmadas que cambien la cuenta.</p>`}`}
     <h2 class="ficha-t">Noticias</h2>
     ${prensa.actualizado && todas.length ? `<p class="nota">Recogidas el ${fecha(prensa.actualizado, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}.</p>` : ""}
     <div class="buscadores">${buscadores(p)}</div>
+    ${deSalud.length ? `<button type="button" class="filtro" aria-pressed="${salud}">Solo salud (${deSalud.length})</button>` : ""}
     ${lista ? `<ul class="noticias">${lista}</ul>` : "<p>Aún no hay titulares guardados. Búscalos con los botones de arriba.</p>"}
     ${todas.length > cuantas ? `<button type="button" class="mas">Ver ${todas.length - cuantas} más</button>` : ""}</div>`;
   $("#ficha .cerrar").onclick = () => $("#ficha").close();
   const mas = $("#ficha .mas");
-  if (mas) mas.onclick = () => { const y = $("#ficha").scrollTop; pintaFicha(p, 999); $("#ficha").scrollTop = y; };
+  if (mas) mas.onclick = () => { const y = $("#ficha").scrollTop; pintaFicha(p, 999, salud); $("#ficha").scrollTop = y; };
 }
+document.addEventListener("click", e => {
+  const b = e.target.closest(".filtro");
+  if (!b) return;
+  const d = $("#ficha"), y = d.scrollTop;
+  pintaFicha(gente.find(g => "#" + g.id === location.hash), 10, b.getAttribute("aria-pressed") !== "true");
+  d.scrollTop = y;
+});
 function abre(id) {
   const p = gente.find(g => g.id === id), d = $("#ficha");
   if (!p) return;
@@ -134,7 +182,7 @@ function abre(id) {
   d.scrollTop = 0;
   history.replaceState(null, "", "#" + id);
 }
-const pinta = () => { pintaResumen(); pintaGrafica(); pintaLista(); };
+const pinta = () => { pintaResumen(); pintaGrafica(); pintaJugadores(); pintaLista(); };
 
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-plazo]"), f = e.target.closest("[data-id]");
@@ -152,8 +200,8 @@ document.addEventListener("keydown", e => {
 $("#ficha").addEventListener("close", () => history.replaceState(null, "", location.pathname));
 
 const trae = u => fetch(u, { cache: "no-cache" }).then(r => { if (!r.ok) throw Error(u); return r.json(); });
-Promise.all([trae("personas.json"), trae("mortalidad.json"), trae("noticias.json").catch(() => prensa)]).then(([g, t, n]) => {
-  gente = g; tabla = t; prensa = n;
+Promise.all([trae("personas.json"), trae("mortalidad.json"), trae("noticias.json").catch(() => prensa), trae("apuestas.json")]).then(([g, t, n, a]) => {
+  gente = g; tabla = t; prensa = n; apuestas = a;
   pinta();
   let w = innerWidth;
   addEventListener("resize", () => { if (innerWidth !== w) { w = innerWidth; pintaGrafica(); } });

@@ -41,9 +41,14 @@ def lee(motor, url):
             yield {"t": titulo, "u": enlace, "m": medio, "f": fecha.strftime("%Y-%m-%dT%H:%MZ")}
 
 
-def clave(t):
+def clave(t, largo=70):
     t = unicodedata.normalize("NFKD", t.lower())
-    return re.sub(r"[^a-z0-9]", "", t)[:70]
+    return re.sub(r"[^a-z0-9]", "", t)[:largo]
+
+
+def habla_de(p, titulo):
+    """El titular tiene que nombrar al famoso; si no, suele ser ruido del buscador."""
+    return clave(p["nombre"].split()[-1]) in clave(titulo, 999)
 
 
 def main():
@@ -56,7 +61,8 @@ def main():
             intentos += 1
             try:
                 for n in lee(motor, url):
-                    vistas.setdefault(clave(n["t"]), n)
+                    if habla_de(p, n["t"]):
+                        vistas.setdefault(clave(n["t"]), n)
             except Exception as e:
                 fallos += 1
                 print(f"{p['nombre']}: {motor} ha fallado ({e})", file=sys.stderr)

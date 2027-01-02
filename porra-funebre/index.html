@@ -29,6 +29,11 @@
     <div id="grafica"></div>
     <p class="leyenda"><span class="h">Hombres</span><span class="m">Mujeres</span></p>
   </section>
+  <section aria-labelledby="t-jug">
+    <h2 id="t-jug">Jugadores</h2>
+    <p class="nota">Un acierto por cada famoso de tu lista que fallezca después de apuntarlo.</p>
+    <ul id="jugadores" class="jugadores"></ul>
+  </section>
   <section aria-labelledby="t-lista">
     <h2 id="t-lista">La lista</h2>
     <p class="nota">Cuanto menos cera queda, mayor es la probabilidad.</p>
@@ -36,8 +41,9 @@
   </section>
   <section class="cristal metodo">
     <h2>De dónde salen los números</h2>
-    <p>Solo cuentan la edad exacta y el sexo. Se aplican a la <a id="fuente" href="https://www.ssa.gov/oact/STATS/table4c6.html" rel="noopener">tabla de mortalidad de la Seguridad Social de EE. UU.</a>, la misma para todos aunque vivan en otro país.</p>
-    <p>No se usa ningún dato de salud y las noticias no cambian el porcentaje. Es estadística de grupo con humor negro, no un pronóstico sobre nadie.</p>
+    <p>La base es la edad exacta y el sexo. Se aplican a la <a id="fuente" href="https://www.ssa.gov/oact/STATS/table4c6.html" rel="noopener">tabla de mortalidad de la Seguridad Social de EE. UU.</a>, la misma para todos aunque vivan en otro país.</p>
+    <p>Si el famoso, su familia o su representante confirman una enfermedad grave, el riesgo sube desde esa fecha y la ficha enlaza la fuente. Ese aumento es una regla del juego, no un cálculo médico. Los rumores, también los de X, no cuentan.</p>
+    <p>Es estadística de grupo con humor negro, no un pronóstico sobre nadie.</p>
   </section>
 </main>
 <dialog id="ficha" aria-labelledby="f-nombre"></dialog>
