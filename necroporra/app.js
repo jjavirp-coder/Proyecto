@@ -39,6 +39,9 @@ const elegidos = () => jugador ? gente.filter(p => quien(p).includes(jugador)) :
 const vivos = () => elegidos().filter(p => !p.fallecido);
 
 const ini = n => n.split(" ").map(t => t[0]).filter((_, i, l) => i === 0 || i === l.length - 1).join("");
+// Con "foto" en personas.json sale la foto; si no, las iniciales
+const cara = (p, clase = "") => p.foto ? `<img class="medalla foto ${clase}" src="${esc(p.foto)}" alt="" width="96" height="96">`
+  : `<span class="medalla ${clase} ${p.sexo === "H" ? "h" : "m"}" aria-hidden="true">${esc(ini(p.nombre))}</span>`;
 function vela(p) {
   const alto = p.fallecido ? 5 : 5 + 41 * (1 - prob(p)), y = 74 - alto;
   return `<svg class="vela" viewBox="0 0 34 76" aria-hidden="true"><defs><linearGradient id="c-${p.id}" x1="0" x2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#d9b98c"/></linearGradient></defs>
@@ -116,7 +119,7 @@ function pintaMapa() {
 
 function pintaRepetidos() {
   const v = vivos().map(p => ({ p, q: quien(p) })).filter(x => x.q.length > 1).sort((a, b) => b.q.length - a.q.length || prob(b.p) - prob(a.p));
-  $("#repetidos").innerHTML = v.map(({ p, q }) => `<li><button type="button" data-id="${esc(p.id)}"><span class="medalla mini ${p.sexo === "H" ? "h" : "m"}" aria-hidden="true">${esc(ini(p.nombre))}</span><span class="txt"><strong>${esc(p.nombre)}</strong><small>${esc(q.join(", "))}</small></span><span class="fichas" aria-label="${q.length} de ${apuestas.length} jugadores">${apuestas.map((_, i) => `<i class="${i < q.length ? "si" : ""}"></i>`).join("")}</span></button></li>`).join("") || `<li class="nota">Nadie más lleva a sus famosos.</li>`;
+  $("#repetidos").innerHTML = v.map(({ p, q }) => `<li><button type="button" data-id="${esc(p.id)}">${cara(p, "mini")}<span class="txt"><strong>${esc(p.nombre)}</strong><small>${esc(q.join(", "))}</small></span><span class="fichas" aria-label="${q.length} de ${apuestas.length} jugadores">${apuestas.map((_, i) => `<i class="${i < q.length ? "si" : ""}"></i>`).join("")}</span></button></li>`).join("") || `<li class="nota">Nadie más lleva a sus famosos.</li>`;
 }
 
 function pintaMedios() {
@@ -227,7 +230,7 @@ function pintaFicha(p, cuantas = 10, salud = false) {
   const deSalud = buenas.filter(n => SALUD.test(n.t)), todas = salud ? deSalud : buenas;
   const lista = todas.slice(0, cuantas).map(n => `<li><a href="${esc(n.u)}" target="_blank" rel="noopener noreferrer"><span>${esc(n.t)}</span><small>${n.m ? esc(n.m) + ", " : ""}${fecha(n.f, { day: "numeric", month: "short", year: "numeric" })}</small></a></li>`).join("");
   const anios = esperanza(p), semana = (prensa.medios || {})[p.id];
-  $("#ficha").innerHTML = `<div class="dentro"><div class="arriba"><span class="medalla ${p.sexo === "H" ? "h" : "m"}" aria-hidden="true">${esc(ini(p.nombre))}</span><div class="quien"><h2 id="f-nombre">${esc(p.nombre)}</h2><p>${esc(p.conocido)}</p>
+  $("#ficha").innerHTML = `<div class="dentro"><div class="arriba">${cara(p)}<div class="quien"><h2 id="f-nombre">${esc(p.nombre)}</h2><p>${esc(p.conocido)}</p>
     <p class="nota">Nació el ${fecha(p.nacimiento + "T12:00")}. ${p.fallecido ? "Falleció el " + fecha(p.fallecido) + "." : "Tiene " + edad(p) + " años."}</p></div>
     <button type="button" class="cerrar" aria-label="Cerrar">×</button></div>
     ${p.fallecido ? "" : `<dl class="cifras"><div><dt>En un año</dt><dd>${pct(prob(p))}</dd></div><div><dt>De media</dt><dd>${num(anios, 1)} <small>años más</small></dd></div>${semana ? `<div><dt>Esta semana</dt><dd>${semana.tope ? "+" : ""}${semana.n} <small>${semana.n === 1 ? "titular" : "titulares"}</small></dd></div>` : ""}</dl>

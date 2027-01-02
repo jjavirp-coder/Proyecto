@@ -173,3 +173,5 @@ div.linea{color:var(--suave)}button.linea:hover span{text-decoration:underline}
 .fichas{display:flex;gap:3px;flex:none}
 .fichas i{width:6px;height:24px;border-radius:3px;background:rgba(255,255,255,.14)}
 .fichas .si{background:linear-gradient(180deg,#ff9d4d 22%,var(--cera) 30%)}
+img.medalla{object-fit:cover}
+img.medalla.foto:not(.mini){width:96px;height:96px;border:2px solid var(--llama)}
