@@ -130,3 +130,53 @@ details[open] summary::after{transform:translateY(2px) rotate(225deg)}
 
 .apuesta span small{display:block;color:var(--suave);font-size:.82rem}
 .gana{line-height:1.6}
+
+/* Dibujos y gráficas */
+.medalla svg,.oficio svg,.mapa svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.medalla svg{width:56%;height:56%}
+.medalla.mini{width:42px;height:42px}
+.fila small.oficio{display:flex;align-items:center;gap:.4rem}
+.oficio svg{flex:none;width:18px;height:18px;color:var(--llama)}
+.podio{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;align-items:end;max-width:34rem;margin:1.2rem auto .6rem}
+.podio button{border:0;background:none;padding:0;text-align:center;min-width:0}
+.podio strong,.podio b{display:block;line-height:1.3}
+.podio strong{font-weight:600;overflow-wrap:anywhere}
+.podio b{font-size:1.5rem;letter-spacing:-.03em;margin-bottom:.4rem}
+.podio i{display:grid;place-items:center;font-style:normal;font-weight:800;font-size:2.4rem;color:#2a1508;border-radius:14px 14px 0 0}
+.podio .p1 i{height:128px;background:linear-gradient(180deg,#ffe2a6,#ffb45c)}
+.podio .p2 i{height:92px;background:linear-gradient(180deg,#eef1f3,#aab7c0)}
+.podio .p3 i{height:66px;background:linear-gradient(180deg,#f2b48a,#c0724a)}
+.podio .p1 b{color:var(--llama);font-size:1.9rem}
+.podio button:hover strong{text-decoration:underline}
+.frase{margin-top:.3rem;max-width:40ch}.frase b{color:var(--llama)}
+.centro{text-align:center}
+.columnas{list-style:none;padding:0;margin:1rem auto .3rem;display:flex;align-items:end;gap:3px;max-width:44rem}
+.columnas li{flex:1;min-width:0;text-align:center;font-size:.85rem;font-variant-numeric:tabular-nums}
+.columnas b{display:block;font-weight:600;white-space:nowrap}.columnas b small{display:none}
+.columnas i{display:block;min-height:2px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--cielo),#4fa9c4)}
+.columnas .top i{background:linear-gradient(180deg,var(--llama),#ff9d61)}.columnas .top b{color:var(--llama)}
+.columnas span{display:block;border-top:1px solid var(--linea);padding-top:.25rem;color:var(--suave)}
+@media(min-width:600px){.columnas{gap:6px;font-size:.95rem}.columnas b small{display:inline}}
+.mapa{width:100%;border-collapse:separate;border-spacing:2px;margin-top:.9rem;table-layout:fixed}
+.mapa th{font-weight:500;font-size:.78rem;color:var(--suave);padding:0}
+.mapa th[scope=row]{text-align:left;color:var(--crema);line-height:1.15;overflow-wrap:anywhere}
+.mapa th:first-child{width:4.1rem}
+.mapa td{padding:0}
+.mapa button,.mapa .hueco{display:grid;place-items:center;width:100%;height:40px;border:0;border-radius:6px;padding:0}
+.mapa button{background:color-mix(in srgb,#ffc76b calc(var(--v)*100%),#243444);color:#fff}
+.mapa .luz{color:#1d0e04}
+.mapa .hueco{border:1px dashed var(--linea)}
+.mapa svg{width:min(70%,24px);height:auto}
+.mapa button:hover{outline:2px solid var(--crema)}
+@media(min-width:700px){.mapa{border-spacing:4px}.mapa th{font-size:.95rem}.mapa th:first-child{width:8rem}.mapa button,.mapa .hueco{height:46px}}
+.escala{display:flex;align-items:center;gap:.6rem;font-size:.84rem;color:var(--suave);margin-top:.7rem}
+.escala i{flex:0 1 9rem;height:8px;border-radius:4px;background:linear-gradient(90deg,#243444,#ffc76b)}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.repetidos{list-style:none;padding:0;margin-top:.8rem;display:grid;gap:0 2rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,24rem),1fr))}
+.repetidos li{border-top:1px solid var(--linea)}
+.repetidos button{width:100%;display:flex;align-items:center;gap:.8rem;text-align:left;border:0;background:none;padding:.6rem 0}
+.repetidos .txt{flex:1;min-width:0}.repetidos strong{display:block;font-weight:600;line-height:1.3}
+.repetidos small{display:block;color:var(--suave);font-size:.82rem;line-height:1.35}
+.fichas{display:flex;gap:3px;flex:none}
+.fichas i{width:6px;height:24px;border-radius:3px;background:rgba(255,255,255,.14)}
+.fichas .si{background:linear-gradient(180deg,#ff9d4d 22%,var(--cera) 30%)}

@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=7">
+<link rel="stylesheet" href="estilo.css?v=8">
 </head>
 <body>
 <header class="cabecera">
@@ -35,13 +35,31 @@
   <section class="cristal" aria-labelledby="t-carrera">
     <h2 id="t-carrera">Quién tiene más opciones</h2>
     <p class="nota">Probabilidad de acabar con más puntos en 12 meses. Toca un nombre para ver solo su apuesta.</p>
+    <div id="podio" class="podio"></div>
     <ul id="carrera" class="barras"></ul>
+  </section>
+  <section class="cristal" aria-labelledby="t-cuantos">
+    <h2 id="t-cuantos">¿Cuántos caerán?</h2>
+    <p id="cuantos-frase" class="frase"></p>
+    <ol id="cuantos" class="columnas"></ol>
+    <p class="nota centro">Abajo, número de fallecidos en 12 meses. Arriba, su probabilidad en %.</p>
+  </section>
+  <section class="cristal" aria-labelledby="t-mapa">
+    <h2 id="t-mapa">Dónde se juega cada uno los puntos</h2>
+    <p class="nota">Una casilla por famoso, con los puntos que vale arriba. Cuanto más encendida, más puntos se esperan de él. Tócala para ver quién es.</p>
+    <table id="mapa" class="mapa"></table>
+    <p class="escala"><span>Pocos puntos</span><i></i><span>Muchos</span></p>
   </section>
   <section class="cristal" aria-labelledby="t-grafica">
     <h2 id="t-grafica">Probabilidad por edad</h2>
     <p class="nota">Toca a un famoso para ver su ficha y sus noticias.</p>
     <div id="grafica"></div>
     <p class="leyenda"><span class="h">Hombres</span><span class="m">Mujeres</span></p>
+  </section>
+  <section class="cristal" aria-labelledby="t-rep">
+    <h2 id="t-rep">Los más repetidos</h2>
+    <p class="nota">Famosos que están en más de una lista. Cada vela es un jugador.</p>
+    <ul id="repetidos" class="repetidos"></ul>
   </section>
   <section class="cristal" aria-labelledby="t-medios">
     <h2 id="t-medios">Quién suena más en los medios</h2>
@@ -67,6 +85,6 @@
   </section>
 </main>
 <dialog id="ficha" aria-labelledby="f-nombre"></dialog>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
