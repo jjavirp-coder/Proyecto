@@ -13,7 +13,7 @@
   {"id": "jordi-pujol", "nombre": "Jordi Pujol", "conocido": "Expresidente de la Generalitat", "nacimiento": "1930-06-09", "sexo": "H", "busca": "\"Jordi Pujol\"", "foto": "fotos/jordi-pujol.jpg"},
   {"id": "george-soros", "nombre": "George Soros", "conocido": "Inversor y filántropo", "nacimiento": "1930-08-12", "sexo": "H", "busca": "\"George Soros\"", "ingles": true, "foto": "fotos/george-soros.jpg"},
   {"id": "raul-castro", "nombre": "Raúl Castro", "conocido": "Expresidente de Cuba", "nacimiento": "1931-06-03", "sexo": "H", "busca": "\"Raúl Castro\"", "foto": "fotos/raul-castro.jpg"},
-  {"id": "jaime-penafiel", "nombre": "Jaime Peñafiel", "conocido": "Periodista de la realeza", "nacimiento": "1932-06-17", "sexo": "H", "busca": "\"Jaime Peñafiel\""},
+  {"id": "jaime-penafiel", "nombre": "Jaime Peñafiel", "conocido": "Periodista de la realeza", "nacimiento": "1932-06-17", "sexo": "H", "busca": "\"Jaime Peñafiel\"", "foto": "fotos/jaime-penafiel.jpg"},
   {"id": "andres-pajares", "nombre": "Andrés Pajares", "conocido": "Actor y humorista", "nacimiento": "1940-04-06", "sexo": "H", "busca": "\"Andrés Pajares\""},
   {"id": "juan-carlos-i", "nombre": "Juan Carlos I", "conocido": "Rey emérito", "nacimiento": "1938-01-05", "sexo": "H", "busca": "\"rey Juan Carlos\" OR \"Juan Carlos I\"", "claves": ["juan carlos"]},
   {"id": "raphael", "nombre": "Raphael", "conocido": "Cantante", "nacimiento": "1943-05-05", "sexo": "H", "busca": "Raphael cantante", "avisos": [{"fecha": "2024-12-26", "factor": 2, "motivo": "El hospital confirmó un linfoma cerebral", "fuente": "https://www.lanacion.com.ar/espectaculos/musica/raphael-tiene-un-linfoma-cerebral-y-esta-en-tratamiento-nid26122024/"}], "foto": "fotos/raphael.jpg"},
